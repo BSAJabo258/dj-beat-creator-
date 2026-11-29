@@ -32,7 +32,7 @@ function render(){if(!el)return;
  el.querySelector('#bldAuto').classList.toggle('on',B.auto);
  el.querySelector('#bldClr').disabled=B.selC==null||!kit(B.cust)[B.selC];el.querySelector('#bldTw').disabled=B.selC==null||!kit(B.cust)[B.selC];
  const sp=B.sel!=null&&kit(B.src)[B.sel];
- say(sp?'“'+sp.name+'” is lit. Tap a custom pad to put it there.':count(B.src)?'Tap a loaded pad to light it, then tap the custom pad where it should go.':'Bank '+BL[B.src]+' has no sounds. Pick another bank above.')}
+ say(sp?'“'+sp.name+'” is lit. Tap a custom pad to put it there.':count(B.src)?'Tap a loaded pad (bottom) to light it, then tap the blank pad (top) where it should go.':'Bank '+BL[B.src]+' has no sounds. Pick another bank above.')}
 function flash(j){B.pulse={b:B.cust,j};render();setTimeout(()=>{B.pulse=null;render()},520)}
 function nextSrc(from){const k=kit(B.src);for(let i=1;i<=16;i++){const j=(from+i)%16;if(k[j])return j}return from}
 
@@ -44,7 +44,7 @@ function put(j){const sp=kit(B.src)[B.sel];if(!sp)return;const was=kit(B.cust)[j
 function tapCust(j){
  if(B.sel!=null&&kit(B.src)[B.sel]){put(j);return}
  const p=kit(B.cust)[j];B.selC=j;if(p)A().hear({k:'pad',b:B.cust,j});render();
- if(!p)say('Empty slot '+BL[B.cust]+String(j+1).padStart(2,'0')+'. Light a loaded pad above, then tap here.')}
+ if(!p)say('Empty slot '+BL[B.cust]+String(j+1).padStart(2,'0')+'. Light a loaded pad below, then tap here.')}
 function fill(){const s=kit(B.src),c=kit(B.cust);let from=B.sel==null?-1:B.sel,n=0;const todo=[];
  for(let j=0;j<16;j++)if(!c[j])todo.push(j);if(!todo.length){toast('Every custom slot is already filled.');return}
  if(!s.some(Boolean)){toast('Bank '+BL[B.src]+' has no sounds to copy.');return}
@@ -54,7 +54,11 @@ function same(){const s=kit(B.src),c=kit(B.cust);let n=0;for(let j=0;j<16;j++)if
 function clear(){if(B.selC==null)return;const p=kit(B.cust)[B.selC];if(!p)return;A().clear(B.cust,B.selC);render();toast('Cleared '+BL[B.cust]+String(B.selC+1).padStart(2,'0')+'.',[['↩ Undo',()=>{A().undo();render()}]])}
 function save(){const n=($('bldName').value.trim())||('Kit '+BL[B.cust]+' '+new Date().toLocaleDateString());
  if(!count(B.cust)){toast('Bank '+BL[B.cust]+' is empty. Put a few sounds in first.');return}
- A().saveKit(n,B.cust);try{A().save()}catch(e){}toast('Saved “'+n+'” (bank '+BL[B.cust]+', '+count(B.cust)+' pads) and the project.')}
+ A().saveKit(n,B.cust);try{A().save()}catch(e){}
+ const safe=n.replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')||'kit',cnt=count(B.cust);
+ (async()=>{try{if(window.OS&&OS.saveVersion)await OS.saveVersion('Kit: '+n);const r=window.OS&&OS.projBlob?await OS.projBlob():null;
+  if(r&&window.BC16_lib){await BC16_lib.add('project',safe+'.bc16',r.blob,{note:'original track + '+cnt+' custom pads'});toast('Saved “'+n+'”: the original track and your '+cnt+' custom pads, in SAVED FILES.',[['OPEN SAVED FILES',()=>BC16_lib.open()],['⬇ SAVE FILE',async()=>{const l=(await BC16_lib.list()).find(x=>x.name===safe+'.bc16');if(l)BC16_lib.exportItem(l)}]])}
+  else toast('Saved “'+n+'” ('+cnt+' pads). The original track is stored with the project.')}catch(e){toast('Saved the kit “'+n+'”, but the project file could not be packed: '+(e&&e.message||e))}})()}
 function rec(){const g=$('gRec');if(g)g.click()}
 function recSync(){const g=$('gRec'),b=$('bldRec');if(!b||!g)return;const on=g.classList.contains('on');b.classList.toggle('on',on);b.textContent=on?'⏹ STOP':'⏺ REC'}
 function tweak(){if(B.selC==null)return;const b=B.cust,j=B.selC;close();try{A().tweak(b,j)}catch(e){}}
@@ -65,17 +69,17 @@ function build(){
  '<div class="bh"><b class="bt1">BUILD <em>CUSTOM KIT</em></b><p id="bldSay" aria-live="polite"></p>'+
  '<div class="bb"><button id="bldUndo" class="hb">↩ UNDO</button><button id="bldFill" class="hb" title="Fill every empty custom slot, in order, from the loaded bank">FILL EMPTY</button><button id="bldSame" class="hb" title="Copy loaded pads into the same slot numbers">COPY SAME SLOTS</button>'+
  '<button id="bldAuto" class="hb" title="After each placement, light the next loaded pad">AUTO-NEXT</button><button id="bldTw" class="hb">✎ TWEAK</button><button id="bldClr" class="hb">CLEAR</button>'+
- '<input id="bldName" placeholder="Kit name" maxlength="32" aria-label="Kit name"><button id="bldSave" class="hb p">SAVE KIT</button><button id="bldRec" class="hb r">⏺ REC</button><button id="bldX" class="hb x" aria-label="Close">✕</button></div></div>'+
- '<section class="bs"><div class="bl"><span id="bldSrcL"></span><div id="bldSrcT" class="tb8"></div></div><div id="bldSrcP" class="bg"></div></section>'+
- '<div class="barr" aria-hidden="true"><i></i>tap a loaded pad, then a custom pad<i></i></div>'+
+ '<input id="bldName" placeholder="Kit name" maxlength="32" aria-label="Kit name"><button id="bldSave" class="hb p">SAVE KIT</button><button id="bldRec" class="hb r">⏺ REC</button><button id="bldLib" class="hb">SAVED FILES</button><button id="bldX" class="hb x" aria-label="Close">✕</button></div></div>'+
  '<section class="bs c"><div class="bl"><span id="bldCuL"></span><div id="bldCuT" class="tb8"></div></div><div id="bldCuP" class="bg"></div></section>'+
+ '<div class="barr" aria-hidden="true"><i></i>1 · tap a loaded pad below · 2 · tap a blank pad above<i></i></div>'+
+ '<section class="bs"><div class="bl"><span id="bldSrcL"></span><div id="bldSrcT" class="tb8"></div></div><div id="bldSrcP" class="bg"></div></section>'+
  '<div id="bldToast" class="bto" hidden></div>';
  document.body.appendChild(el);
  el.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-j]');if(!t)return;e.preventDefault();const j=+t.dataset.j;t.dataset.side==='src'?tapSrc(j):tapCust(j)});
  el.addEventListener('click',e=>{const t=e.target.closest('[data-bank]');if(!t)return;const b=+t.dataset.bank;
   if(t.dataset.side==='src'){B.src=b;if(B.cust===b)B.cust=[4,5,6,7,3,2,1,0].find(x=>x!==b);B.sel=null}else{B.cust=b;if(B.src===b)B.src=[0,1,2,3,4,5,6,7].find(x=>x!==b&&count(x)>0)??[0,1,2,3].find(x=>x!==b);B.sel=null;B.selC=null}
   render()});
- $('bldUndo').onclick=()=>{A().undo();render()};$('bldFill').onclick=fill;$('bldSame').onclick=same;$('bldClr').onclick=clear;$('bldTw').onclick=tweak;$('bldSave').onclick=save;$('bldRec').onclick=rec;$('bldX').onclick=()=>close();
+ $('bldUndo').onclick=()=>{A().undo();render()};$('bldFill').onclick=fill;$('bldSame').onclick=same;$('bldClr').onclick=clear;$('bldTw').onclick=tweak;$('bldSave').onclick=save;$('bldRec').onclick=rec;$('bldLib').onclick=()=>window.BC16_lib&&BC16_lib.open();$('bldX').onclick=()=>close();
  $('bldAuto').onclick=()=>{B.auto=!B.auto;render()};
  el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}},true)}
 function openB(){if(open)return;const a=A();if(!a||!a.ready||!a.ready()){const m=document.getElementById('gToast');if(window.OS&&OS.say)OS.say('Load a song first, then build a kit.');return}

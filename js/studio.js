@@ -735,10 +735,12 @@ function recToggle(){if(!ac){toast('Load a song first.');return null}resume();
  let a=0;while(a<n-1&&Math.abs(L[a])<1e-4&&Math.abs(R[a])<1e-4)a++;let z=n;while(z>a+1&&Math.abs(L[z-1])<1e-4&&Math.abs(R[z-1])<1e-4)z--;
  if(z-a<sr*.2){toast('Nothing was playing, so the take was empty.');return null}
  const tk={id:++TK.n,name:'Take_'+TK.n,tab:TK.tab,L:L.slice(a,z),R:R.slice(a,z)};tk.dur=tk.L.length/sr;TK.takes.unshift(tk);renderTakes();
- toast('Saved Take '+tk.id+' ('+tk.dur.toFixed(1)+' s, from '+tk.tab+').',[['⬇ WAV',()=>busy($('gTk'),()=>save(fname+'_'+tk.name+'.wav',new Blob([wav([tk.L,tk.R])],{type:'audio/wav'})))],['➕ Slice bin',()=>takeToBin(tk)],['All takes',()=>{if(window.goPage)goPage('song');renderTakes()}]]);return tk}
+ const tkBlob=new Blob([wav([tk.L,tk.R])],{type:'audio/wav'}),tkName=fname+'_'+tk.name+'.wav';
+ if(window.BC16_lib){BC16_lib.add('take',tkName,tkBlob,{note:tk.dur.toFixed(1)+' s from '+tk.tab}).then(()=>{try{save(tkName,tkBlob)}catch(e){}}).catch(()=>{})}
+ toast('Saved '+tkName+' ('+tk.dur.toFixed(1)+' s). It is in SAVED FILES and your file is exporting now.',[['OPEN SAVED FILES',()=>window.BC16_lib&&BC16_lib.open()],['⬇ WAV',()=>busy($('gTk'),()=>save(fname+'_'+tk.name+'.wav',new Blob([wav([tk.L,tk.R])],{type:'audio/wav'})))],['➕ Slice bin',()=>takeToBin(tk)],['All takes',()=>{if(window.goPage)goPage('song');renderTakes()}]]);return tk}
 function uiRec(){const b=$('gRec');b.classList.toggle('on',TK.on);if(!b.dataset.hw)b.textContent=TK.on?'⏹ STOP':'⏺ REC';const p=$('psPrint');if(p){p.classList.toggle('on',TK.on);p.textContent=TK.on?'⏹ STOP PRINT':'⏺ PRINT'}}
 setInterval(()=>{if(TK.on&&ac)$('gRecT').textContent='● '+fmtT(ac.currentTime-TK.t0)+' · '+TK.tab;else $('gRecT').textContent=''},250);
-function takeToBin(tk){const nm=tk.name;PS.srcs[nm]={chs:[tk.L,tk.R],len:tk.L.length,main:false,sl:autoSlice([tk.L,tk.R],nm)};PS.cur=nm;if(window.goPage)goPage('sounds');else tab('S');PS.cur=nm;renderBin();msg(nm+' is in the slice bin as '+PS.srcs[nm].sl.length+' slices. Tap to hear, then tap or hold to load pads.')}
+function takeToBin(tk,quiet){const nm=tk.name;PS.srcs[nm]={chs:[tk.L,tk.R],len:tk.L.length,main:false,sl:autoSlice([tk.L,tk.R],nm)};if(quiet){try{renderBin()}catch(e){}return}PS.cur=nm;if(window.goPage)goPage('sounds');else tab('S');PS.cur=nm;renderBin();msg(nm+' is in the slice bin as '+PS.srcs[nm].sl.length+' slices. Tap to hear, then tap or hold to load pads.')}
 function renderTakes(){const c=$('gTkL');c.textContent='';$('gTk').textContent='🎙 Takes ('+TK.takes.length+')';if(!TK.takes.length){c.innerHTML='<div class="mt">No takes yet. Press ⏺ REC on any tab, play, then press ⏹.</div>';return}
  for(const tk of TK.takes){const r=document.createElement('div');r.className='svr';r.innerHTML='<b></b><span class="mt"></span><button data-a="p">▶</button><button data-a="w">⬇ WAV</button><button data-a="m">⬇ MP3</button><button data-a="b">➕ Slice bin</button><button data-a="x">✕</button>';
   r.querySelector('b').textContent=tk.name;r.querySelector('.mt').textContent=tk.dur.toFixed(1)+' s · '+tk.tab;
@@ -979,6 +981,7 @@ function autoProcessBank(B){const lv=$('auLvl')?$('auLvl').checked:true,tk=$('au
  B.forEach(p=>{if(!p||p.lock)return;const f=featPad(p);if(lv&&f&&f.rms>1e-4&&LVL[p.role]!==0){const t=LVL[p.role]||.15;p.gain=+clamp(t/f.rms,.35,1.8).toFixed(2);nL++}
   if(tk&&(p.role==='tone'||p.role==='stab')&&p.midi!==undefined){const was=p.tune||0;if(tuneToKey(p)&&p.tune!==was)nT++}});return{nL,nT}}
 /* --- presets and repeatable variations --- */
+const DBC_SHUF={deck:[],last:null,n:0};
 const PRESETS=[
  {id:'det',name:'Detroit bounce',style:'det',energy:62,swing:12,q:.25,pump:25,prog:0,kv:0},
  {id:'flint',name:'Flint street',style:'det',energy:76,swing:6,q:.25,pump:30,prog:2,kv:1},
@@ -1105,6 +1108,14 @@ window.DBC_OS={
  probe:(b,j)=>{const p=PS.banks[b]&&PS.banks[b][j];if(!p)return null;const t=performance.now(),x=padBuf(p),ms=performance.now()-t,o=padBuf0(p);const zc=d=>{let n=0;for(let i=1;i<d.length;i++)if((d[i-1]<0)!==(d[i]<0))n++;return n/d.length*sr};return{name:p.name,dur:x.duration,want:p.lb?p.lb*60/PS.bpm:null,ms,zc0:zc(o.getChannelData(0)),zc1:zc(x.getChannelData(0)),rate:rateOf(p,0),stretch:isStretch(p)}},
  genreStats:()=>{try{return genreStats()}catch(e){return null}},
  writeLoops:(b,o)=>{ensurePS();const L=genreLoops(o);if(!L.length)return 0;const B=emptyBank();loopPads(L).slice(0,16).forEach((p,j)=>B[j]=p);pushUndo();PS.banks[b]=B;renderAll();dirty();return L.length},
+ shuffle:()=>{ensurePS();const SH=DBC_SHUF;if(!SH.deck.length){SH.deck=PRESETS.slice();for(let i=SH.deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[SH.deck[i],SH.deck[j]]=[SH.deck[j],SH.deck[i]]}if(SH.last&&SH.deck[SH.deck.length-1].id===SH.last)SH.deck.unshift(SH.deck.pop())}
+  const P=SH.deck.pop();SH.last=P.id;SH.n++;const energy=Math.max(25,Math.min(95,P.energy+Math.round((Math.random()-.5)*24))),swing=Math.max(0,Math.min(60,P.swing+Math.round((Math.random()-.5)*8))),seed=Math.floor(Math.random()*1e6);
+  const keys=Math.random()<.6&&PS.banks[3]&&PS.banks[3].some(Boolean),loops=Math.random()<.5&&PS.banks[2]&&PS.banks[2].some(Boolean);
+  pushUndo();applyPreset(P,true);PS.swing=swing;$('psEn').value=energy;
+  try{smartBeat(PS.pat,{bank:0,chainBank:1,loopBank:2,keyBank:3,seed,style:P.style,energy,keepSwing:true,loops,keys})}catch(e){console.warn(e)}
+  syncCtl();try{renderAll()}catch(e){}dirty();if(!TR.playing)startT();
+  return{n:SH.n,name:P.name,energy,swing,loops,keys,pat:PS.pat+1,bpm:PS.bpm}},
+ bin:(nm,L,R,q)=>{ensurePS();takeToBin({name:nm,L,R},q)},
  saveKit:(name,b)=>{ensurePS();const all=LS.get(KITKEY())||{};all[name]=deep(PS.banks[b]);return LS.set(KITKEY(),all)},
  loadKit:(name,b)=>{ensurePS();const k=(LS.get(KITKEY())||{})[name];if(!k)return false;pushUndo();PS.banks[b]=deep(k);setProg('kit',true);setBank(b);dirty();renderAll();return true},
  delKit:name=>{const all=LS.get(KITKEY())||{};delete all[name];LS.set(KITKEY(),all)},

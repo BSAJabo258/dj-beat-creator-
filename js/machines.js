@@ -28,7 +28,7 @@ const M=[
  {id:'pf1',m:'PF-1',n:'SOUND LIBRARY',fl:'LIBRARY',zone:'SOURCE',look:'carts',pages:[['factory','PACK FACTORY'],['store','PACK STORE']],free:1},
  {id:'cs1',m:'CS-1',n:'SAMPLER',zone:'SAMPLE',look:'crt',full:1,pages:[['chop','CHOP'],['slicer','ANALYSE'],['sounds','LIBRARY'],['parts','STEMS'],['groups','SORT']],deck:'CHOP KEYS'},
  {id:'pm16',m:'PM-16',n:'DRUM MACHINE',zone:'INSTRUMENTS',look:'pads',full:1,pages:[['pads','PADS']],
-  modes:[{l:'BUILD KIT',k:'bld',act:()=>{if(window.BC16_build)BC16_build.open()},on:()=>!!(window.BC16_build&&BC16_build.isOpen())},{sep:1},{l:'PLAY',k:'play',act:tap('#psPadCard .mb','Play'),on:isOn('#psPadCard .mb','Play')},{l:'EDIT',k:'edit',act:tap('#psPadCard .mb','Edit'),on:isOn('#psPadCard .mb','Edit')},{l:'ARRANGE',k:'arr',act:tap('#psPadCard .mb','Arrange'),on:isOn('#psPadCard .mb','Arrange')},
+  modes:[{l:'KNOBS & FN',k:'side',act:()=>document.body.classList.toggle('dkSide'),on:()=>document.body.classList.contains('dkSide')},{l:'BUILD KIT',k:'bld',act:()=>{if(window.BC16_build)BC16_build.open()},on:()=>!!(window.BC16_build&&BC16_build.isOpen())},{sep:1},{l:'PLAY',k:'play',act:tap('#psPadCard .mb','Play'),on:isOn('#psPadCard .mb','Play')},{l:'EDIT',k:'edit',act:tap('#psPadCard .mb','Edit'),on:isOn('#psPadCard .mb','Edit')},{l:'ARRANGE',k:'arr',act:tap('#psPadCard .mb','Arrange'),on:isOn('#psPadCard .mb','Arrange')},
    {sep:1},{l:'16 LEVELS',k:'lv',act:tap('#psKeys'),on:isOn('#psKeys')},{l:'NOTE REPEAT',k:'nr',act:tap('#nrB'),on:isOn('#nrB')},{sep:1},{l:()=>'PADS: '+((A()&&A().prog&&A().prog())==='kit'?'KIT':'CHOP'),k:'prog',act:tap('#scrProg'),on:()=>false},{l:()=>'RETEMPO: '+((A()&&A().tmode&&A().tmode())==='vari'?'VARISPEED':'STRETCH'),k:'tm',act:()=>{const a=A();a.setTmode(a.tmode()==='vari'?'stretch':'vari');OS.say(a.tmode()==='vari'?'VARISPEED: loops and flip chops follow the tempo like a turntable, pitch moves with it (classic chipmunk soul).':'STRETCH: loops and flip chops fit the tempo and keep their key.')},on:()=>false}]},
  {id:'sq8',m:'SQ-8',n:'STEP SEQUENCER',zone:'INSTRUMENTS',look:'steps',pages:[['sequence','STEPS']]},
  {id:'lc8',m:'LC-8',n:'LAUNCH CONSOLE',zone:'PERFORM',look:'clips',pages:[['launch','CLIPS']]},
@@ -123,6 +123,10 @@ function buildFace(){
  const sb=$('subBar');const k=document.createElement('div');k.id='machKeys';k.setAttribute('role','toolbar');k.setAttribute('aria-label','Machine modes');
  $('unitTag').after(k);
  k.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const m=mOf(document.body.dataset.pg);if(!m)return;
+  if(b.dataset.k==='help'){helpToggle();return}
+  if(b.dataset.k==='shuf'){shuffle();return}
+  if(b.dataset.k==='sb'){window.BC16_board&&BC16_board.open();return}
+  if(b.dataset.k==='lib'){window.BC16_lib&&BC16_lib.open();return}
   if(b.dataset.k==='fs'){focus();return}
   if(b.dataset.k==='rec'){const g=$('gRec');if(g)g.click();setTimeout(recSync,80);return}
   if(b.dataset.p){go(b.dataset.p);return}const md=(m.modes||[]).find(x=>x.k===b.dataset.k);if(md&&OS.need()){md.act();setTimeout(keysSync,60)}});
@@ -138,9 +142,42 @@ function keysRender(){const p=document.body.dataset.pg,m=mOf(p),k=$('machKeys');
  if(!m){k.innerHTML='';return}
  let h='';if(m.pages.length>1)h+=m.pages.map(([q,l])=>'<button class="mk'+(q===p?' on':'')+'" data-k="p:'+q+'" data-p="'+q+'"><i></i>'+l+'</button>').join('');
  if(m.modes){if(h)h+='<span class="mksep"></span>';h+=m.modes.map(x=>x.sep?'<span class="mksep"></span>':'<button class="mk" data-k="'+x.k+'"><i></i><span>'+(typeof x.l==='function'?x.l():x.l)+'</span></button>').join('')}
- h+=(h?'<span class="mksep"></span>':'')+'<button class="mk rec" data-k="rec" title="Record what you play (REC / STOP)"><i></i><span>⏺ REC</span></button><button class="mk fsk" data-k="fs" title="Full screen: hide the side rail and top bar (Esc to exit)"><i></i><span>⛶ FULL</span></button>';
+ h+=(h?'<span class="mksep"></span>':'')+'<button class="mk shk" data-k="shuf" title="One press: a new beat, feel and timing. Press again for the next one."><i></i><span>🔀 SHUFFLE</span></button><button class="mk rec" data-k="rec" title="Record what you play (REC / STOP)"><i></i><span>⏺ REC</span></button><button class="mk hlpk" data-k="help" title="What is this machine and how do I use it?"><i></i><span>? HELP</span></button><button class="mk fsk" data-k="fs" title="Full screen: hide the side rail and top bar (Esc to exit)"><i></i><span>⛶ FULL</span></button><button class="mk libk" data-k="lib" title="Saved files: recordings and projects"><i></i><span>SAVED FILES <em class="libN" hidden></em></span></button><button class="mk sbk" data-k="sb" title="DJ soundboard: 64 live sounds"><i></i><span>🎛 SOUNDBOARD</span></button>';
  k.innerHTML=h;keysSync();recSync();
  const dp=document.querySelector('#deck > .plate .pn');if(dp)dp.textContent=m.deck||'PAD MATRIX'}
+/* ================= section guide: what this machine is for, in plain words ================= */
+const HELP={
+ td1:['TAPE DECK','This is where a song goes in.','Load a song or the demo. The machine finds the tempo, the key and every hit for you.',['Tap LOAD A SONG','Wait for the pads to light','Press NEXT to chop it']],
+ cs1:['SAMPLER','This cuts your song into pieces.','Slices are cut on the beat so every piece loops cleanly. Press 🔀 SHUFFLE to try another way of cutting. Tap the waveform to add or remove a cut.',['Press 🔀 SHUFFLE until it sounds right','Tap a slice to hear it','Drag it to a pad']],
+ pm16:['DRUM MACHINE','These are your pads. Tap them to play.','The top is the menu, the bottom is the pad grid. Banks A–H hold different sets. REC prints what you play. 🔀 SHUFFLE writes a whole new beat.',['Tap pads to play','Press 🔀 SHUFFLE for a new beat','BUILD KIT to make your own pad set']],
+ kf2:['KIT FORGE','Build a kit of your own.','Pick a sound, drop it on a pad. Save the kit and it comes back every time you open this song.',['Pick a bank','Tap or drag a sound to a pad','Save the kit']],
+ sq8:['STEP SEQUENCER','Draw a beat on a grid.','Each row is a sound and each column is a step. Tap a cell to add a hit. Press PLAY to hear it. 🔀 SHUFFLE writes a pattern for you.',['Tap cells to add hits','Press PLAY','🔀 SHUFFLE for a new idea']],
+ kt3:['KEYBOARD','Play melodies, chords and bass.','Three layers: lead, chords and bass. It stays in the key of your song so nothing sounds wrong.',['Play the keys','Hold for chords','REC to keep it']],
+ lc8:['LAUNCH CONSOLE','Perform your patterns live.','Tap a pattern to start it at the end of the bar. Great for building a song on the fly.',['Tap a pattern','Tap another to switch','REC to capture the set']],
+ sb16:['SONG BUILDER','Put the parts in order and finish the song.','Loop a part, press NEXT PART, repeat. When it sounds like a song, export it.',['Loop a part','NEXT PART','ORDER & EXPORT']],
+ bb9:['BEAT BRAIN','The machine writes with you.','Pick a style and press the button. It builds drums, loops and keys that fit your song.',['Pick a style','Press WRITE','Keep what you like']],
+ dx2:['DJ MIXER','Mix and play it live.','Hot cues, loops, rolls and kills. Open the 🎛 SOUNDBOARD for air horns, claps and effects.',['Tap a hot cue','Hold for a roll','🎛 SOUNDBOARD for effects']],
+ pf1:['SOUND LIBRARY','Packs of sounds and kits.','Build a pack from your song or browse the store.',['Pick a pack','Build it','Find it in the sampler']],
+ pm1:['PROJECT ARCHIVE','Everything you save lives here.','Songs, versions and project files. A project keeps the original track and your pads.',['Press SAVE','Open SAVED FILES','Download a .bc16 file']]};
+let helpOpen=false;
+function helpRender(p){const mm=mOf(p),id=mm&&mm.id,h=HELP[id];let el=$('secHelp');if(!h||!ready()&&id!=='td1'){if(el)el.hidden=true;return}
+ const sb=$('subBar');if(!sb)return;if(!el){el=document.createElement('div');el.id='secHelp';el.setAttribute('role','note');sb.insertAdjacentElement('afterend',el)}
+ const seen=(()=>{try{return localStorage.getItem('bc16:help:'+id)}catch(e){return'1'}})();helpOpen=!seen;
+ el.innerHTML='<div class="shT"><b>'+esc(h[0])+'</b> · '+esc(h[1])+'</div><p>'+esc(h[2])+'</p><ol>'+h[3].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><button class="shX" type="button">GOT IT</button>';
+ el.hidden=!helpOpen;el.dataset.m=id;if(helpOpen){try{localStorage.setItem('bc16:help:'+id,'1')}catch(e){}}
+ el.querySelector('.shX').onclick=()=>{el.hidden=true;const k=document.querySelector('#machKeys .hlpk');if(k)k.classList.remove('on')}}
+function helpToggle(){const el=$('secHelp');if(!el){helpRender(document.body.dataset.pg);return}el.hidden=!el.hidden;const k=document.querySelector('#machKeys .hlpk');if(k)k.classList.toggle('on',!el.hidden)}
+/* SHUFFLE: one press, a new idea. No menus. Beat machines get a new beat + feel + timing; the sampler gets a new slicing recipe. */
+let shufN=0;
+function shuffle(){const A_=A();if(!ready()||!A_){say('Load a song first. SHUFFLE needs something to work with.');return}
+ const mm=mOf(document.body.dataset.pg),mid=mm?mm.id:'';
+ if(mid==='cs1'||document.body.dataset.pg==='chop'||document.body.dataset.pg==='slicer'){
+  const sel=$('mode');if(!sel){say('Open the sampler first.');return}const opts=['lock','lockg','smart'].filter(v=>[...sel.options].some(o=>o.value===v));const i=opts.indexOf(sel.value);const nx=opts[(i+1)%opts.length];
+  sel.value=nx;sel.dispatchEvent(new Event('change',{bubbles:true}));
+  say('SHUFFLE: '+({lock:'cuts land on every hit, locked to the beat',lockg:'every cut snapped to the beat grid',smart:'smart hit detection'})[nx]+'. Press SHUFFLE again for the next slicing.');return}
+ const r=A_.shuffle();shufN++;
+ say('SHUFFLE '+r.n+': '+r.name+' · energy '+r.energy+' · swing '+r.swing+'%'+(r.loops?' · loops on':'')+(r.keys?' · keys on':'')+' · pattern P'+r.pat+' at '+r.bpm+' BPM. Playing now. Press SHUFFLE for another, UNDO to go back.')}
+function tbarHome(){const t=document.getElementById('tbar');if(t)t.scrollLeft=0}
 function focus(on){const b=document.body;const v=on===undefined?!b.classList.contains('focus'):!!on;b.classList.toggle('focus',v);const x=document.querySelector('#machKeys .fsk');if(x){x.classList.toggle('on',v);x.querySelector('span').textContent=v?'⛶ EXIT FULL':'⛶ FULL'}requestAnimationFrame(()=>dispatchEvent(new Event('resize')));setTimeout(()=>dispatchEvent(new Event('resize')),250)}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('focus')&&!(window.BC16_build&&BC16_build.isOpen())){focus(false)}});
 function recSync(){const g=$('gRec'),b=document.querySelector('#machKeys .mk.rec');if(!b)return;const on=!!(g&&g.classList.contains('on'));b.classList.toggle('on',on);const t=b.querySelector('span');const w=on?'⏹ STOP':'⏺ REC';if(t.textContent!==w)t.textContent=w}
@@ -149,7 +186,7 @@ function keysSync(){const m=mOf(document.body.dataset.pg);if(!m||!m.modes)return
 
 /* ================= wiring ================= */
 const op=OS.page;
-OS.page=function(p,prev){op(p,prev);if(p==='floor')document.body.classList.remove('focus');keysRender();if(p==='floor'){floorSig='';floorUpdate()}bus.emit('machine.open',{page:p,prev,machine:mOf(p)})};
+OS.page=function(p,prev){op(p,prev);setTimeout(()=>helpRender(p),120);setTimeout(tbarHome,50);if(p==='floor')document.body.classList.remove('focus');keysRender();if(p==='floor'){floorSig='';floorUpdate()}bus.emit('machine.open',{page:p,prev,machine:mOf(p)})};
 function poll(){const api=A();if(!api||!ready())return;let v='';try{v=api.ver()+'|'+api.pat()+'|'+api.song().list.length}catch(e){return}if(v!==poll.v){const was=poll.v;poll.v=v;if(was)bus.emit('project.changed',{ver:v})}}
 /* PM-16 side column: Q-links, pad functions and data. display:contents everywhere else, so other machines keep their order */
 (()=>{const d=$('deck');if(!d)return;const side=document.createElement('div');side.id='deckSide';['knobGrp','fnGrp','dataGrp'].forEach(id=>{const x=$(id);if(x)side.append(x)});d.append(side)})();
