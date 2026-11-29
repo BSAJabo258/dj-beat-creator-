@@ -1758,7 +1758,7 @@ body.focus #hwTop,body.focus #rail{display:none!important}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#050508">
-<script>window.BC16_VERSION="1120997d92"</script>
+<script>window.BC16_VERSION="957e11f5e1"</script>
 </head><body>
 <div id="device">
  <header id="hwTop">
@@ -5894,19 +5894,48 @@ window.BC16_build={open:openB,close,isOpen:()=>open,state:()=>({...B}),tapSrc,ta
 
 </script>
 <script>
-/* BAU ENT LLC opening screen. Tap or press any key to skip. Runs before the app UI is shown. */
+/* BC-16 start-up additions: app.js and os.js finish mounting first; the first-run wizard
+   remains the single welcome flow (OS opens it after its own init). Avoid a late splash
+   overlay that obscures a fully rendered studio. Includes local, generated live FX. */
 (function(){
- var el=document.createElement('div');el.id='bauSplash';el.className='play';el.setAttribute('role','img');el.setAttribute('aria-label','BAU ENT LLC, DJ/BEATZ MPC');
- el.innerHTML='<div class="glow"></div><div class="stage"><h1 class="mark" data-t="BAU"><span>BAU</span></h1><div class="row"><span class="rule l"></span><span class="name">ENT LLC</span><span class="rule r"></span></div><p class="prod">DJ/BEATZ MPC</p></div>';
- var reduce=false;try{reduce=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}
- if(reduce)el.classList.add('static');
- function mount(){document.body.appendChild(el);var m=el.querySelector('.mark');el.style.setProperty('--mark-w',m.getBoundingClientRect().width+'px');
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){el.style.setProperty('--mark-w',m.getBoundingClientRect().width+'px')})}
- var done=false;function end(){if(done)return;done=true;el.classList.add('out');setTimeout(function(){el.remove();window.removeEventListener('keydown',end,true)},950)}
- el.addEventListener('pointerdown',end);window.addEventListener('keydown',end,true);
- window.BC16_splash={end:end};
- if(document.body)mount();else document.addEventListener('DOMContentLoaded',mount);
- setTimeout(end,reduce?1800:6200);
+ 'use strict';
+ var css=`
+ :root{--alien:#72f5e8;--violet:#a889ff}
+ html,body{background:#07090e!important}
+ #device{background:radial-gradient(ellipse at 82% 8%,#5749aa26,transparent 36%),repeating-linear-gradient(0deg,#ffffff03 0 1px,transparent 1px 3px),linear-gradient(145deg,#222832,#11151c 55%,#090c12)!important;border-color:#323b48!important;box-shadow:inset 0 1px #ffffff17,0 30px 90px #000!important}
+ #hwTop .logo b{letter-spacing:.08em;text-shadow:0 0 18px #72f5e844}#hwTop .logo span{color:var(--alien)!important}
+ #bezel{background:linear-gradient(145deg,#151922,#05070a)!important;border-color:#39414d!important}#screen{background:radial-gradient(ellipse at 50% 0%,#111b27,#080b11 65%)!important}
+ #scrMode{background:linear-gradient(110deg,var(--alien),#b0a1ff)!important;color:#071012!important}
+ .card{background:linear-gradient(145deg,#151c27,#10151d)!important;border-color:#2b3848!important;box-shadow:inset 0 1px #ffffff08,0 8px 22px #0002!important}
+ .hwb,.bkb{border-color:#05070a!important;box-shadow:inset 0 1px #ffffff12,0 3px 0 #030405,0 5px 12px #0008!important}
+ #padsSlot .pp{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pc,#72f5e8) 52%,transparent),inset 0 1px #ffffff14,0 3px 0 #030405,0 0 12px color-mix(in srgb,var(--pc,#72f5e8) 16%,transparent)!important}
+ #padsSlot .pp.on,#padsSlot .pp.hold{box-shadow:0 0 24px var(--pc,#72f5e8),0 0 54px color-mix(in srgb,var(--pc,#72f5e8) 42%,transparent)!important}
+ #scrFoot .sk.on,#scrBody button.p,.loadbtn{background:linear-gradient(110deg,var(--alien),#a9a0ff)!important;border-color:var(--alien)!important;color:#081014!important}
+ #creatorBoard{border:1px solid #344556;border-radius:12px;padding:16px;background:radial-gradient(ellipse at 100% 0%,#28224a80,transparent 45%),linear-gradient(145deg,#111a25,#0b1018);box-shadow:inset 0 1px #ffffff0b,0 10px 24px #0003}
+ #creatorBoard h2{font-size:17px!important;margin-bottom:4px}.cb-intro{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;color:#aab8c7;font-size:12px;margin:2px 0 12px}
+ .cb-badge{font:600 9px var(--mono);letter-spacing:.09em;border:1px solid #42605f;border-radius:20px;padding:5px 8px;color:var(--alien);white-space:nowrap}
+ .cb-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0 14px}.cb-modes button{min-height:48px!important;text-align:left!important;background:linear-gradient(145deg,#202a37,#111720)!important;border-color:#354252!important}.cb-modes button b{display:block}.cb-modes button small{color:#92a0b0;font-size:10px}
+ .cb-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.cb-pad{min-height:72px!important;text-align:left!important;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start!important;background:linear-gradient(145deg,#202a37,#111720)!important;border-color:#354252!important;position:relative;overflow:hidden}
+ .cb-pad::after{content:'';position:absolute;inset:auto -12px -28px auto;width:70px;height:70px;border-radius:50%;background:var(--fx,#72f5e8);opacity:.11;filter:blur(8px)}.cb-pad:hover{border-color:var(--fx,#72f5e8)!important;transform:translateY(-1px)}
+ .cb-pad strong{font-size:12px}.cb-pad small{font:9px var(--mono);color:#92a0b0;letter-spacing:.08em}.cb-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.cb-actions button{min-height:36px}
+ .cb-help{font-size:11px;color:#99a8b7;line-height:1.55;margin-top:10px}#cbStatus{min-height:18px;color:var(--alien);font:10px var(--mono)}.cb-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.cb-links a{color:var(--alien);font-size:11px;text-underline-offset:3px}
+ @media(max-width:600px){.cb-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.cb-modes{grid-template-columns:repeat(2,minmax(0,1fr))}.cb-pad{min-height:64px!important;padding:7px!important}}
+ `;var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+ // The existing OS first-run wizard is the one welcome flow. The previous cinematic
+ // overlay was appended after all application scripts and raced that wizard; remove it.
+ var old=document.getElementById('bauSplash');if(old)old.remove();window.BC16_splash={end:function(){}};
+ var effects=[['Air horn','STAB','horn'],['Laser','PITCH DROP','laser'],['Impact','LOW HIT','impact'],['Riser','BUILD','riser'],['Glitch','DIGITAL','glitch'],['Sweep','NOISE FX','sweep'],['Vinyl stop','TAPE FX','tape'],['Crowd lift','VOCAL FX','crowd'],['Sub drop','BASS FX','sub'],['Reverse swell','REVERSE FX','reverse'],['Alarm','PULSE','alarm'],['Clap burst','PERC FX','clap']];
+ function mount(){var home=document.getElementById('pgStart');if(!home||document.getElementById('creatorBoard'))return;var board=document.createElement('section');board.id='creatorBoard';board.setAttribute('aria-labelledby','cbTitle');
+ board.innerHTML='<div class="cb-intro"><div><h2 id="cbTitle">LIVE FX · creator soundboard</h2><div>Choose a workflow, or tap a pad to perform an original synthesized effect. Works locally; no sample download or network connection required.</div></div><span class="cb-badge">LOCAL AUDIO · READY ON TAP</span></div><div class="cb-modes" aria-label="Choose a studio workflow"><button data-page="dj"><b>Live DJ</b><small>Cues, loops &amp; FX</small></button><button data-page="live"><b>Live creator</b><small>Layer rig &amp; pads</small></button><button data-page="build"><b>MPC song</b><small>Parts, patterns &amp; bars</small></button><button data-page="chop"><b>Loop / chop</b><small>Smart cuts &amp; flips</small></button></div><div class="cb-grid"></div><div class="cb-actions"><button type="button" class="p" id="cbDownload">⬇ Download last effect · WAV</button><button type="button" id="cbBrowse">Browse / import sounds</button><span id="cbStatus" role="status" aria-live="polite">Tap any effect to unlock audio.</span></div><div class="cb-help">For current streamer sounds, download sounds you are licensed to use, then import them in <b>Browse → Add sound file</b>. Free-to-download does not always mean free for commercial use or redistribution; check each sound’s license.</div><div class="cb-links"><a href="https://pixabay.com/sound-effects/" target="_blank" rel="noopener noreferrer">Pixabay sound effects ↗</a><a href="https://mixkit.co/free-sound-effects/" target="_blank" rel="noopener noreferrer">Mixkit sound effects ↗</a><a href="https://freesound.org/search/" target="_blank" rel="noopener noreferrer">Freesound (check each license) ↗</a></div>';
+ var grid=board.querySelector('.cb-grid'),status=board.querySelector('#cbStatus');effects.forEach(function(row,i){var b=document.createElement('button');b.type='button';b.className='cb-pad';b.style.setProperty('--fx',i%3===0?'#72f5e8':i%3===1?'#a889ff':'#ffb35c');b.innerHTML='<strong>'+row[0]+'</strong><small>'+String(i+1).padStart(2,'0')+' · '+row[1]+'</small>';b.setAttribute('aria-label','Play '+row[0]);b.onclick=function(){last=row[2];play(last);status.textContent='Playing '+row[0]+'. Download as WAV or import your own samples.'};grid.appendChild(b)});
+ board.querySelector('.cb-modes').onclick=function(e){var b=e.target.closest('[data-page]');if(b&&window.goPage)window.goPage(b.dataset.page)};board.querySelector('#cbDownload').onclick=download;board.querySelector('#cbBrowse').onclick=function(){if(window.goPage)window.goPage('sounds');else status.textContent='Choose Browse from the studio controls to import sounds.'};var next=home.querySelector('.next');if(next)home.insertBefore(board,next);else home.appendChild(board)}
+ var ctx=null,last='horn';function ac(){var C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error('Web Audio is unavailable.');if(!ctx)ctx=new C();if(ctx.state==='suspended')ctx.resume();return ctx}
+ function osc(c,d,t,dur,a,b,w,v){var o=c.createOscillator(),g=c.createGain();o.type=w||'sawtooth';o.frequency.setValueAtTime(Math.max(20,a),t);if(b)o.frequency.exponentialRampToValueAtTime(Math.max(20,b),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.18,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(d);o.start(t);o.stop(t+dur+.02)}
+ function noise(c,d,t,dur,type,freq,v){var n=Math.ceil(c.sampleRate*dur),buf=c.createBuffer(1,n,c.sampleRate),a=buf.getChannelData(0);for(var i=0;i<n;i++)a[i]=Math.random()*2-1;var s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=buf;f.type=type||'bandpass';f.frequency.value=freq||1200;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.15,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(d);s.start(t);s.stop(t+dur+.02)}
+ function render(c,d,k){var t=c.currentTime;if(k==='horn'){[440,554,659].forEach(function(f,i){osc(c,d,t,1.05,f,f*.94,i===2?'square':'sawtooth',i===2?.045:.14)})}else if(k==='laser'){osc(c,d,t,.7,1500,95,'sawtooth',.22)}else if(k==='impact'||k==='sub'){osc(c,d,t,k==='sub'?1.5:.7,k==='sub'?120:180,35,'sine',.4);noise(c,d,t,.5,'lowpass',400,.16)}else if(k==='riser'||k==='reverse'){noise(c,d,t,1.7,'highpass',600,.18);osc(c,d,t,1.7,100,k==='reverse'?700:900,'sawtooth',.07)}else if(k==='glitch'){for(var i=0;i<9;i++)osc(c,d,t+i*.075,.05,[180,420,1200,240][i%4],i%2?70:170,'square',.08)}else if(k==='sweep'){noise(c,d,t,1.2,'bandpass',900,.2)}else if(k==='tape'){osc(c,d,t,.85,720,55,'sawtooth',.14)}else if(k==='crowd'){for(var j=0;j<5;j++)osc(c,d,t+j*.04,1,330+Math.random()*500,500+Math.random()*500,'sine',.035);noise(c,d,t,.8,'bandpass',1100,.1)}else if(k==='alarm'){for(var q=0;q<4;q++)osc(c,d,t+q*.28,.2,q%2?660:880,0,'square',.13)}else if(k==='clap'){for(var m=0;m<5;m++)noise(c,d,t+m*.075,.12,'bandpass',1500,.13)}}
+ function play(k){try{var c=ac();render(c,c.destination,k)}catch(e){var s=document.getElementById('cbStatus');if(s)s.textContent=e.message}}
+ function download(){var s=document.getElementById('cbStatus');try{var C=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!C)throw Error('Offline WAV export is unsupported.');s.textContent='Rendering effect…';var c=new C(1,Math.ceil(2.2*44100),44100);render(c,c.destination,last);c.startRendering().then(function(b){var data=b.getChannelData(0),ab=new ArrayBuffer(44+data.length*2),v=new DataView(ab),p=0;function str(x){for(var i=0;i<x.length;i++)v.setUint8(p++,x.charCodeAt(i))}function u16(x){v.setUint16(p,x,true);p+=2}function u32(x){v.setUint32(p,x,true);p+=4}str('RIFF');u32(ab.byteLength-8);str('WAVE');str('fmt ');u32(16);u16(1);u16(1);u32(44100);u32(88200);u16(2);u16(16);str('data');u32(data.length*2);for(var i=0;i<data.length;i++){var x=Math.max(-1,Math.min(1,data[i]));v.setInt16(p,x<0?x*32768:x*32767,true);p+=2}var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ab],{type:'audio/wav'}));a.download='bc16-'+last+'-fx.wav';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1500);s.textContent='Downloaded bc16-'+last+'-fx.wav'}).catch(function(e){s.textContent='WAV export failed: '+e.message})}catch(e){s.textContent=e.message}}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();setTimeout(mount,0);setTimeout(mount,500);
 })();
 
 </script>
