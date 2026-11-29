@@ -523,3 +523,21 @@ body.os #tbar .hwb:active,body.os #hwTop .hwb:active,#machKeys .mk:active{transf
 #bld .bp:not(.e){box-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 -7px 12px rgba(0,0,0,.4),0 2px 0 #000,0 0 0 2px color-mix(in srgb,var(--pc,#59616f) 70%,#000),0 0 10px -2px color-mix(in srgb,var(--pc,#59616f) 70%,transparent)}
 @media (prefers-reduced-motion:reduce){body.os #padsSlot .pp{transition:none}}
 @media not all and (max-width:700px) and (orientation:portrait){#machKeys .mk[data-k="side"]{display:none}}
+
+/* compact header + transport on every page, phone portrait (the dock pages above add the fixed pad layout) */
+@media (max-width:700px) and (orientation:portrait){
+ body.os #hwTop{display:flex!important;flex-wrap:nowrap!important;align-items:center;padding:3px 6px;gap:6px;overflow:hidden;border-radius:10px;min-height:0}
+ body.os #hwTop #oled{flex:1 1 auto;order:0;min-width:0;padding:3px 8px;overflow:hidden}
+ body.os #hwTop #oled span,body.os #hwTop .hwl,body.os #hwTop #masterGrp,body.os #hwTop #hwRecSlot,body.os #hwTop #vu,body.os #hwTop #krefGrp,body.os #hwTop #menuBtn{display:none!important}
+ body.os #hwTop .hwgrp{padding:0;border:0;background:none;flex:none;min-height:0}
+ body.os #hwTop .hwb{padding:6px 9px;min-height:34px}
+ body.os #rail{padding:3px 4px;border-radius:10px}
+ body.os #rail .rb{min-width:48px;padding:3px 2px 2px}
+ body.os #rail .rb svg{width:15px;height:15px}
+ body.os #tbar{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start!important;padding:4px 6px;gap:6px}
+ body.os #tbar .hwl{display:none!important}
+ body.os #tbar .hwgrp{flex:none;padding:0;border:0;background:none;min-height:0}
+ body.os #tbar .hwb{min-height:42px;padding:6px 9px}
+ body.os #tbar #trGrp{order:-1}
+}
+#secHelp .shT{padding-right:76px}

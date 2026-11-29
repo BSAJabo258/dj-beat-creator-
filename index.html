@@ -4,16 +4,35 @@
 <title>DJ Beat Creator</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%23252629%22/%3E%3Crect x=%223%22 y=%223%22 width=%224%22 height=%224%22 rx=%221%22 fill=%22%23ffae1a%22/%3E%3Crect x=%229%22 y=%223%22 width=%224%22 height=%224%22 rx=%221%22 fill=%22%235ee0c8%22/%3E%3Crect x=%223%22 y=%229%22 width=%224%22 height=%224%22 rx=%221%22 fill=%22%23e2252f%22/%3E%3Crect x=%229%22 y=%229%22 width=%224%22 height=%224%22 rx=%221%22 fill=%22%23888%22/%3E%3C/svg%3E">
 <meta name="description" content="A sampler, sequencer and DJ deck that runs in the browser.">
+<style>html,body{background:#09090a;margin:0}</style>
+<link rel="stylesheet" href="css/splash.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Martian+Mono:wdth,wght@75..112,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Martian+Mono:wdth,wght@75..112,400..700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Martian+Mono:wdth,wght@75..112,400..700&display=swap"></noscript>
 <link rel="stylesheet" href="css/engine.css">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/os.css">
 <link rel="stylesheet" href="css/machines.css">
-<link rel="stylesheet" href="css/splash.css">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#050508">
-</head><body>
+<meta name="theme-color" content="#09090a">
+</head><body class="splash-on">
+<div id="bauSplash" class="play" role="img" aria-label="BAU ENT LLC, DJ/BEATZ MPC"><div class="glow"></div><div class="stage"><h1 class="mark" data-t="BAU"><span>BAU</span></h1><div class="row"><span class="rule l"></span><span class="name">ENT LLC</span><span class="rule r"></span></div><p class="prod">DJ/BEATZ MPC</p></div></div>
+<script>
+(function(){var T0=performance.now(),MIN=3300,ready=false,ended=false,el=document.getElementById('bauSplash'),b=document.body,reduce=false;
+ try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+ if(reduce){el.classList.add('static');MIN=1200}
+ requestAnimationFrame(function(){T0=performance.now()});
+ function measure(){var m=el.querySelector('.mark');if(m)el.style.setProperty('--mark-w',m.getBoundingClientRect().width+'px')}
+ measure();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);
+ function go(){if(ended)return;ended=true;b.classList.add('splash-reveal');b.classList.remove('splash-on');el.classList.add('out');
+  setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);b.classList.remove('splash-reveal');try{document.dispatchEvent(new Event('bc16:splash-end'))}catch(e){}},1100)}
+ function tryEnd(){if(!ready||ended)return;var w=MIN-(performance.now()-T0);if(w>0)setTimeout(go,w);else go()}
+ window.BC16_splash={end:function(){ready=true;go()},appReady:function(){ready=true;tryEnd()}};
+ setTimeout(function(){ready=true;go()},15000);
+ el.addEventListener('pointerdown',function(){if(ready&&performance.now()-T0>1600)go()});
+ addEventListener('keydown',function(){if(ready&&!ended)go()},true);
+})();
+</script>
+
 <div id="device">
  <header id="hwTop">
   <div class="logo"><b>DJ BEAT CREATOR</b><span>BC-16 · sampler · sequencer · DJ</span></div>
@@ -252,7 +271,7 @@
  </section>
 </div>
 <div id="scrim"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
 <script src="js/demo-audio.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/slicesmart.js"></script>

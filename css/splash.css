@@ -6,7 +6,7 @@
 #bauSplash{--ink:#09090a;--gold-hi:#f6e8c6;--gold-1:#dcc08a;--gold-2:#b3925b;--gold-3:#8a6d3f;--gold-lo:#5e4a2a;--ease:cubic-bezier(.19,.72,.14,1);
  position:fixed;inset:0;z-index:2147483000;background:var(--ink);display:grid;place-items:center;overflow:hidden;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
- color:var(--gold-1);-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;transition:opacity .9s ease;touch-action:manipulation}
+ color:var(--gold-1);-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;transition:opacity .9s ease;touch-action:manipulation;will-change:opacity}
 #bauSplash.out{opacity:0;pointer-events:none}
 #bauSplash *{box-sizing:border-box;margin:0;padding:0}
 /* matte tooth + vignette */
@@ -99,7 +99,7 @@
   margin-top:clamp(22px,4.4vh,52px);
   font-family:'Jost','Avenir Next','Helvetica Neue',Arial,sans-serif;font-weight:400;
   font-size:clamp(9px,min(1.15vw,1.7vh),15px);letter-spacing:.5em;padding-left:.5em;
-  text-transform:uppercase;white-space:nowrap;color:var(--gold-3);
+  text-transform:uppercase;white-space:nowrap;color:var(--gold-2);
 }
 #bauSplash .rule.l{transform-origin:100% 50%;transform:scaleX(1);-webkit-mask-image:linear-gradient(90deg,transparent,#000 55%);mask-image:linear-gradient(90deg,transparent,#000 55%)}
 #bauSplash .rule.r{transform-origin:0 50%;background:
@@ -113,23 +113,24 @@
   #bauSplash .mark{font-size:clamp(84px,31vw,230px);letter-spacing:.09em;padding-left:.09em}
   #bauSplash .mark::after{padding-left:.09em}
   #bauSplash .name{font-size:clamp(12px,3.6vw,22px)}
-  #bauSplash .prod{font-size:clamp(9px,2.6vw,15px)}
+  #bauSplash .prod{font-size:clamp(11px,3.1vw,16px);letter-spacing:.42em;padding-left:.42em}
   #bauSplash .row{width:min(84vw,calc(var(--mark-w,0px) + 1px));gap:clamp(12px,3.6vw,28px)}
   #bauSplash .stage{transform:translateY(-4vh)}
 }
 @media (max-height:420px) and (orientation:landscape){
+  #bauSplash .prod{font-size:clamp(10px,3.2vh,14px)}
   #bauSplash .mark{font-size:clamp(56px,34vh,140px)}
   #bauSplash .row{margin-top:2.2vh}
   #bauSplash .name{font-size:clamp(9px,3vh,15px)}
 }
 
 /* ---- motion: everything below only runs under .play; the resting state above is the static design ---- */
-.play #bauSplash .glow{animation:glow 2.8s .5s ease-out backwards}
-#bauSplash.play .mark{animation:reveal 2.4s .9s cubic-bezier(.45,.05,.2,1) backwards}
-#bauSplash.play .mark::after{animation:glint1 2.4s .9s cubic-bezier(.45,.05,.2,1) both, glint2 3.6s 3.7s cubic-bezier(.35,.05,.25,1) forwards}
-#bauSplash.play .name{animation:settle 1.9s 2.75s var(--ease) backwards}
-#bauSplash.play .rule{animation:draw 1.7s 3.05s var(--ease) backwards}
-#bauSplash.play .prod{animation:fadein 1.6s 3.9s ease-out backwards}
+.play #bauSplash .glow{animation:glow 1.7s .15s ease-out backwards}
+#bauSplash.play .mark{animation:reveal 1.5s .3s cubic-bezier(.45,.05,.2,1) backwards}
+#bauSplash.play .mark::after{animation:glint1 1.5s .3s cubic-bezier(.45,.05,.2,1) both, glint2 2.2s 2.1s cubic-bezier(.35,.05,.25,1) forwards}
+#bauSplash.play .name{animation:settle 1.2s 1.45s var(--ease) backwards}
+#bauSplash.play .rule{animation:draw 1.1s 1.65s var(--ease) backwards}
+#bauSplash.play .prod{animation:fadein 1.0s 2.1s ease-out backwards}
 
 @keyframes glow{from{opacity:0}}
 @keyframes reveal{from{--r:-20%}to{--r:130%}}
@@ -156,3 +157,10 @@
   #bauSplash.play .glow,#bauSplash.play .mark,#bauSplash.play .mark::after,#bauSplash.play .name,#bauSplash.play .rule,#bauSplash.play .prod{animation:none!important}
 }
 #bauSplash.static .glow,#bauSplash.static .mark,#bauSplash.static .mark::after,#bauSplash.static .name,#bauSplash.static .rule,#bauSplash.static .prod{animation:none!important}
+
+/* hand-off: the studio waits behind the splash, then arrives as the splash lifts */
+html,body{background:#09090a}
+body.splash-on{overflow:hidden}
+body.splash-on #device{opacity:0;transform:scale(.985)}
+body.splash-reveal #device{transition:opacity 1s ease .1s,transform 1.2s cubic-bezier(.19,.72,.14,1)}
+#bauSplash.out{transition:opacity .95s ease .05s}
