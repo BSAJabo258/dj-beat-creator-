@@ -541,3 +541,18 @@ body.os #tbar .hwb:active,body.os #hwTop .hwb:active,#machKeys .mk:active{transf
  body.os #tbar #trGrp{order:-1}
 }
 #secHelp .shT{padding-right:76px}
+
+/* STREAM / MY CLIPS */
+#sbd .sbdAct .pan{background:linear-gradient(180deg,#b3202f,#7d1420);border-color:#ff6a78;color:#fff}
+#sbd .sbdAct .on{border-color:#7dff6a;color:#fff;box-shadow:0 0 12px -2px #7dff6a}
+#sbd #sbdStrm.on{background:#a8142b;border-color:#ff5a6e;animation:sbdPulse 1.4s infinite}
+.sbdP.empty{border-style:dashed;border-color:#3a3e48;background:#101216;color:#7a786f}.sbdP.empty b{font-weight:700}
+.sbdP.dz{outline:2px solid var(--bc);box-shadow:0 0 18px var(--bc)}
+.sbdP.live{box-shadow:0 0 0 2px var(--bc),0 0 22px -2px var(--bc)}.sbdP.live .led{opacity:1;animation:sbdPulse .8s infinite}
+#sbdEd{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 10px;border:1px solid #3a3e48;border-radius:12px;background:#14161a;font:700 11px var(--mono,monospace);color:#bbb}
+#sbdEd input[type=text],#sbdEd #edN{background:#0b0c0f;border:1px solid #3a3e48;color:#fff;border-radius:6px;padding:8px;font:700 12px var(--mono,monospace);min-width:140px}
+#sbdEd button{background:#24272e;border:1px solid #3a3e48;color:#ddd;border-radius:8px;padding:8px 11px;font:700 11px var(--mono,monospace);min-height:40px}#sbdEd .d{color:#ff8a94;border-color:#7d1420}
+#sbd.strm .sbdHead small,#sbd.strm #sbdBin,#sbd.strm #sbdAll,#sbd.strm #sbdLib{display:none}
+#sbd.strm .sbdGrid{gap:14px}#sbd.strm .sbdP b{font-size:clamp(13px,2.6vw,22px)}
+#sbd.strm .sbdNow{font-size:15px}
+.sbdP.empty b{font-size:clamp(10px,1.5vw,13px)!important}#sbd.strm .sbdP.empty b{font-size:clamp(10px,1.5vw,13px)!important}

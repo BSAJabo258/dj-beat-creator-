@@ -1897,10 +1897,25 @@ body.os #tbar .hwb:active,body.os #hwTop .hwb:active,#machKeys .mk:active{transf
 }
 #secHelp .shT{padding-right:76px}
 
+/* STREAM / MY CLIPS */
+#sbd .sbdAct .pan{background:linear-gradient(180deg,#b3202f,#7d1420);border-color:#ff6a78;color:#fff}
+#sbd .sbdAct .on{border-color:#7dff6a;color:#fff;box-shadow:0 0 12px -2px #7dff6a}
+#sbd #sbdStrm.on{background:#a8142b;border-color:#ff5a6e;animation:sbdPulse 1.4s infinite}
+.sbdP.empty{border-style:dashed;border-color:#3a3e48;background:#101216;color:#7a786f}.sbdP.empty b{font-weight:700}
+.sbdP.dz{outline:2px solid var(--bc);box-shadow:0 0 18px var(--bc)}
+.sbdP.live{box-shadow:0 0 0 2px var(--bc),0 0 22px -2px var(--bc)}.sbdP.live .led{opacity:1;animation:sbdPulse .8s infinite}
+#sbdEd{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 10px;border:1px solid #3a3e48;border-radius:12px;background:#14161a;font:700 11px var(--mono,monospace);color:#bbb}
+#sbdEd input[type=text],#sbdEd #edN{background:#0b0c0f;border:1px solid #3a3e48;color:#fff;border-radius:6px;padding:8px;font:700 12px var(--mono,monospace);min-width:140px}
+#sbdEd button{background:#24272e;border:1px solid #3a3e48;color:#ddd;border-radius:8px;padding:8px 11px;font:700 11px var(--mono,monospace);min-height:40px}#sbdEd .d{color:#ff8a94;border-color:#7d1420}
+#sbd.strm .sbdHead small,#sbd.strm #sbdBin,#sbd.strm #sbdAll,#sbd.strm #sbdLib{display:none}
+#sbd.strm .sbdGrid{gap:14px}#sbd.strm .sbdP b{font-size:clamp(13px,2.6vw,22px)}
+#sbd.strm .sbdNow{font-size:15px}
+.sbdP.empty b{font-size:clamp(10px,1.5vw,13px)!important}#sbd.strm .sbdP.empty b{font-size:clamp(10px,1.5vw,13px)!important}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#09090a">
-<script>window.BC16_VERSION="dd6ade2012"</script>
+<script>window.BC16_VERSION="ce710488c8"</script>
 </head><body class="splash-on">
 <div id="bauSplash" class="play" role="img" aria-label="BAU ENT LLC, DJ/BEATZ MPC"><div class="glow"></div><div class="stage"><h1 class="mark" data-t="BAU"><span>BAU</span></h1><div class="row"><span class="rule l"></span><span class="name">ENT LLC</span><span class="rule r"></span></div><p class="prod">DJ/BEATZ MPC</p></div></div>
 <script>
@@ -6093,8 +6108,8 @@ add(0,'AYYY','VOICE',.8,(c,o,t)=>{V(c,o,t,.3,200,250,[560,1800,2500],.5);V(c,o,t
 add(0,'DUN DUN DUN','TENSION',2.8,(c,o,t)=>{[0,.5,1].forEach((dt,i)=>{T(c,o,t+dt,'sine',65,50,.005,i===2?1.5:.4,.8);T(c,o,t+dt,'sawtooth',130,120,.01,i===2?1.4:.35,.22,700)})});
 add(0,'BA-DUM-TSS','RIMSHOT',1.4,(c,o,t)=>{kick(c,o,t,.7);snare(c,o,t+.2,.6);N(c,o,t+.55,'highpass',5000,0,.002,.8,.4)});
 add(0,'BRASS HIT','ORCH',1.4,(c,o,t)=>{[110,138,165,220,277].forEach(f=>T(c,o,t,'sawtooth',f,f*.99,.02,.9,.13,1800));N(c,o,t,'lowpass',2500,300,.005,.5,.15)});
-add(0,'SPOOKY','STING',2.4,(c,o,t)=>{[880,1245,1760].forEach((f,i)=>{const s=T(c,o,t,'sine',f,f*.8,.4,1.8,.1);const l=c.createOscillator(),lg=c.createGain();l.frequency.value=5+i;lg.gain.value=f*.02;l.connect(lg);lg.connect(s.frequency);l.start(t);l.stop(t+2.5)})});
-add(0,'SUSPENSE','RISE',3.2,(c,o,t)=>{T(c,o,t,'sawtooth',70,420,2.6,.5,.2,1200);N(c,o,t,'highpass',300,5000,2.6,.5,.2)});
+add(0,'WRONG BUZZER','FAIL',1.2,(c,o,t)=>{T(c,o,t,'sawtooth',150,150,.005,.9,.35,900);T(c,o,t,'square',155,155,.005,.9,.2,900)});
+add(0,'DING!','CORRECT',1.6,(c,o,t)=>{[1318,1976].forEach((f,i)=>T(c,o,t+i*.09,'sine',f,f,.002,1.2,.45))});
 add(0,'SAD TROMBONE','FAIL',2.7,(c,o,t)=>{[[0,233,.4],[.5,220,.4],[1,208,.4],[1.5,196,.9]].forEach(([dt,f,l],i)=>T(c,o,t+dt,'sawtooth',f,i===3?f*.82:f,.04,l,.3,900))});
 add(0,'LEVEL UP','8-BIT',1.1,(c,o,t)=>{[523,659,784,1047,1319].forEach((f,i)=>T(c,o,t+i*.08,'square',f,f,.003,.12+(i===4?.4:0),.12,4000))});
 add(0,'CRICKETS','AWKWARD',2.4,(c,o,t)=>{for(let k=0;k<6;k++)for(let i=0;i<4;i++)T(c,o,t+k*.38+i*.045,'sine',4300,4300,.004,.03,.05)});
@@ -6149,14 +6164,57 @@ add(3,'CROWD CHEER','HYPE',3,(c,o,t)=>{N(c,o,t,'bandpass',1800,2600,.6,2,.4,.8);
 add(3,'CROWD OOH','HYPE',2,(c,o,t)=>{for(let i=0;i<6;i++)V(c,o,t+Math.random()*.15,1.3,200+i*30,300+i*40,[350,800,2400],.1,.3)});
 add(3,'HEARTBEAT','SUSPENSE',3,(c,o,t)=>{for(let i=0;i<3;i++){T(c,o,t+i*.9,'sine',70,45,.005,.14,.8);T(c,o,t+i*.9+.22,'sine',62,40,.005,.14,.6)}});
 add(3,'ALARM','PULSE',2.4,(c,o,t)=>{for(let i=0;i<6;i++)T(c,o,t+i*.38,'square',880,880,.004,.2,.14,2500)});
-const BANKS=[['VIRAL','#ff5a3d'],['CLAPS & HITS','#ffb020'],['DJ FX','#35e0ff'],['BUILD & DROP','#ff4fd8']];
+const BANKS=[['VIRAL','#ff5a3d'],['CLAPS & HITS','#ffb020'],['DJ FX','#35e0ff'],['BUILD & DROP','#ff4fd8'],['MY CLIPS','#7dff6a']];
 const KEYS=['1','2','3','4','q','w','e','r','a','s','d','f','z','x','c','v'];
-const S={bank:0,ctx:null,out:null,last:null,on:{},lvl:.9};
+const S={bank:0,ctx:null,out:null,last:null,on:{},lvl:.9,duck:1,edit:false,sel:-1,strm:false};
+/* ---- MY CLIPS: the streamer's own sound files, saved on this device ---- */
+const CL=Array.from({length:16},()=>null),PL={};let clDB=null;
+function idb(){return clDB||(clDB=new Promise((ok,no)=>{const r=indexedDB.open('bc16clips',1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
+async function idbPut(k,v){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('c','readwrite');t.objectStore('c').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
+async function idbDel(k){const d=await idb();return new Promise(ok=>{const t=d.transaction('c','readwrite');t.objectStore('c').delete(k);t.oncomplete=ok})}
+async function idbAll(){const d=await idb();return new Promise(ok=>{const o={},rq=d.transaction('c').objectStore('c').openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){o[c.key]=c.value;c.continue()}else ok(o)};rq.onerror=()=>ok(o)})}
+async function decode(rec){const c=ctx();const ab=await rec.blob.arrayBuffer();return await new Promise((ok,no)=>c.decodeAudioData(ab,ok,no))}
+async function loadClips(){try{const all=await idbAll();for(const k in all){const i=+k,r=all[k];if(i>=0&&i<16&&r&&r.blob){try{CL[i]={name:r.name,mode:r.mode||'shot',vol:r.vol==null?1:r.vol,blob:r.blob,buf:await decode(r)}}catch(e){CL[i]={name:r.name,mode:r.mode||'shot',vol:1,blob:r.blob,buf:null,bad:true}}}}}catch(e){console.error(e)}if(S.bank===4)render()}
+async function addClip(i,file){if(!file||!/^audio\/|\.(mp3|wav|ogg|m4a|aac|flac|webm)$/i.test(file.type+file.name)){toast('That file is not audio. Use MP3, WAV, OGG or M4A.');return}
+ if(file.size>25e6){toast('That clip is over 25 MB. Trim it first.');return}
+ const rec={name:file.name.replace(/\.[^.]+$/,'').slice(0,22),mode:'shot',vol:1,blob:file};try{rec.buf=await decode(rec)}catch(e){toast('Could not read '+file.name+'. Try an MP3 or WAV.');return}
+ if(rec.buf.duration>60)toast('Long clip: '+Math.round(rec.buf.duration)+'s. Pads work best under 15 seconds.');
+ CL[i]=rec;await idbPut(i,{name:rec.name,mode:rec.mode,vol:rec.vol,blob:file});render();return rec}
+async function addMany(i0,files){let i=i0,n=0;for(const f of files){while(i<16&&CL[i])i++;if(i>=16){toast('Bank full. '+n+' loaded. Remove one to add more.');return}if(await addClip(i,f))n++;i++}if(n)toast(n+' clip'+(n>1?'s':'')+' loaded.')}
+function saveMeta(i){const c=CL[i];if(c)idbPut(i,{name:c.name,mode:c.mode,vol:c.vol,blob:c.blob})}
+function stopClip(i){const p=PL[i];if(!p)return;try{p.s.stop()}catch(e){}try{p.g.disconnect()}catch(e){}delete PL[i];const b=document.querySelector('#sbd [data-i="'+i+'"]');if(b)b.classList.remove('live')}
+function clipDown(i){const c=CL[i];if(!c)return pickFile(i);if(c.bad||!c.buf){toast('This clip could not be decoded. Replace it.');return}
+ if(S.edit){S.sel=i;edPanel();return}
+ const x=ctx();if(PL[i]&&c.mode==='loop'){stopClip(i);return}stopClip(i);
+ const s=x.createBufferSource();s.buffer=c.buf;s.loop=c.mode==='loop';const g=x.createGain();g.gain.value=c.vol;s.connect(g);g.connect(bus(x));s.start(x.currentTime+.005);PL[i]={s,g};
+ s.onended=()=>{if(PL[i]&&PL[i].s===s){delete PL[i];const b=document.querySelector('#sbd [data-i="'+i+'"]');if(b)b.classList.remove('live')}};
+ const b=document.querySelector('#sbd [data-i="'+i+'"]');if(b){b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit','live')}
+ S.last={n:c.name};const st=$('sbdNow');if(st)st.textContent='▶ '+c.name+'  ·  '+({shot:'ONE-SHOT',loop:'LOOP — tap again to stop',hold:'HOLD — plays while pressed'}[c.mode])}
+function clipUp(i){const c=CL[i];if(c&&c.mode==='hold')stopClip(i)}
+function pickFile(i){const f=document.createElement('input');f.type='file';f.accept='audio/*';f.multiple=true;f.onchange=()=>addMany(i,[...f.files]);f.click()}
+function edPanel(){let e=$('sbdEd');if(!e){e=document.createElement('div');e.id='sbdEd';$('sbd').appendChild(e)}const c=CL[S.sel];if(!c){e.remove();return}
+ e.innerHTML='<b>EDIT PAD '+(S.sel+1)+'</b><input id="edN" maxlength="22" value="'+esc(c.name)+'"><button id="edM">'+({shot:'ONE-SHOT',loop:'LOOP',hold:'HOLD'}[c.mode])+'</button><label>VOL <input id="edV" type="range" min="0" max="2" step=".05" value="'+c.vol+'"></label><button id="edT">▶ TEST</button><button id="edR">REPLACE</button><button id="edD" class="d">REMOVE</button><button id="edX">DONE</button>';
+ e.querySelector('#edN').oninput=ev=>{c.name=ev.target.value;saveMeta(S.sel);const b=document.querySelector('#sbd [data-i="'+S.sel+'"] b');if(b)b.textContent=c.name};
+ e.querySelector('#edM').onclick=()=>{c.mode={shot:'loop',loop:'hold',hold:'shot'}[c.mode];saveMeta(S.sel);edPanel();render()};
+ e.querySelector('#edV').oninput=ev=>{c.vol=+ev.target.value;saveMeta(S.sel);if(PL[S.sel])PL[S.sel].g.gain.value=c.vol};
+ e.querySelector('#edT').onclick=()=>{const m=S.edit;S.edit=false;clipDown(S.sel);S.edit=m;if(c.mode==='hold')setTimeout(()=>stopClip(S.sel),1500)};
+ e.querySelector('#edR').onclick=()=>{const i=S.sel,f=document.createElement('input');f.type='file';f.accept='audio/*';f.onchange=()=>{stopClip(i);addClip(i,f.files[0]).then(()=>edPanel())};f.click()};
+ e.querySelector('#edD').onclick=async()=>{stopClip(S.sel);CL[S.sel]=null;await idbDel(S.sel);S.sel=-1;e.remove();render()};
+ e.querySelector('#edX').onclick=()=>{S.sel=-1;e.remove()}}
+/* ---- mic duck: pads dip under your voice so chat hears you ---- */
+let mic=null;
+async function duckToggle(){const b=$('sbdDuck');if(mic){clearInterval(mic.t);mic.st.getTracks().forEach(t=>t.stop());mic=null;S.duck=1;setVol();if(b){b.classList.remove('on');b.textContent='MIC DUCK'}toast('Mic duck off.');return}
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const c=ctx(),src=c.createMediaStreamSource(st),an=c.createAnalyser();an.fftSize=512;src.connect(an);const d=new Float32Array(512);
+  mic={st,t:setInterval(()=>{an.getFloatTimeDomainData(d);let r=0;for(let k=0;k<512;k++)r+=d[k]*d[k];r=Math.sqrt(r/512);const want=r>.035?.22:1;if(want!==S.duck){S.duck=want;setVol()}},60)};
+  if(b){b.classList.add('on');b.textContent='MIC DUCK ON'}toast('Pads dip while you talk.')}catch(e){toast('Mic blocked. Allow microphone access to use duck.')}}
+function setVol(){if(S.out&&S.ctx)S.out.gain.setTargetAtTime(S.lvl*S.duck,S.ctx.currentTime,.05)}
+let wl=null;async function wake(on){try{if(on&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen')}else if(wl){wl.release();wl=null}}catch(e){}}
+function stream(on){S.strm=on==null?!S.strm:on;const o=$('sbd');if(!o)return;o.classList.toggle('strm',S.strm);const b=$('sbdStrm');if(b){b.classList.toggle('on',S.strm);b.textContent=S.strm?'● ON AIR':'STREAM MODE'}wake(S.strm);toast(S.strm?'Stream mode: big pads, screen stays awake. Capture this tab or app audio in OBS.':'Stream mode off.')}
 function ctx(){let c=null;try{c=typeof ac!=='undefined'?ac:null}catch(e){}if(!c){if(!S.own){const C=window.AudioContext||window.webkitAudioContext;S.own=new C()}c=S.own}if(c.state==='suspended')c.resume();return c}
-function bus(c){if(S.ctx!==c||!S.out){S.ctx=c;S.out=c.createGain();S.out.gain.value=S.lvl;const lim=c.createDynamicsCompressor();lim.threshold.value=-8;lim.knee.value=6;lim.ratio.value=14;lim.attack.value=.002;lim.release.value=.12;S.out.connect(lim);lim.connect(c.destination)}return S.out}
-function hit(i){const d=D.filter(x=>x.b===S.bank)[i];if(!d)return;const c=ctx();try{let dst=bus(c);if(d.trim&&d.trim!==1){dst=c.createGain();dst.gain.value=d.trim;dst.connect(bus(c))}d.fn(c,dst,c.currentTime+.005)}catch(e){console.error(e)}S.last=d;const b=document.querySelector('#sbd [data-i="'+i+'"]');if(b){b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')}
+function bus(c){if(S.ctx!==c||!S.out){S.ctx=c;S.out=c.createGain();S.out.gain.value=S.lvl*S.duck;const lim=c.createDynamicsCompressor();lim.threshold.value=-8;lim.knee.value=6;lim.ratio.value=14;lim.attack.value=.002;lim.release.value=.12;S.out.connect(lim);lim.connect(c.destination)}return S.out}
+function hit(i){if(S.bank===4)return clipDown(i);const d=D.filter(x=>x.b===S.bank)[i];if(!d)return;const c=ctx();try{let dst=bus(c);if(d.trim&&d.trim!==1){dst=c.createGain();dst.gain.value=d.trim;dst.connect(bus(c))}d.fn(c,dst,c.currentTime+.005)}catch(e){console.error(e)}S.last=d;const b=document.querySelector('#sbd [data-i="'+i+'"]');if(b){b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')}
  const st=$('sbdNow');if(st)st.textContent='▶ '+d.n+'  ·  '+d.tag}
-function kill(){try{if(S.out){S.out.disconnect();S.out=null}}catch(e){}const st=$('sbdNow');if(st)st.textContent='All sounds stopped.'}
+function kill(){for(const k in PL)stopClip(k);try{if(S.out){S.out.disconnect();S.out=null}}catch(e){}const st=$('sbdNow');if(st)st.textContent='All sounds stopped.'}
 async function renderBuf(d,meas){const sr2=(typeof sr!=='undefined'&&sr)||44100,n=Math.ceil(d.dur*sr2),oc=new OfflineAudioContext(2,n,sr2);const m=oc.createGain();m.gain.value=(meas?1:S.lvl)*(meas?1:(d.trim||1));m.connect(oc.destination);d.fn(oc,m,.005);const b=await oc.startRendering();const cl=a=>{const x=a.slice();if(!meas)for(let i=0;i<x.length;i++)x[i]=Math.max(-.98,Math.min(.98,x[i]));return x};return[cl(b.getChannelData(0)),cl(b.getChannelData(1))]}
 /* level every sound to the same loudness once, so a quiet cricket and a boom hit feel equal on the pads */
 let levelled=false;async function level(){if(levelled)return;levelled=true;try{for(const d of D){const[L]=await renderBuf(d,true);let pk=0;for(let i=0;i<L.length;i++){const a=Math.abs(L[i]);if(a>pk)pk=a}d.trim=pk>.001?Math.min(8,.8/pk):1;await new Promise(r=>setTimeout(r,0))}}catch(e){levelled=false}}
@@ -6167,22 +6225,28 @@ async function toBin(all){const api=window.DBC_OS;if(!api||!api.bin){toast('Load
 const toast=m=>{const e=$('sbdToast');if(!e)return;e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),4200)};
 function render(){const o=$('sbd');if(!o)return;const cur=BANKS[S.bank];o.style.setProperty('--bc',cur[1]);
  o.querySelector('.sbdTabs').innerHTML=BANKS.map((b,i)=>'<button data-b="'+i+'" style="--bc:'+b[1]+'"'+(i===S.bank?' class="on"':'')+'>'+b[0]+'</button>').join('');
+ if(S.bank===4){o.querySelector('.sbdGrid').innerHTML=CL.map((c,i)=>'<button class="sbdP'+(c?'':' empty')+(PL[i]?' live':'')+'" data-i="'+i+'"><i class="led"></i><kbd>'+KEYS[i].toUpperCase()+'</kbd><b>'+(c?esc(c.name):'+ ADD CLIP')+'</b><small>'+(c?({shot:'ONE-SHOT',loop:'LOOP',hold:'HOLD'}[c.mode])+(c.bad?' · BAD':''):'TAP OR DROP FILE')+'</small></button>').join('');return}
  o.querySelector('.sbdGrid').innerHTML=D.filter(x=>x.b===S.bank).map((d,i)=>'<button class="sbdP" data-i="'+i+'"><i class="led"></i><kbd>'+KEYS[i].toUpperCase()+'</kbd><b>'+esc(d.n)+'</b><small>'+esc(d.tag)+'</small></button>').join('')}
 function isOpen(){return!!$('sbd')}
-function close(){const o=$('sbd');if(o)o.remove();kill()}
+function close(){const o=$('sbd');if(o)o.remove();kill();wake(false);if(mic)duckToggle();document.removeEventListener('keyup',ku,true)}
 function open(){if(isOpen()){close();return}
  const o=document.createElement('div');o.id='sbd';
- o.innerHTML='<div class="sbdHead"><div><b>DJ <span>SOUNDBOARD</span> <em>SF-16</em></b><small>Tap a pad (or press the key shown on it). Four banks of 16 live sounds. Hit REC to print your live mix, or send a sound to the slice bin and load it on a pad.</small></div><div class="sbdAct"><button id="sbdRec" class="r">⏺ REC</button><button id="sbdBin">→ BIN</button><button id="sbdAll">BANK → BIN</button><button id="sbdKill">STOP ALL</button><button id="sbdLib">SAVED FILES</button><button id="sbdX" class="x" aria-label="Close">✕</button></div></div><div class="sbdTabs"></div><div class="sbdNow" id="sbdNow">Pick a bank and hit a pad.</div><div class="sbdGrid"></div><div class="sbdFoot"><label>LEVEL <input id="sbdLvl" type="range" min="0" max="1" step=".01" value="'+S.lvl+'"></label><span id="sbdToast"></span></div>';
+ o.innerHTML='<div class="sbdHead"><div><b>DJ <span>SOUNDBOARD</span> <em>SF-16</em></b><small>Tap a pad (or press the key shown on it). Five banks of 16 pads. MY CLIPS holds your own sound files. Space stops everything. Hit REC to print your live mix, or send a sound to the slice bin and load it on a pad.</small></div><div class="sbdAct"><button id="sbdRec" class="r">⏺ REC</button><button id="sbdBin">→ BIN</button><button id="sbdAll">BANK → BIN</button><button id="sbdStrm">STREAM MODE</button><button id="sbdDuck">MIC DUCK</button><button id="sbdEdit">EDIT CLIPS</button><button id="sbdKill" class="pan">STOP ALL</button><button id="sbdLib">SAVED FILES</button><button id="sbdX" class="x" aria-label="Close">✕</button></div></div><div class="sbdTabs"></div><div class="sbdNow" id="sbdNow">Pick a bank and hit a pad.</div><div class="sbdGrid"></div><div class="sbdFoot"><label>LEVEL <input id="sbdLvl" type="range" min="0" max="1" step=".01" value="'+S.lvl+'"></label><span id="sbdToast"></span></div>';
  document.body.appendChild(o);render();
  o.addEventListener('pointerdown',e=>{const p=e.target.closest('.sbdP');if(p){e.preventDefault();hit(+p.dataset.i)}});
+ o.addEventListener('pointerup',e=>{const p=e.target.closest('.sbdP');if(p&&S.bank===4)clipUp(+p.dataset.i)});o.addEventListener('pointercancel',()=>{if(S.bank===4)for(const k in PL)clipUp(+k)});
+ o.addEventListener('dragover',e=>{if(S.bank===4){e.preventDefault();const p=e.target.closest('.sbdP');o.querySelectorAll('.sbdP.dz').forEach(x=>x.classList.remove('dz'));if(p)p.classList.add('dz')}});
+ o.addEventListener('drop',e=>{if(S.bank!==4||!e.dataTransfer.files.length)return;e.preventDefault();o.querySelectorAll('.sbdP.dz').forEach(x=>x.classList.remove('dz'));const p=e.target.closest('.sbdP');addMany(p?+p.dataset.i:0,[...e.dataTransfer.files])});
  o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.b!=null){S.bank=+b.dataset.b;render();return}
-  if(b.id==='sbdX')close();else if(b.id==='sbdKill')kill();else if(b.id==='sbdBin')toBin(false);else if(b.id==='sbdAll')toBin(true);else if(b.id==='sbdLib'&&window.BC16_lib)BC16_lib.open();
+  if(b.id==='sbdX')close();else if(b.id==='sbdKill')kill();else if(b.id==='sbdStrm')stream();else if(b.id==='sbdDuck')duckToggle();else if(b.id==='sbdEdit'){S.edit=!S.edit;b.classList.toggle('on',S.edit);b.textContent=S.edit?'DONE EDITING':'EDIT CLIPS';if(S.edit&&S.bank!==4){S.bank=4;render()}toast(S.edit?'Tap a clip pad to rename it, set loop or hold, or change its volume.':'');if(!S.edit){const e=$('sbdEd');if(e)e.remove()}}else if(b.id==='sbdBin')toBin(false);else if(b.id==='sbdAll')toBin(true);else if(b.id==='sbdLib'&&window.BC16_lib)BC16_lib.open();
   else if(b.id==='sbdRec'){const g=$('gRec');if(g)g.click();sync()}});
- o.querySelector('#sbdLvl').oninput=e=>{S.lvl=+e.target.value;if(S.out)S.out.gain.value=S.lvl};
- document.addEventListener('keydown',kd,true);sync();level()}
+ o.querySelector('#sbdLvl').oninput=e=>{S.lvl=+e.target.value;setVol()};
+ document.addEventListener('keydown',kd,true);document.addEventListener('keyup',ku,true);sync();level();loadClips();if(S.strm)stream(true)}
+function ku(e){if(!isOpen()||S.bank!==4)return;const i=KEYS.indexOf(e.key.toLowerCase());if(i>=0)clipUp(i)}
 function kd(e){if(!isOpen()){document.removeEventListener('keydown',kd,true);return}if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.target.type!=='range')return;
  if(e.key==='Escape'){e.stopPropagation();close();return}if(e.repeat||e.metaKey||e.ctrlKey)return;const i=KEYS.indexOf(e.key.toLowerCase());if(i>=0){e.preventDefault();e.stopPropagation();hit(i)}
- else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){S.bank=(S.bank+(e.key==='ArrowRight'?1:3))%4;render()}}
+ else if(e.key===' '||e.key==='Backspace'){e.preventDefault();e.stopPropagation();kill()}
+ else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){S.bank=(S.bank+(e.key==='ArrowRight'?1:4))%5;render()}}
 function sync(){const g=$('gRec'),b=$('sbdRec');if(!b||!g)return;const on=g.classList.contains('on');b.classList.toggle('on',on);b.textContent=on?'⏹ STOP':'⏺ REC'}
 setInterval(sync,300);
 window.BC16_board={open,close,isOpen,hit,count:()=>D.length,state:()=>({bank:S.bank,last:S.last&&S.last.n}),sounds:()=>D.map(d=>d.n),render:renderBuf,level:()=>{levelled=false;return level()},all:()=>D};
