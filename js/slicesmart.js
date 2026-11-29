@@ -55,17 +55,59 @@ function tighten(){
  const lim=head-beat*.5;if(barPhase<lim){barPhase+=Math.ceil((lim-barPhase)/bl)*bl}else if(barPhase-bl>=lim){barPhase-=Math.floor((barPhase-lim)/bl)*bl}
  /* grid-type cuts land on the hit they are next to */
  S.moved=0;
+ if(mode==='lock'||mode==='lockg'){lockSlices(head,tail,beat,bl,mode==='lockg')}else{
  if(mode==='grid'||mode==='beat'||mode==='bar'){for(let i=1;i<slices.length;i++){const x=slices[i],tt=x.s/sr;let best=null,bd=.025;for(const o of on){const d=Math.abs(o.t-tt);if(d<bd&&o.r>=.8){bd=d;best=o}}
   if(best){const ns=Math.round(best.t*sr);if(ns>slices[i-1].s+64&&ns<x.e-64&&ns!==x.s){x.s=ns;x.t=best.t;slices[i-1].e=ns;S.moved++}}}}
  /* dead ends off */
  if(head>0){const hs=Math.floor(head*sr);while(slices.length>1&&slices[0].e<=hs+Math.round(sr*.03))slices.shift();const s0=slices[0];if(s0&&s0.s<hs&&s0.e>hs+64){s0.s=hs;s0.t=head}}
  while(slices.length>1&&slices[slices.length-1].s>=tail*sr-64)slices.pop();
  const last=slices[slices.length-1];if(last&&last.e>tail*sr){const e=snapZ(Math.floor(tail*sr));if(e>last.s+64)last.e=e}
+ }/* end non-lock */
  /* the loop: whole bars from bar 1 to the end of the sound */
  S.loopBars=Math.max(1,Math.round((tail-barPhase)/bl));S.loopStart=barPhase;S.loopEnd=barPhase+S.loopBars*bl;
  /* timing: how far each cut sits from the 1/16 grid */
  const st=beat/4,tr=beat/6;let s=0,n=0,off=0;for(const x of slices){const g=phase+Math.round((x.t-phase)/st)*st,g3=phase+Math.round((x.t-phase)/tr)*tr,e=Math.min(Math.abs(x.t-g),Math.abs(x.t-g3));if(x.t<head||x.t>tail)continue;n++;if(e<=.02)s+=e;else off++}
  S.dev=n-off?s/(n-off):0;S.offGrid=off;S.n=n}
+
+/* ---- BEAT-LOCK: every cut is on the grid or on the hit's attack, bar lines are always cuts ---- */
+function lockSlices(head,tail,beat,bl,strict){
+ const dur=y.length/sr,sens=+$('sens').value,thr=2.2-.02*sens,minL=beat*(+$('minl').value||.25),maxLb=Math.max(1,Math.round(+$('maxl').value||4))*beat;
+ const ons=on.filter(o=>o.r>=thr&&o.t>=head-.03&&o.t<tail-.01);
+ const cands=[[beat,'1/4 beat'],[beat/2,'1/8'],[beat/4,'1/16'],[beat/3,'1/8 triplet'],[beat/6,'1/16 triplet']];
+ /* centre the grid on where the hits really sit: median error of hits near the 1/16 grid */
+ {const st0=beat/4,er=[];for(const o of ons){const n=Math.round((o.t-phase)/st0),e=o.t-(phase+n*st0);if(Math.abs(e)<.03)er.push(e)}
+  if(er.length>12){er.sort((a,c)=>a-c);const md=er[er.length>>1];if(Math.abs(md)>.002&&Math.abs(md)<.03){phase+=md;barPhase+=md;S.shift=md}else S.shift=0}}
+ const tol=st=>Math.min(.025,st*.3);
+ const frac=st=>{if(!ons.length)return 0;let c=0;for(const o of ons){const n=Math.round((o.t-phase)/st),e=Math.abs(o.t-(phase+n*st));if(e<=tol(st))c++}return c/ons.length};
+ const adj=st=>{const f=frac(st),c=Math.min(.95,2*tol(st)/st);return (f-c)/(1-c)};
+ let pick=null;for(const c of cands.slice(0,3)){if(adj(c[0])>=.65){pick=c;break}}
+ if(!pick)pick=cands.map(c=>({c,s:adj(c[0])})).sort((p,q)=>q.s-p.s)[0].c;
+ S.gridScore=adj(pick[0]);
+ const st=pick[0],B=new Map();let onGrid=0,onAtk=0;
+ const add=(t,k)=>{if(t<head-.001||t>=tail-.002)return;const q=Math.round(t*sr);const had=B.get(q);if(had==='b')return;B.set(q,k)};
+ add(head,'h');
+ for(const o of ons){const n=Math.round((o.t-phase)/st),g=phase+n*st,e=o.t-g;
+  if(Math.abs(e)<=(strict?.035:.006)){add(g,'g');onGrid++}else{add(o.t-.0015,'a');onAtk++}}
+ /* bar lines are always cuts, so any bar can be lifted out as a loop */
+ for(let t=barPhase-Math.ceil((barPhase-head)/bl)*bl;t<tail;t+=bl)if(t>=head+minL*.5)add(t,'b');
+ for(const a of manual.add)add(a,'m');
+ let ks=[...B.keys()].sort((a,c)=>a-c);
+ /* user-removed cuts stay removed */
+ ks=ks.filter(k=>!manual.del.some(d=>Math.abs(k/sr-d)<.012)||B.get(k)==='h'||B.get(k)==='b');
+ /* too-short slices: drop the later cut unless it is a bar line or the user's own */
+ const keep=[];for(const k of ks){const prev=keep.length?keep[keep.length-1]:null;
+  if(prev!==null&&(k-prev)/sr<minL&&B.get(k)!=='b'&&B.get(k)!=='m'){continue}
+  if(prev!==null&&(k-prev)/sr<minL&&B.get(prev)!=='b'&&B.get(prev)!=='h'&&B.get(prev)!=='m'){keep[keep.length-1]=k;continue}
+  keep.push(k)}
+ /* long gaps (held notes, tails): split on the beat so nothing is longer than the Max setting */
+ const out=[];for(let i=0;i<keep.length;i++){out.push(keep[i]);const a=keep[i]/sr,e=(i+1<keep.length?keep[i+1]:Math.round(tail*sr))/sr;
+  if(e-a>maxLb*1.15){const stp=maxLb;for(let t=phase+Math.ceil((a+minL-phase)/beat)*beat;t<e-minL;t+=stp){const q=Math.round(t*sr);if(q/sr>a+minL&&q/sr<e-minL)out.push(q)}}}
+ out.sort((a,c)=>a-c);
+ /* snap each cut to a zero crossing (≤1.2 ms) so nothing clicks; timing stays on the grid */
+ const zs=out.map(q=>snapZ(q,Math.round(sr*.0012)));const fin=[];for(const q of zs){if(!fin.length||q-fin[fin.length-1]>64)fin.push(q)}
+ const endS=Math.min(y.length,Math.round(tail*sr)),res=[];
+ for(let i=0;i<fin.length;i++){const s0=fin[i],e0=i+1<fin.length?fin[i+1]:endS;if(e0-s0>64)res.push({s:s0,e:e0,t:s0/sr})}
+ slices=res;S.step=pick[1];S.onGridHits=onGrid;S.onAtkHits=onAtk;S.moved=onAtk}
 
 function info(){let box=$('loopChk');const inf=$('info');if(!inf)return;
  if(!box){box=document.createElement('div');box.id='loopChk';box.setAttribute('aria-live','polite');inf.closest('.card')?inf.closest('.card').querySelector('canvas#c1').after(box):inf.after(box);
@@ -77,7 +119,7 @@ function info(){let box=$('loopChk');const inf=$('info');if(!inf)return;
   '<span><b>'+bpm+'</b> BPM locked'+(S.fit!=null?' · hits within <b>±'+ms(S.fit)+' ms</b>':'')+'</span>'+
   '<span>front <b>'+(S.cutHead>0?'−'+S.cutHead.toFixed(2)+' s':'clean')+'</b> · end <b>'+(S.cutTail>.05?'−'+S.cutTail.toFixed(2)+' s':'clean')+'</b></span>'+
   '<span>loops <b>'+S.loopBars+' bars</b> from bar 1</span>'+
-  '<span>'+grid+'% of cuts on the 1/16 or triplet grid'+(S.offGrid?' · '+S.offGrid+' off it (swing or ghost hits)':'')+(S.moved?' · '+S.moved+' grid cuts moved onto their hit':'')+'</span>'}
+  '<span>'+grid+'% of cuts on the 1/16 or triplet grid'+(S.offGrid?' · '+S.offGrid+' off it (swing or ghost hits)':'')+(S.moved?' · '+S.moved+' grid cuts moved onto their hit':'')+(S.step&&($('mode').value==='lock'||$('mode').value==='lockg')?' · beat-locked to <b>'+S.step+'</b> ('+Math.round((S.gridScore||0)*100)+'% fit'+(S.shift?', grid centred '+(S.shift*1000).toFixed(0)+' ms':'')+'): '+S.onGridHits+' hits on the grid, '+S.onAtkHits+' cut at their attack, every bar line is a cut':'')+'</span>'}
 
 window.BC16_tight=()=>S;
 /* the engine wired its controls to the first rebuild; point them at the current one */

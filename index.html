@@ -41,7 +41,7 @@
 <div id="tA">
 <div class="card"><div class="h"><span>Original + slice points</span><span id="info"></span></div><canvas id="c1"></canvas>
 <div class="row" style="margin-top:10px">
-<label>Slice method<select id="mode"><option value="smart">Smart hits (recommended)</option><option value="trans">Hits only</option><option value="grid">16th grid</option><option value="beat">Beats</option><option value="bar">Bars</option></select></label>
+<label>Slice method<select id="mode"><option value="lock">Beat-locked: cut on the hit (recommended)</option><option value="lockg">Beat-locked: cut on the grid</option><option value="smart">Smart hits</option><option value="trans">Hits only</option><option value="grid">16th grid</option><option value="beat">Beats</option><option value="bar">Bars</option></select></label>
 <label>BPM<input type="number" id="bpm" min="40" max="240" step="0.5"></label>
 <button id="half">½×</button><button id="dbl">2×</button></div>
 <div class="row" style="margin-top:10px"><label>Sensitivity <span id="sv">50</span>%<input type="range" id="sens" min="0" max="100" value="50"></label>
@@ -262,5 +262,6 @@
 <script src="js/machines.js"></script>
 <script src="js/updater.js"></script>
 <script src="js/native.js"></script>
+<script src="js/build.js"></script>
 <script src="js/splash.js"></script>
 </body></html>
