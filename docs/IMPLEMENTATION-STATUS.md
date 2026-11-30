@@ -71,3 +71,20 @@ Baseline: `main` @ `40d945c`, v2.6.0. Evidence for "working" comes from browser 
 | 5 Song Workstation | Song creation scenario passes; export matches playback |
 | 6 Mixer and export | Exported mix equals the live mix within tolerance |
 | 7 Release | Full suite, CI APK, device check |
+
+## 6. Task 2 progress (PM-16 workspace), v2.6.2-beta
+
+Done:
+- Instrument mode strip inside the existing `#machKeys`: PLAY, PROGRAM, SOUND, SEQUENCE, KEYS, FX, SONG, on PM-16, SQ-8, KF-2, KT-3 and SB-16. Each mode is a real page or pad mode (PLAY and PROGRAM are the pad card's Play and Edit; SOUND is Kit Forge; KEYS is Key Tower; SONG is Song Builder; FX shows the Q-links and pad functions). No second navigation framework.
+- The pad deck now stays beside Kit Forge, Key Tower, Piano, Layers, Song and Arranger on tablets (it already did on Sequencer and Launch).
+- The strip takes its own row at 1280 px and below, so machine titles are no longer cut off.
+- 44 px touch height on the strip.
+- Test `tests/t10_mode_strip.py` (167 checks at 1180×820, 1024×768, 1280×800, 390×844, 1440×900): 7 modes in order, routing, active light, strip never overlaps the pads, deck stays on screen, transport keeps playing through every mode change, selected bank survives.
+
+Not done yet in Task 2:
+- **MIX** is not in the strip because the MX-16 mixer does not exist (no mock buttons).
+- Removed the duplicate PLAY and EDIT keys from the PM-16 key list; the strip owns them. ARRANGE stays.
+- Touch handling (D6): `touch-action:none` and the three hold layers are unchanged. Finger scrolling over the pad area and Kit Forge cards is still blocked.
+- Phone landscape (915×412) keeps the screen-beside-pads layout with small pads; not redesigned.
+- The dock layout still covers only pad pages in phone portrait.
+- On a phone in portrait the deck sits below the main area on Kit, Keys and Song pages (scrolls), unlike the fixed pad dock.

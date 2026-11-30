@@ -28,7 +28,7 @@ const M=[
  {id:'pf1',m:'PF-1',n:'SOUND LIBRARY',fl:'LIBRARY',zone:'SOURCE',look:'carts',pages:[['factory','PACK FACTORY'],['store','PACK STORE']],free:1},
  {id:'cs1',m:'CS-1',n:'SAMPLER',zone:'SAMPLE',look:'crt',full:1,pages:[['chop','CHOP'],['slicer','ANALYSE'],['sounds','LIBRARY'],['parts','STEMS'],['groups','SORT']],deck:'CHOP KEYS'},
  {id:'pm16',m:'PM-16',n:'DRUM MACHINE',zone:'INSTRUMENTS',look:'pads',full:1,pages:[['pads','PADS']],
-  modes:[{l:'KNOBS & FN',k:'side',act:()=>document.body.classList.toggle('dkSide'),on:()=>document.body.classList.contains('dkSide')},{l:'BUILD KIT',k:'bld',act:()=>{if(window.BC16_build)BC16_build.open()},on:()=>!!(window.BC16_build&&BC16_build.isOpen())},{sep:1},{l:'PLAY',k:'play',act:tap('#psPadCard .mb','Play'),on:isOn('#psPadCard .mb','Play')},{l:'EDIT',k:'edit',act:tap('#psPadCard .mb','Edit'),on:isOn('#psPadCard .mb','Edit')},{l:'ARRANGE',k:'arr',act:tap('#psPadCard .mb','Arrange'),on:isOn('#psPadCard .mb','Arrange')},
+  modes:[{l:'KNOBS & FN',k:'side',act:()=>document.body.classList.toggle('dkSide'),on:()=>document.body.classList.contains('dkSide')},{l:'BUILD KIT',k:'bld',act:()=>{if(window.BC16_build)BC16_build.open()},on:()=>!!(window.BC16_build&&BC16_build.isOpen())},{sep:1},{l:'ARRANGE',k:'arr',act:tap('#psPadCard .mb','Arrange'),on:isOn('#psPadCard .mb','Arrange')},
    {sep:1},{l:'16 LEVELS',k:'lv',act:tap('#psKeys'),on:isOn('#psKeys')},{l:'NOTE REPEAT',k:'nr',act:tap('#nrB'),on:isOn('#nrB')},{sep:1},{l:()=>'PADS: '+((A()&&A().prog&&A().prog())==='kit'?'KIT':'CHOP'),k:'prog',act:tap('#scrProg'),on:()=>false},{l:()=>'RETEMPO: '+((A()&&A().tmode&&A().tmode())==='vari'?'VARISPEED':'STRETCH'),k:'tm',act:()=>{const a=A();a.setTmode(a.tmode()==='vari'?'stretch':'vari');OS.say(a.tmode()==='vari'?'VARISPEED: loops and flip chops follow the tempo like a turntable, pitch moves with it (classic chipmunk soul).':'STRETCH: loops and flip chops fit the tempo and keep their key.')},on:()=>false}]},
  {id:'sq8',m:'SQ-8',n:'STEP SEQUENCER',zone:'INSTRUMENTS',look:'steps',pages:[['sequence','STEPS']]},
  {id:'lc8',m:'LC-8',n:'LAUNCH CONSOLE',zone:'PERFORM',look:'clips',pages:[['launch','CLIPS']]},
@@ -123,6 +123,7 @@ function buildFace(){
  const sb=$('subBar');const k=document.createElement('div');k.id='machKeys';k.setAttribute('role','toolbar');k.setAttribute('aria-label','Machine modes');
  $('unitTag').after(k);
  k.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const m=mOf(document.body.dataset.pg);if(!m)return;
+  if(b.dataset.k&&b.dataset.k.indexOf('md:')===0){mode(b.dataset.k.slice(3));return}
   if(b.dataset.k==='help'){helpToggle();return}
   if(b.dataset.k==='shuf'){shuffle();return}
   if(b.dataset.k==='sb'){window.BC16_board&&BC16_board.open();return}
@@ -140,11 +141,26 @@ function keysRender(){const p=document.body.dataset.pg,m=mOf(p),k=$('machKeys');
  const was=document.body.dataset.mach;document.body.dataset.mach=m?m.id:(p==='floor'?'floor':'');if(was!==document.body.dataset.mach)requestAnimationFrame(()=>dispatchEvent(new Event('resize')));document.body.classList.toggle('full',!!(m&&m.full));
  const sig=(m?m.id:'-')+'|'+p;if(sig===keysFor){keysSync();return}keysFor=sig;
  if(!m){k.innerHTML='';return}
- let h='';if(m.pages.length>1)h+=m.pages.map(([q,l])=>'<button class="mk'+(q===p?' on':'')+'" data-k="p:'+q+'" data-p="'+q+'"><i></i>'+l+'</button>').join('');
+ let h='';if(INSTR[m.id])h+='<span class="mkmodes">'+MODES.map(([k,l,t])=>'<button class="mk md" data-k="md:'+k+'" title="'+t+'"><i></i><span>'+l+'</span></button>').join('')+'</span><span class="mksep"></span>';if(m.pages.length>1)h+=m.pages.map(([q,l])=>'<button class="mk'+(q===p?' on':'')+'" data-k="p:'+q+'" data-p="'+q+'"><i></i>'+l+'</button>').join('');
  if(m.modes){if(h)h+='<span class="mksep"></span>';h+=m.modes.map(x=>x.sep?'<span class="mksep"></span>':'<button class="mk" data-k="'+x.k+'"><i></i><span>'+(typeof x.l==='function'?x.l():x.l)+'</span></button>').join('')}
  h+=(h?'<span class="mksep"></span>':'')+'<button class="mk shk" data-k="shuf" title="One press: a new beat, feel and timing. Press again for the next one."><i></i><span>🔀 SHUFFLE</span></button><button class="mk rec" data-k="rec" title="Record what you play (REC / STOP)"><i></i><span>⏺ REC</span></button><button class="mk hlpk" data-k="help" title="What is this machine and how do I use it?"><i></i><span>? HELP</span></button><button class="mk fsk" data-k="fs" title="Full screen: hide the side rail and top bar (Esc to exit)"><i></i><span>⛶ FULL</span></button><button class="mk libk" data-k="lib" title="Saved files: recordings and projects"><i></i><span>SAVED FILES <em class="libN" hidden></em></span></button><button class="mk sbk" data-k="sb" title="DJ soundboard: 64 live sounds"><i></i><span>🎛 SOUNDBOARD</span></button>';
  k.innerHTML=h;keysSync();recSync();
  const dp=document.querySelector('#deck > .plate .pn');if(dp)dp.textContent=m.deck||'PAD MATRIX'}
+/* ================= instrument mode strip (inside #machKeys, no second nav) =================
+   One row of modes on every instrument machine. Each mode is a real page or pad mode that already exists.
+   MIX is not listed until the MX-16 mixer exists. */
+const INSTR={pm16:1,sq8:1,kf2:1,kt3:1,sb16:1};
+const MODES=[['play','PLAY','Pads you can play. REC prints what you play.'],['prog','PROGRAM','Edit the selected pad: sound, pitch, level, choke.'],['sound','SOUND','Pick and place sounds on pads (Kit Forge).'],['seq','SEQUENCE','Draw the pattern on the step grid.'],['keys','KEYS','Play pitched sounds on the keyboard.'],['fx','FX','Q-link knobs and pad functions.'],['song','SONG','Build the song part by part.']];
+const narrowP=()=>matchMedia('(max-width:700px) and (orientation:portrait)').matches;
+function modeOn(k){const p=document.body.dataset.pg;switch(k){
+ case'play':return p==='pads'&&!isOn('#psPadCard .mb','Edit')();case'prog':return p==='pads'&&isOn('#psPadCard .mb','Edit')();
+ case'sound':return p==='kit';case'seq':return p==='sequence';case'keys':return p==='tower'||p==='keys'||p==='live';
+ case'fx':return p==='pads'&&narrowP()&&document.body.classList.contains('dkSide');case'song':return p==='build'||p==='song'||p==='arrange'}return false}
+function mode(k){if(!OS.need())return;const p=document.body.dataset.pg;const to=(pg,then)=>{if(p!==pg)go(pg);if(then)setTimeout(then,p!==pg?220:0)};
+ if(k==='play')to('pads',tap('#psPadCard .mb','Play'));else if(k==='prog')to('pads',tap('#psPadCard .mb','Edit'));
+ else if(k==='sound')to('kit');else if(k==='seq')to('sequence');else if(k==='keys')to('tower');else if(k==='song')to('build');
+ else if(k==='fx')to('pads',()=>{if(narrowP())document.body.classList.toggle('dkSide');say('Q-link knobs and pad functions are beside the pads. Drag a knob, or tap a function.')});
+ setTimeout(keysSync,260)}
 /* ================= section guide: what this machine is for, in plain words ================= */
 const HELP={
  td1:['TAPE DECK','This is where a song goes in.','Load a song or the demo. The machine finds the tempo, the key and every hit for you.',['Tap LOAD A SONG','Wait for the pads to light','Press NEXT to chop it']],
@@ -182,7 +198,7 @@ function focus(on){const b=document.body;const v=on===undefined?!b.classList.con
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('focus')&&!(window.BC16_build&&BC16_build.isOpen())){focus(false)}});
 function recSync(){const g=$('gRec'),b=document.querySelector('#machKeys .mk.rec');if(!b)return;const on=!!(g&&g.classList.contains('on'));b.classList.toggle('on',on);const t=b.querySelector('span');const w=on?'⏹ STOP':'⏺ REC';if(t.textContent!==w)t.textContent=w}
 setInterval(recSync,300);
-function keysSync(){const m=mOf(document.body.dataset.pg);if(!m||!m.modes)return;m.modes.forEach(x=>{if(x.sep)return;const b=document.querySelector('#machKeys [data-k="'+x.k+'"]');if(!b)return;b.classList.toggle('on',!!x.on());if(typeof x.l==='function'){const s=b.querySelector('span'),t=x.l();if(s.textContent!==t)s.textContent=t}})}
+function keysSync(){const m=mOf(document.body.dataset.pg);document.querySelectorAll('#machKeys .mk.md').forEach(b=>{const on=modeOn(b.dataset.k.slice(3));b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});if(!m||!m.modes)return;m.modes.forEach(x=>{if(x.sep)return;const b=document.querySelector('#machKeys [data-k="'+x.k+'"]');if(!b)return;b.classList.toggle('on',!!x.on());if(typeof x.l==='function'){const s=b.querySelector('span'),t=x.l();if(s.textContent!==t)s.textContent=t}})}
 
 /* ================= wiring ================= */
 const op=OS.page;

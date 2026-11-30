@@ -61,7 +61,7 @@ const UNITS={
  project:{g:'proj',n:'PROJECT MANAGER',m:'PM-1',c:'#7dd3fc',c2:'#ffd23e',d:'Reopen projects, versions, project files with audio, duplicate.'},
  floor:{g:'floor',n:'STUDIO FLOOR',m:'BC-16',c:'#29e3ff',c2:'#ff3df2',d:'Every machine in its place. Tap one to walk up to it.'},
  guide:{g:'guide',n:'STUDIO MANUAL',m:'OS',c:'#5effc8',c2:'#29e3ff',d:'Lessons, the button book and a demo that plays itself.'}};
-const WITH_DECK=new Set(['chop','pads','sequence','launch','dj','sounds','build']);
+const WITH_DECK=new Set(['chop','pads','sequence','launch','dj','sounds','build','kit','tower','keys','live','song','arrange']);
 
 /* ================= build the rack ================= */
 function plate(name,model,id,extra){return '<div class="plate"'+(id?' data-panel="'+id+'"':'')+'><i class="pled"></i><b class="pn">'+name+'</b><span class="pm">'+model+'</span>'+(extra||'')+'<span class="vent"></span><span class="zm"><button class="zb" data-z="-1" title="Zoom out" aria-label="Zoom out">−</button><button class="zb" data-z="0" title="Fill the stage with this unit" aria-label="Focus this unit">⤢</button><button class="zb" data-z="1" title="Zoom in" aria-label="Zoom in">+</button></span></div>'}

@@ -556,3 +556,17 @@ body.os #tbar .hwb:active,body.os #hwTop .hwb:active,#machKeys .mk:active{transf
 #sbd.strm .sbdGrid{gap:14px}#sbd.strm .sbdP b{font-size:clamp(13px,2.6vw,22px)}
 #sbd.strm .sbdNow{font-size:15px}
 .sbdP.empty b{font-size:clamp(10px,1.5vw,13px)!important}#sbd.strm .sbdP.empty b{font-size:clamp(10px,1.5vw,13px)!important}
+
+/* ===== instrument mode strip (Task 2) ===== */
+#machKeys .mkmodes{display:flex;gap:5px;flex:none}
+#machKeys .mk.md{min-height:44px;padding:0 14px;font-weight:800;letter-spacing:.08em}
+#machKeys .mk.md.on{box-shadow:0 0 14px -2px var(--acc,#29e3ff),inset 0 0 0 1px var(--acc,#29e3ff);color:#fff}
+@media (max-width:1280px){
+ body.os:is([data-mach=pm16],[data-mach=sq8],[data-mach=kt3],[data-mach=kf2],[data-mach=sb16]) #subBar{flex-wrap:wrap;row-gap:4px}
+ body.os:is([data-mach=pm16],[data-mach=sq8],[data-mach=kt3],[data-mach=kf2],[data-mach=sb16]) #subBar #machKeys{order:5;flex:1 1 100%;width:100%}
+}
+@media (pointer:coarse){#machKeys .mk{min-height:44px}}
+/* the pad deck stays beside every instrument page on tablets: give it room, keep the main area readable */
+@media (min-width:901px) and (max-width:1280px){
+ body.os.deck:is([data-pg=kit],[data-pg=tower],[data-pg=keys],[data-pg=live],[data-pg=song],[data-pg=arrange]) #stage{grid-template-columns:minmax(0,1fr) minmax(300px,34%)}
+}
