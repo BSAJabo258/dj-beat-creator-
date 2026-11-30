@@ -2,7 +2,7 @@ name: Build APK
 on:
   push:
     branches: [main]
-    paths: ['dist/**','app/**','version.json','VERSION']
+    paths: ['dist/**','app/**','version.json','VERSION','.github/workflows/apk.yml']
   workflow_dispatch:
 jobs:
   apk:
