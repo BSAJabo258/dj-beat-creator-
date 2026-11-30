@@ -23,7 +23,7 @@ start=f'''<section class="page" id="pgStart" data-page="start">
 knobs=''.join(f'<div class="knob" data-for="{i}" data-min="{a}" data-max="{b}" data-step="{st}" data-def="{d}"><div class="kcap"><i></i></div><span class="kl">{l}</span><span class="kv"></span></div>' for i,l,a,b,st,d in [('psBpm','TEMPO',40,240,.5,90),('psSw','SWING',0,100,1,0),('psFk','FILTER',-100,100,1,0),('djPump','PUMP',0,100,1,0)])
 blank=''.join('<span></span>' for _ in range(16))
 SPL=r'''</head><body class="splash-on">
-<div id="bauSplash" class="play" role="img" aria-label="BAU ENT LLC, DJ/BEATZ MPC"><div class="glow"></div><div class="stage"><h1 class="mark" data-t="BAU"><span>BAU</span></h1><div class="row"><span class="rule l"></span><span class="name">ENT LLC</span><span class="rule r"></span></div><p class="prod">DJ/BEATZ MPC</p></div></div>
+<div id="bauSplash" class="play" role="img" aria-label="BAU ENT LLC, DJ/BEATZ MPC"><div class="glow"></div><div class="stage"><h1 class="mark" data-t="BAU"><span>BAU</span></h1><div class="row"><span class="rule l"></span><span class="name">ENT LLC</span><span class="rule r"></span></div><p class="prod">DJ/BEATZ MPC</p><p class="beta">BETA · IN TESTING</p></div></div>
 <script>
 (function(){var T0=performance.now(),MIN=3300,ready=false,ended=false,el=document.getElementById('bauSplash'),b=document.body,reduce=false;
  try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}

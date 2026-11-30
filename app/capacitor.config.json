@@ -1,6 +1,6 @@
 {
   "appId": "com.bau.bc16",
-  "appName": "BC-16",
+  "appName": "BC-16 BETA",
   "webDir": "www",
   "android": {
     "allowMixedContent": false,

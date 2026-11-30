@@ -2,7 +2,7 @@ name: Build APK
 on:
   push:
     branches: [main]
-    paths: ['dist/**','app/**','version.json']
+    paths: ['dist/**','app/**','version.json','VERSION']
   workflow_dispatch:
 jobs:
   apk:
@@ -14,6 +14,8 @@ jobs:
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 21}
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
       - name: Build web bundle
         run: python3 tools/build-single.py
       - name: Sync Capacitor
@@ -26,9 +28,9 @@ jobs:
           BC16_KEYSTORE_PASSWORD: ${{ secrets.BC16_KEYSTORE_PASSWORD }}
           BC16_KEY_ALIAS: ${{ secrets.BC16_KEY_ALIAS }}
           BC16_KEY_PASSWORD: ${{ secrets.BC16_KEY_PASSWORD }}
-          BC16_VERSION_CODE: ${{ github.run_number }}
-          BC16_VERSION_NAME: 2.0.${{ github.run_number }}
         run: |
+          export BC16_VERSION_NAME="$(cat ../../VERSION | tr -d '[:space:]')"
+          export BC16_VERSION_CODE=$((100 + ${{ github.run_number }}))
           if [ -n "$BC16_KEYSTORE_B64" ]; then
             echo "$BC16_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/bc16.jks"
             export BC16_KEYSTORE_FILE="$RUNNER_TEMP/bc16.jks"
@@ -42,6 +44,6 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
-          name: BC-16 APK ${{ github.run_number }}
+          name: BC-16 BETA ${{ github.run_number }}
+          prerelease: true
           files: out/BC16.apk
-          make_latest: true

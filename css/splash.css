@@ -164,3 +164,7 @@ body.splash-on{overflow:hidden}
 body.splash-on #device{opacity:0;transform:scale(.985)}
 body.splash-reveal #device{transition:opacity 1s ease .1s,transform 1.2s cubic-bezier(.19,.72,.14,1)}
 #bauSplash.out{transition:opacity .95s ease .05s}
+
+#bauSplash .beta{margin:14px 0 0;padding:4px 12px;border:1px solid color-mix(in srgb,var(--gold-2,#e8c872) 55%,transparent);border-radius:99px;font:500 10px/1 Jost,system-ui,sans-serif;letter-spacing:.34em;padding-left:calc(12px + .34em);color:var(--gold-2,#e8c872);opacity:.85;text-align:center}
+#bauSplash.play .beta{animation:fadein 1.0s 2.5s ease-out backwards}
+#bauSplash.static .beta{animation:none!important}

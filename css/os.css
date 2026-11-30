@@ -670,3 +670,7 @@ body.os #screen label{font:700 10px var(--mono);letter-spacing:.08em;color:#9aa3
 .sbsmart{margin-top:10px}.sbsmart .kfsrow{gap:6px}.sbsmart.dim .hwb{opacity:.45}
 .sbsmart small{display:block;margin-top:4px;font:500 11.5px 'Archivo';color:#9aa3b2}
 @media (max-width:900px){.sopts,.kgrid{grid-template-columns:1fr}}
+
+/* BETA marker: visible on every screen while the app is in testing */
+body::after{content:"BETA";position:fixed;left:6px;bottom:4px;z-index:2147483000;pointer-events:none;font:700 9px/1 ui-monospace,monospace;letter-spacing:.2em;color:#e8c872;background:rgba(9,9,10,.72);border:1px solid rgba(232,200,114,.5);border-radius:99px;padding:3px 7px}
+body.splash-on::after{display:none}

@@ -23,11 +23,11 @@ Baseline: `main` @ `40d945c`, v2.6.0. Evidence for "working" comes from browser 
 
 | ID | Defect | Where | Severity |
 |---|---|---|---|
-| D1 | APK workflow fails at SDK setup (`tools` package retired). No CI APK has been produced for 2.4.0 to 2.6.0; APKs delivered so far were built locally | `.github/workflows/apk.yml` | High |
+| D1 | **Fixed in 2.6.1-beta, pending green CI run.** APK workflow fails at SDK setup (`tools` package retired). No CI APK has been produced for 2.4.0 to 2.6.0; APKs delivered so far were built locally | `.github/workflows/apk.yml` | High |
 | D2 | Pages publish fails: Pages not enabled for the repo. Not a code bug | repo Settings, Pages | Medium |
-| D3 | CI `versionName` is `2.0.<run>` while the app is 2.6.0 | apk.yml | Low |
-| D4 | `tools/qa_sweep.py` hardcodes `file:///home/claude/dj-beat-creator-/index.html` | qa_sweep.py | Medium |
-| D5 | Only one test script is in the repo. About 70 scratch tests, including the 13-case acceptance suite, live outside the repo and cannot be re-run by anyone else | repo vs workspace | High |
+| D3 | **Fixed.** Version now comes from `VERSION` (2.6.1-beta); versionCode = 100 + run number. Was: CI `versionName` is `2.0.<run>` while the app is 2.6.0 | apk.yml | Low |
+| D4 | **Fixed.** Moved to `tests/`, repo-relative. Was: `tools/qa_sweep.py` hardcodes `file:///home/claude/dj-beat-creator-/index.html` | qa_sweep.py | Medium |
+| D5 | **Fixed.** `tests/run_all.py` runs 9 tests from a clean clone; CI job `tests.yml`. Was: only one test script in the repo. About 70 scratch tests, including the 13-case acceptance suite, live outside the repo and cannot be re-run by anyone else | repo vs workspace | High |
 | D6 | Kit Forge and pad surfaces use `touch-action:none`, `preventDefault` on pointerdown, a 450 ms hold, and three overlapping long-press layers. Touch scrolling is blocked on those elements | os.js L232-250, L745-749; studio.js L806-819; engine.css | High (tablet) |
 | D7 | PM-16 has no CUSTOM control. CUSTOM exists only as the BUILD KIT modal | build.js, machines.js | Medium |
 | D8 | Song model is `PS.song = [patternIndex…]`, 16 patterns max, shared references | studio.js L11-12, L1141-1172 | Design limit |
