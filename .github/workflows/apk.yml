@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths: ['dist/**','app/**','version.json','VERSION','.github/workflows/apk.yml']
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
