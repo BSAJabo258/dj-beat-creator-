@@ -1,0 +1,73 @@
+# BC-16 Implementation Status (Phase 0 audit)
+
+Baseline: `main` @ `40d945c`, v2.6.0. Evidence for "working" comes from browser runs in Chrome (Playwright) on 2026-11-29: acceptance suite 13/13, no console or page errors across all 23 pages at 390×844, 915×412 and 1440×900. Nothing has been verified on a real phone or tablet.
+
+## 1. Confirmed working
+
+| Area | Evidence |
+|---|---|
+| Load song, tempo, key, hit detection, beat-locked slicing | acceptance suite, demo load |
+| PM-16 pad play, banks A–H, CHOP and KIT programs | acceptance suite |
+| Pattern record, overdub, undo (banks, patterns, song) | acceptance suite |
+| Song Builder: loop part, NEXT PART, carry, playSong, jumpPart | acceptance suite, manual run |
+| BUILD KIT (two-bank CUSTOM assignment, undo, save kit that keeps the original track) | `bd.py`, `rt.py` round trip |
+| Project save and reload (`.bc16`), SAVED FILES library, recordings saved as WAV | `rl.py`, `rt.py` |
+| SHUFFLE (pattern, start playback, cycles slice modes) | `sh.py` |
+| Soundboard: 64 synthesized sounds render, no clipping | `sb.py` |
+| STREAM mode, MY CLIPS: add, play, hold or loop, edit, persist across reload | `st.py` (scratch) |
+| Splash to studio hand-off | browser run; native launch **unverified on device** |
+| Phone portrait dock layout on pad pages | screenshots 390×844, 360×740 |
+| Native share and file save (Capacitor) | `nat.py` (mocked bridge) |
+
+## 2. Confirmed defects
+
+| ID | Defect | Where | Severity |
+|---|---|---|---|
+| D1 | APK workflow fails at SDK setup (`tools` package retired). No CI APK has been produced for 2.4.0 to 2.6.0; APKs delivered so far were built locally | `.github/workflows/apk.yml` | High |
+| D2 | Pages publish fails: Pages not enabled for the repo. Not a code bug | repo Settings, Pages | Medium |
+| D3 | CI `versionName` is `2.0.<run>` while the app is 2.6.0 | apk.yml | Low |
+| D4 | `tools/qa_sweep.py` hardcodes `file:///home/claude/dj-beat-creator-/index.html` | qa_sweep.py | Medium |
+| D5 | Only one test script is in the repo. About 70 scratch tests, including the 13-case acceptance suite, live outside the repo and cannot be re-run by anyone else | repo vs workspace | High |
+| D6 | Kit Forge and pad surfaces use `touch-action:none`, `preventDefault` on pointerdown, a 450 ms hold, and three overlapping long-press layers. Touch scrolling is blocked on those elements | os.js L232-250, L745-749; studio.js L806-819; engine.css | High (tablet) |
+| D7 | PM-16 has no CUSTOM control. CUSTOM exists only as the BUILD KIT modal | build.js, machines.js | Medium |
+| D8 | Song model is `PS.song = [patternIndex…]`, 16 patterns max, shared references | studio.js L11-12, L1141-1172 | Design limit |
+| D9 | Many controls are under 44×44 px at landscape and desktop (qa_sweep counts under 30 px). Phone portrait is fine on pad pages only | qa_sweep output | Medium |
+| D10 | Dock layout covers only pad pages and only phone portrait. Tablet sizes 1024–1180 fall across two breakpoint systems (900 and 1099) | machines.css, os.css | Medium |
+| D11 | MP3 export needs `lamejs` from a CDN; fails offline | studio.js L611, L750 | Low |
+| D12 | Soundboard viral bank is synthesized stand-ins, not real clips. Not a defect, but must not be described as the real sounds | soundboard.js | Note |
+
+## 3. Missing features (vs the redesign brief)
+
+| Feature | Status |
+|---|---|
+| Permanent horizontal PLAY / PROGRAM / SOUND / SEQUENCE / KEYS / FX / MIX / SONG strip | `#machKeys` exists with different keys; not the instrument-mode set |
+| PM-16 CUSTOM, sticky mode, SWAP, LAYER, COPY vs REPLACE | Missing (only overwrite plus undo) |
+| Pack Bar (cartridges, role filters, search, PUT ON PAD, AUTO-NEXT, global My Kits) | Missing. Kits are per song in localStorage. Library, Kit Forge and soundboard are separate |
+| Bar-by-bar arranger (ruler, track lanes, clips, sections, mute/solo per track) | Missing |
+| Versioned arrangement model and migration | Missing |
+| MX-16 mixer (strips, EQ, sends, dynamics, meters wired to playback) | Missing. BLUEPRINT.md §0.4 and §6.6 specify it as "new unit — currently missing"; README does not list it. A master limiter exists on the soundboard bus only |
+| SQ-8: velocity lane, nudge, probability, ratchets, piano roll | Not confirmed present; needs per-feature check in Task 2 |
+| Sampler region select, trim, loop-point detection, send region to pad | Partial (slicing yes, region editing not confirmed) |
+| KT-3 chord mode, arpeggiator, 808 glide, presets | Scale lock and MIDI exist; others not confirmed |
+| Stem export, automation in export | Missing |
+
+## 4. Risks to preserve
+
+- `PS` serialization (`snapshot()` L220, restore L228) is shared by `.bc16`, autosave versions and kits. Changing it silently breaks saved projects.
+- `startT/tick/adv/sched` is the only scheduler. Arrangement must feed it, not replace it.
+- `DBC_OS` is the only API the UI layers use. Keep method names; add, do not rename.
+- Three coexisting long-press systems and the `swallow` click suppressor mean a touch fix in one place can re-break another.
+
+## 5. Recommended task order and gates
+
+| Step | Gate before moving on |
+|---|---|
+| 0.1 Fix `apk.yml` (`packages: ''` or `platform-tools` only), set `versionName` from `version.json`, enable Pages | A green CI APK run that installs |
+| 0.2 Move the scratch tests into `tests/`, make paths relative, add a `tests/run_all.py` | Suite runs from a clean clone |
+| 1 PM-16 workspace | qa_sweep clean at the six required viewports; 44 px targets on pads and transport |
+| 2 CUSTOM | All CUSTOM acceptance tests |
+| 3 Pack Bar | All Pack Bar tests; no required drag |
+| 4 Arrangement model (data and tests first, UI later) | Old projects load identically; playback of migrated song matches the old one sample for sample |
+| 5 Song Workstation | Song creation scenario passes; export matches playback |
+| 6 Mixer and export | Exported mix equals the live mix within tolerance |
+| 7 Release | Full suite, CI APK, device check |
