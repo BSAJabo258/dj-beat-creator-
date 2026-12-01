@@ -154,7 +154,7 @@ function hit(b,j,vel){if(!ac)return null;resume();flash(j);if(HW.full)vel=1;
   for(const[kk,o]of LATCH)if(o.v&&o.v.end<ac.currentTime+.05)LATCH.delete(kk);
   if(p.choke)for(const[kk,o]of LATCH){const[bb,jj]=kk.split(':').map(Number),q=PS.banks[bb][jj];if(q&&q.choke===p.choke){LATCH.delete(kk);if(bb===PS.bank&&padEl[jj])padEl[jj].classList.remove('hold')}}
   const ev=recEv(b,j,vel,0,p.chop?p.ci:undefined);LATCH.set(k,{v,ev,b0:beatNow()});if(padEl[j])padEl[j].classList.add('hold');return null}
- const v=voice(ac,busFor(p),p,ac.currentTime,vel,0,0,CK),ev=recEv(b,j,vel,0,p.chop?p.ci:undefined);return{vs:v?[v]:[],evs:ev?[ev]:[],p,b0:beatNow()}}
+ const v=voice(ac,busFor(p),p,ac.currentTime,vel,0,0,CK),ev=recEv(b,j,vel,0,p.chop?p.ci:undefined);const lvs=v?[v]:[];if(p.lay)p.lay.forEach(l=>{const lv=voice(ac,busFor(l),l,ac.currentTime,vel,0,0,CK);if(lv)lvs.push(lv)});return{vs:lvs,evs:ev?[ev]:[],p,b0:beatNow()}}
 function release(h){if(!h)return;if(h.nr){nrStop(h.nr);return}if(h.p.mode==='gate'||h.p.mode==='loop')h.vs.forEach(v=>vStop(v,ac.currentTime,.03));
  if(h.evs.length){const d=+Math.max(.0625,beatNow()-h.b0).toFixed(3);h.evs.forEach(e=>e.d=d)}}
 function nextBeatT(){const nb=beatNow();return TR.t0+Math.ceil(nb-.02)*bd()}
@@ -198,7 +198,7 @@ function sched(a,b,seg){
  for(const ev of P.ev){if(ev.t>=seg.len||ev._skip===seg.id)continue;const at=seg.start+ev.t;if(at<lo-1e-9||at>=b-1e-9)continue;
   const p=padOfEv(ev);if(!p||HW.mutes.has(evKey(ev))||(P.mute&&P.mute.includes(evKey(ev))))continue;const odd=Math.abs(((ev.t*4)%2)-1)<.02,when=TR.t0+(at+(odd?sw:0))*bd();
   let d=(ev.d||0)*bd();if(!d&&(p.mode==='loop'||p.mode==='latch'||p.mode==='cue'))d=(seg.len-ev.t)*bd();
-  const v=voice(ac,busFor(p),p,Math.max(when,ac.currentTime),ev.v,ev.st||0,d,CK);if(v)TR.vs.push(v);
+  const v=voice(ac,busFor(p),p,Math.max(when,ac.currentTime),ev.v,ev.st||0,d,CK);if(v)TR.vs.push(v);if(p.lay)p.lay.forEach(l=>{const lv=voice(ac,busFor(l),l,Math.max(when,ac.currentTime),ev.v,ev.st||0,d,CK);if(lv)TR.vs.push(lv)});
   {const j=evRow(ev);if(j>=0&&!PS.keys)setTimeout(()=>flash(j),Math.max(0,(when-ac.currentTime)*1000))}}}
 function togglePlay(){TR.playing?stopT():startT()}
 function toggleRec(){TR.rec=!TR.rec;TR.recSnap=false;if(TR.rec&&!TR.playing)startT();uiT()}
@@ -440,7 +440,8 @@ function buildGrid(){const g=$('psGrid');g.className=PS.layout;g.textContent='';
  for(const j of order){const el=document.createElement('button');el.className='pp';el.dataset.j=j;el.innerHTML='<canvas></canvas><span class="kk"></span><span class="nb"></span><span class="nm"></span>';padEl[j]=el;padHandlers(el,j);g.appendChild(el)}
  builtLay=PS.layout}
 function renderPads(){if(builtLay!==PS.layout)buildGrid();const B=AB()[PS.bank],kp=PS.keys&&PS.kp?(PS.kp.pad||PS.banks[PS.kp.b][PS.kp.j]):null;
- padEl.forEach((el,j)=>{const p=PS.keys?kp:B[j],miss=p&&!(PS.srcs[p.src]&&PS.srcs[p.src].chs);el.className='pp'+(p?'':' emp')+(miss?' miss':'')+(!PS.keys&&PS.sel&&PS.sel.b===PS.bank&&PS.sel.j===j?' sel':'')+(!PS.keys&&PS.swapSrc===j&&PS.mode==='arr'?' sw':'')+(!PS.keys&&HW.mutes.has(keyOf(PS.bank,j))?' mut':'')+(PICK&&PICK.kind==='pad'&&PICK.b===PS.bank&&PICK.j===j?' pick':'');
+ padEl.forEach((el,j)=>{const p=PS.keys?kp:B[j],miss=p&&!(PS.srcs[p.src]&&PS.srcs[p.src].chs);el.className='pp'+(p?'':' emp')+(miss?' miss':'')+(!PS.keys&&PS.sel&&PS.sel.b===PS.bank&&PS.sel.j===j?' sel':'')+(!PS.keys&&PS.swapSrc===j&&PS.mode==='arr'?' sw':'')+(!PS.keys&&HW.mutes.has(keyOf(PS.bank,j))?' mut':'')+(PICK&&PICK.kind==='pad'&&PICK.b===PS.bank&&PICK.j===j?' pick':'')+(CU.on&&CU.src&&CU.src.b===PS.bank&&CU.src.j===j?' cSrc':'')+(CU.on&&custNext()===j?' cNext':'')+(p&&p.lay&&p.lay.length&&!PS.keys?' lay':'');
+  el.dataset.lay=p&&p.lay?p.lay.length+1:'';
   el.style.setProperty('--pc',p?p.col:'#868e96');el.querySelector('.kk').textContent=PK[j].toUpperCase();
   el.querySelector('.nb').textContent=PS.keys?(kp?keyName(kp,j):''):BL[PS.bank]+String(j+1).padStart(2,'0');
   el.querySelector('.nm').textContent=PS.keys?(kp?(j===0?kp.name:''):'—'):p?(miss?'⚠ '+p.name:p.name+(p.mode==='latch'?' ⟳':p.mode==='cue'?' ▶':'')):'empty';
@@ -541,6 +542,7 @@ function velOf(e,el){if(!PS.vel)return .9;const r=el.getBoundingClientRect();ret
 function padAt(e){const el=document.elementFromPoint(e.clientX,e.clientY),p=el&&el.closest&&el.closest('.pp');return p&&$('psGrid').contains(p)?+p.dataset.j:null}
 function padHandlers(el,j){
  el.onpointerdown=e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}
+  if(CU.on){custTap(j);return}
   if(!PS.keys&&(HW.erase||HW.mute)){flash(j);HW.erase?hwEraseHit(PS.bank,j):hwMuteHit(PS.bank,j);return}
   if(PS.armed.length&&!PS.keys){if(PS.prog==='chop')setProg('kit',true);assignItems(j,PS.armed);return}
   if(PS.keys||PS.mode==='play'){if(!PS.keys)el.classList.add('hold');act.set(e.pointerId,{h:hit(PS.bank,j,velOf(e,el)),el});return}
@@ -605,6 +607,10 @@ function buildStatic(){
  $('psAddF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;msg('Decoding '+f.name+'…');try{const b=await ac.decodeAudioData(await f.arrayBuffer()),nm=f.name.replace(/\.[^.]+$/,'').replace(/[^\w\-]+/g,'_');
   const C=[];for(let c=0;c<Math.min(2,b.numberOfChannels);c++)C.push(b.getChannelData(c).slice());PS.srcs[nm]={chs:C,len:C[0].length,main:false,sl:autoSlice(C,nm)};PS.cur=nm;PBUF.clear();renderBin();renderPads();msg('Added '+nm+' — '+PS.srcs[nm].sl.length+' slices. Any saved pads that use it work again.')}catch(x){msg('Could not read that file.')}};
  $('psFillGo').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{await fill($('psFill').value,$('psFrom').value)}catch(x){msg('Fill failed: '+(x.message||x))}b.disabled=false};
+ (()=>{const bt=$('hwCust');if(!bt)return;let tm=null,long=false;const dn=e=>{long=false;clearTimeout(tm);tm=setTimeout(()=>{long=true;if(!ac){msg('Load a song first.');return}custOn(true);if(navigator.vibrate)try{navigator.vibrate(20)}catch(x){}},900)},up=()=>clearTimeout(tm);
+  bt.addEventListener('pointerdown',dn);['pointerup','pointerleave','pointercancel'].forEach(t=>bt.addEventListener(t,up));
+  bt.addEventListener('click',e=>{if(long){long=false;return}if(!ac){msg('Load a song first.');return}CU.on?custOff():custOn(false)});
+  $('custBar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.op)custOp(b.dataset.op);else if(b.id==='cbAuto'){CU.auto=!CU.auto;custUi()}else if(b.id==='cbX')custOff()})})();
  $('psSongM').onclick=()=>{PS.songMode=!PS.songMode;renderSong();renderPats();dirty();msg(PS.songMode?(PS.song.length?'🎼 Song mode on: ▶ plays the song chain.':'Song mode is on, but the song is empty. Add patterns below.'):'Song mode off: ▶ loops the current pattern.')};
  $('psSongAdd').onclick=()=>{pushUndo();PS.song.push(PS.pat);renderSong();dirty()};$('psSongClr').onclick=()=>{pushUndo();PS.song=[];renderSong();dirty()};
  $('psXwav').onclick=e=>busy(e.currentTarget,async()=>{const{list,tag}=xList(),d=await renderMix(list,+$('psXr').value,tag==='song');return save(fname+'_'+tag+'.wav',new Blob([wav(d)],{type:'audio/wav'}))});
@@ -633,7 +639,7 @@ function buildStatic(){
   if(k===' '){e.preventDefault();if(!e.repeat)togglePlay();return}if(k==='enter'){e.preventDefault();if(!e.repeat)toggleRec();return}
   if(FXK[e.key]){e.preventDefault();if(!e.repeat)fxDown(FXK[e.key]);return}
   if(!e.repeat&&(k==='9'||k==='-'||k==='=')){e.preventDefault();kill(k==='9'?'lo':k==='-'?'mi':'hi');return}
-  let i=PK.indexOf(k);if(i>=0){e.preventDefault();if(e.repeat||held.has(k))return;if(PS.armed.length&&!PS.keys){assignItems(i,PS.armed);return}held.set(k,hit(PS.bank,i,.9));return}
+  let i=PK.indexOf(k);if(i>=0){e.preventDefault();if(e.repeat||held.has(k))return;if(CU.on){custTap(i);return}if(PS.armed.length&&!PS.keys){assignItems(i,PS.armed);return}held.set(k,hit(PS.bank,i,.9));return}
   if(e.repeat)return;i=BK.indexOf(k);if(i>=0){setBank(i);return}i=PTK.indexOf(k);if(i>=0){selPat(i);return}
   if(k==='arrowleft'){e.preventDefault();setBank((PS.bank+7)%8)}else if(k==='arrowright'){e.preventDefault();setBank((PS.bank+1)%8)}
   else if(k==='arrowup'){e.preventDefault();selPat(((TR.next??(TR.playing?TR.seg.pat:PS.pat))+7)%8)}else if(k==='arrowdown'){e.preventDefault();selPat(((TR.next??(TR.playing?TR.seg.pat:PS.pat))+1)%8)}
@@ -1044,6 +1050,43 @@ function edgeInit(){
    and "record from anywhere": with REC armed, sounds played in Live, Keys, Chop and
    Groups are recorded into the current sequence on pads that are created for them. */
 const HW={erase:false,mute:false,full:false,mutes:new Set(),shift:false};
+/* ---------- CUSTOM: put a sound from one pad on another, with a plain action for every case ----------
+   Tap CUSTOM, tap the source pad, tap the destination pad. Hold CUSTOM about a second for sticky mode.
+   COPY only fills an empty pad. REPLACE overwrites. SWAP exchanges. LAYER stacks (up to 3) on a pad that already has a sound.
+   CLEAR empties a pad. Every change is one UNDO step. Nothing here plays through the recorder. */
+const CU={on:false,sticky:false,op:'copy',src:null,auto:true,last:null};
+const padLbl=(b,j)=>BL[b]+String(j+1).padStart(2,'0');
+function padOp(op,from,to){const B=PS.banks;
+ if(op==='clear'){if(!B[to.b][to.j])return{ok:false,msg:'Pad '+padLbl(to.b,to.j)+' is already empty.'};pushUndo();const nm=B[to.b][to.j].name;B[to.b][to.j]=null;dirty();renderAll();return{ok:true,msg:'Cleared '+padLbl(to.b,to.j)+' ('+nm+'). UNDO brings it back.'}}
+ const A=B[from.b][from.j],Z=B[to.b][to.j];
+ if(!A)return{ok:false,msg:'The source pad is empty. Pick a pad that has a sound.'};
+ if(from.b===to.b&&from.j===to.j)return{ok:false,msg:'That is the same pad. Tap a different one.'};
+ const f=padLbl(from.b,from.j),t=padLbl(to.b,to.j);
+ if(op==='copy'){if(Z)return{ok:false,msg:'Pad '+t+' already has '+Z.name+'. Use REPLACE to overwrite it, SWAP to exchange, or LAYER to stack.'};pushUndo();B[to.b][to.j]=deep(A);dirty();renderAll();return{ok:true,msg:A.name+' copied '+f+' → '+t+'.'}}
+ if(op==='replace'){pushUndo();B[to.b][to.j]=deep(A);dirty();renderAll();return{ok:true,msg:A.name+' now on '+t+(Z?' (was '+Z.name+'). UNDO brings it back.':'.')}}
+ if(op==='swap'){pushUndo();const a=B[from.b][from.j],z=B[to.b][to.j];B[from.b][from.j]=z;B[to.b][to.j]=a;dirty();renderAll();return{ok:true,msg:Z?'Swapped '+f+' and '+t+'.':'Moved '+A.name+' to '+t+'.'}}
+ if(op==='layer'){if(!Z)return{ok:false,msg:'LAYER stacks a sound on a pad that already has one. '+t+' is empty. Use COPY.'};if((Z.lay||[]).length>=3)return{ok:false,msg:'Pad '+t+' already has 3 layers. Clear it or use REPLACE.'};pushUndo();const L=deep(A);delete L.lay;Z.lay=(Z.lay||[]);Z.lay.push(L);dirty();renderAll();return{ok:true,msg:A.name+' layered on '+t+' ('+(Z.lay.length+1)+' sounds play together).'}}
+ return{ok:false,msg:'Unknown action.'}}
+function custNext(){if(!CU.on||!CU.auto||CU.op==='clear'||!CU.src)return -1;const B=PS.banks[PS.bank];const st=CU.last&&CU.last.b===PS.bank?CU.last.j+1:0;for(let k=0;k<16;k++){const j=(st+k)%16;if(!B[j])return j}return -1}
+function custUi(){const on=CU.on;document.body.classList.toggle('cust',on);const bt=$('hwCust');if(bt){bt.classList.toggle('on',on);bt.classList.toggle('stk',on&&CU.sticky)}
+ const bar=$('custBar');if(bar){bar.hidden=!on;bar.querySelectorAll('[data-op]').forEach(b=>b.classList.toggle('on',b.dataset.op===CU.op));const au=$('cbAuto');if(au)au.classList.toggle('on',CU.auto)}
+ custSay();renderPads()}
+function custSay(m){const e=$('cbTxt');if(!e)return;if(m){e.textContent=m;return}if(!CU.on){e.textContent='';return}
+ const mode=CU.sticky?'STICKY · stays on until you press CUSTOM again. ':'';
+ if(CU.op==='clear')e.textContent=mode+'CLEAR: tap a pad to empty it. UNDO brings it back.';
+ else if(!CU.src)e.textContent=mode+CU.op.toUpperCase()+': tap the pad whose sound you want to use.';
+ else{const p=PS.banks[CU.src.b][CU.src.j];e.textContent=mode+'Source '+padLbl(CU.src.b,CU.src.j)+(p?' '+p.name:'')+'. Now tap the destination pad ('+CU.op.toUpperCase()+'). Bank buttons still work.'}}
+function custOn(sticky){if(PS.prog==='chop')setProg('kit',true);PS.keys=false;CU.on=true;CU.sticky=!!sticky;CU.src=null;CU.last=null;HW.erase=false;HW.mute=false;PS.armed=[];custUi();if(window.DBC_HWSYNC)try{DBC_HWSYNC()}catch(e){}}
+function custOff(){CU.on=false;CU.sticky=false;CU.src=null;CU.last=null;custUi()}
+function custOp(op){if(!['copy','replace','swap','layer','clear'].includes(op))return;CU.op=op;if(op==='clear')CU.src=null;custUi()}
+function custTap(j){const b=PS.bank,B=PS.banks[b];
+ if(CU.op==='clear'){const r=padOp('clear',null,{b,j});custSay(r.msg);msg(r.msg);if(r.ok){padEl[j]&&(padEl[j].classList.add('cDone'),setTimeout(()=>padEl[j]&&padEl[j].classList.remove('cDone'),700));if(!CU.sticky)custOff()}return}
+ if(!CU.src){if(!B[j]){custSay('Pad '+padLbl(b,j)+' is empty. Tap a pad that has a sound to use as the source.');return}CU.src={b,j};audition(B[j]);custUi();return}
+ if(CU.src.b===b&&CU.src.j===j){CU.src=null;custUi();return}
+ const r=padOp(CU.op,CU.src,{b,j});custSay(r.msg);msg(r.msg);
+ if(r.ok){CU.last={b,j};if(padEl[j]){padEl[j].classList.add('cDone');setTimeout(()=>padEl[j]&&padEl[j].classList.remove('cDone'),700)}
+  if(CU.sticky){if(CU.op==='swap'||CU.op==='replace'&&false)CU.src=null;renderPads()}else custOff()}}
+
 function hwOverdub(){if(!ac)return;ensurePS();if(TR.playing){TR.rec=!TR.rec;TR.recSnap=false;uiT()}else{const ci=PS.countIn;PS.countIn=false;TR.rec=true;startT();PS.countIn=ci}}
 function hwPlayStart(){if(!ac)return;ensurePS();if(TR.playing)stopT();startT()}
 function curPat(){return TR.playing&&TR.seg?TR.seg.pat:PS.pat}
@@ -1091,10 +1134,11 @@ window.DBC_OS={
  ready:()=>{try{return!!(slices&&slices.length)}catch(e){return false}},
  nSlices:()=>{try{return slices.length}catch(e){return 0}},
  slice:ci=>{try{const s=slices[ci];if(!s)return null;return{ci,kind:s.kind||'',name:'#'+(ci+1)+(s.kind?' '+s.kind.toUpperCase():''),s:s.s,e:s.e,dur:(s.e-s.s)/sr,tonal:s.clar>.6,midi:s.clar>.6?s.midi:null,col:KCOL[s.kind]||'#7d8b98'}}catch(e){return null}},
- kit:b=>{ensurePS();return PS.banks[b].map(p=>p?{name:p.name,col:p.col,role:p.role,mode:p.mode,midi:p.midi}:null)},
+ kit:b=>{ensurePS();return PS.banks[b].map(p=>p?{name:p.name,col:p.col,role:p.role,mode:p.mode,midi:p.midi,lay:p.lay?p.lay.length:0}:null)},
  bank:()=>PS.bank,setBank:b=>{ensurePS();setBank(b)},
  hear:src=>{ensurePS();if(!ac)return false;resume();const p=osPad(src);if(p)audition(p);return!!p},
  put:(ci,b,j,o)=>{const p=osPad({k:'slice',ci});if(!p)return false;pushUndo();const q=deep(p);delete q.ci;delete q.chop;q.why=o&&o.why||'Picked by hand in Kit Forge (slice #'+(ci+1)+')';if(o&&o.name)q.name=o.name;if(o&&o.role)q.role=o.role;PS.banks[b][j]=q;if(PS.prog==='chop')setProg('kit',true);dirty();renderAll();return true},
+ cust:()=>({on:CU.on,sticky:CU.sticky,op:CU.op,src:CU.src?{...CU.src}:null,auto:CU.auto}),custOn:s=>{ensurePS();custOn(s)},custOff:()=>custOff(),custOp:o=>custOp(o),custTap:j=>custTap(j),padOp:(op,f,t)=>{ensurePS();return padOp(op,f,t)},
  putPad:(fb,fj,b,j)=>{ensurePS();const p=PS.banks[fb][fj];if(!p)return false;pushUndo();PS.banks[b][j]=deep(p);dirty();renderAll();return true},
  clear:(b,j)=>{ensurePS();if(!PS.banks[b][j])return;pushUndo();PS.banks[b][j]=null;dirty();renderAll()},
  clearBank:b=>{ensurePS();pushUndo();PS.banks[b]=emptyBank();dirty();renderAll()},

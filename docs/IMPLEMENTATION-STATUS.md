@@ -97,3 +97,11 @@ Not done yet in Task 2:
 - Test `tests/t11_kitforge_touch.py` at 1180×820, 1024×768, 390×844 (real touch events through CDP) plus 1440×900 mouse: tap lights slot, tap chooses without assigning, a long press does not assign, a finger drag scrolls the list without assigning or changing the choice, PUT ON PAD assigns, UNDO reverts, mouse drag and hold still assign.
 - Not changed: the MPC pads keep `touch-action:none` (needed for multi-finger drumming). The LP_SEL quick-send hold (studio.js) and hold-to-learn bubble (os.js) are untouched; they are cancelled by movement but still start after a still half-second press on their targets.
 - Layout note: at 1180×820 the Kit Rack and Cut Library panels scroll inside a short frame, so bottom slot rows sit below the fold until scrolled.
+
+## 8. Task 3 — PM-16 CUSTOM (2.6.4-beta)
+- CUSTOM button in PAD FUNCTION. Tap = one-shot; hold ~1 s = sticky (STICKY tag; press CUSTOM again or DONE to exit).
+- Flow: tap source (auditions, nothing changes) → tap destination. Source survives bank switches. AUTO-NEXT outlines the next empty pad.
+- Ops: COPY (empty pad only, otherwise explains), REPLACE, SWAP, LAYER (adds up to 3 extra sounds to a pad that has one), CLEAR. Each is one UNDO step. Reuses `pushUndo`/`deep`; no second pad engine.
+- LAYER is real: `pad.lay[]` plays in `hit()` and `sched()`, so layered pads sound together live and in patterns. Badge shows "N×".
+- Limits: layers are not yet editable per-layer (level/pitch) and are not shown in the Kit Forge panel; they are saved with the project state (banks are serialised whole) but this has only been checked in the browser. Library sources for CUSTOM arrive with Task 4.
+- Test: tests/t12_custom.py. All 12 suites pass.

@@ -83,8 +83,8 @@ html=f'''<!DOCTYPE html>
  <section id="ctlR">
   <div class="hwgrp" id="knobGrp"><span class="hwl">Q-LINK</span><div id="knobs">{knobs}</div></div>
   <div class="hwgrp" id="bankGrp"><span class="hwl">PAD BANK</span><div id="banksSlot"></div></div>
-  <div id="padsSlot"><div id="padBlank">{blank}</div></div>
-  <div class="hwgrp" id="fnGrp"><span class="hwl">PAD FUNCTION</span><div id="padFn"></div><div id="padFn2"><button class="hwb" id="hwShift"><i class="led"></i>SHIFT</button><button class="hwb" id="hwErase"><i class="led"></i>ERASE</button><button class="hwb" id="hwCopy"><i class="led"></i>COPY</button><button class="hwb" id="hwTC"><i class="led"></i>TC</button><button class="hwb" id="hwFull"><i class="led"></i>FULL LEVEL</button><button class="hwb" id="hwMute"><i class="led"></i>PAD MUTE</button></div></div>
+  <div id="custBar" hidden><span id="cbTxt" role="status"></span><div class="cbOps"><button type="button" data-op="copy">COPY</button><button type="button" data-op="replace">REPLACE</button><button type="button" data-op="swap">SWAP</button><button type="button" data-op="layer">LAYER</button><button type="button" data-op="clear">CLEAR</button><button type="button" id="cbAuto" class="on">AUTO-NEXT</button><button type="button" id="cbX">DONE</button></div></div><div id="padsSlot"><div id="padBlank">{blank}</div></div>
+  <div class="hwgrp" id="fnGrp"><span class="hwl">PAD FUNCTION</span><div id="padFn"></div><div id="padFn2"><button class="hwb" id="hwShift"><i class="led"></i>SHIFT</button><button class="hwb" id="hwErase"><i class="led"></i>ERASE</button><button class="hwb" id="hwCopy"><i class="led"></i>COPY</button><button class="hwb" id="hwTC"><i class="led"></i>TC</button><button class="hwb" id="hwFull"><i class="led"></i>FULL LEVEL</button><button class="hwb" id="hwMute"><i class="led"></i>PAD MUTE</button><button class="hwb" id="hwCust" title="Put a sound from one pad on another. Tap CUSTOM, tap the source pad, tap the destination. Hold for sticky."><i class="led"></i>CUSTOM</button></div></div>
  </section>
 </div>
 <div id="scrim"></div>

@@ -570,3 +570,18 @@ body.os #tbar .hwb:active,body.os #hwTop .hwb:active,#machKeys .mk:active{transf
 @media (min-width:901px) and (max-width:1280px){
  body.os.deck:is([data-pg=kit],[data-pg=tower],[data-pg=keys],[data-pg=live],[data-pg=song],[data-pg=arrange]) #stage{grid-template-columns:minmax(0,1fr) minmax(300px,34%)}
 }
+
+/* ===== CUSTOM mode ===== */
+#custBar{display:flex;flex-direction:column;gap:6px;padding:8px 10px;margin:0 0 6px;border:1px solid color-mix(in srgb,var(--acc,#ff4fd8) 60%,#000);border-radius:12px;background:linear-gradient(180deg,#1b1c22,#121317);box-shadow:0 0 18px -6px var(--acc,#ff4fd8)}
+#custBar[hidden]{display:none}
+#cbTxt{font:700 12px/1.35 system-ui;color:#e9edf2}
+#custBar .cbOps{display:flex;gap:5px;flex-wrap:wrap}
+#custBar button{min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #3a3e48;background:linear-gradient(180deg,#2a2d35,#1a1c21);color:#cfd3da;font:800 11px var(--mono,monospace);letter-spacing:.06em}
+#custBar button.on{color:#fff;border-color:var(--acc,#ff4fd8);box-shadow:0 0 12px -2px var(--acc,#ff4fd8),inset 0 0 0 1px var(--acc,#ff4fd8)}
+#custBar #cbX{margin-left:auto}
+#hwCust.on{box-shadow:0 0 14px #ff4fd8,inset 0 0 0 1px #ff4fd8;color:#fff}#hwCust.stk::after{content:"STICKY";position:absolute;right:4px;top:2px;font:800 7px var(--mono,monospace);color:#ff9be9}
+.pp.cSrc{outline:3px solid #fff;outline-offset:-3px;box-shadow:0 0 22px 2px #ff4fd8,inset 0 0 0 2px #ff4fd8}
+.pp.cNext{outline:2px dashed #ffe45c;outline-offset:-4px}
+.pp.cDone{animation:cDone .6s ease-out}
+@keyframes cDone{0%{box-shadow:0 0 0 0 #7dff6a,inset 0 0 40px #7dff6a}100%{box-shadow:0 0 0 18px transparent,inset 0 0 0 transparent}}
+.pp.lay::after{content:attr(data-lay) "×";position:absolute;right:5px;bottom:4px;font:800 10px var(--mono,monospace);color:#fff;background:rgba(0,0,0,.6);border-radius:6px;padding:1px 5px}
