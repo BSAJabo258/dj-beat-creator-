@@ -440,7 +440,7 @@ function buildGrid(){const g=$('psGrid');g.className=PS.layout;g.textContent='';
  for(const j of order){const el=document.createElement('button');el.className='pp';el.dataset.j=j;el.innerHTML='<canvas></canvas><span class="kk"></span><span class="nb"></span><span class="nm"></span>';padEl[j]=el;padHandlers(el,j);g.appendChild(el)}
  builtLay=PS.layout}
 function renderPads(){if(builtLay!==PS.layout)buildGrid();const B=AB()[PS.bank],kp=PS.keys&&PS.kp?(PS.kp.pad||PS.banks[PS.kp.b][PS.kp.j]):null;
- padEl.forEach((el,j)=>{const p=PS.keys?kp:B[j],miss=p&&!(PS.srcs[p.src]&&PS.srcs[p.src].chs);el.className='pp'+(p?'':' emp')+(miss?' miss':'')+(!PS.keys&&PS.sel&&PS.sel.b===PS.bank&&PS.sel.j===j?' sel':'')+(!PS.keys&&PS.swapSrc===j&&PS.mode==='arr'?' sw':'')+(!PS.keys&&HW.mutes.has(keyOf(PS.bank,j))?' mut':'')+(PICK&&PICK.kind==='pad'&&PICK.b===PS.bank&&PICK.j===j?' pick':'')+(CU.on&&CU.src&&CU.src.b===PS.bank&&CU.src.j===j?' cSrc':'')+(CU.on&&custNext()===j?' cNext':'')+(p&&p.lay&&p.lay.length&&!PS.keys?' lay':'');
+ padEl.forEach((el,j)=>{const p=PS.keys?kp:B[j],miss=p&&!(PS.srcs[p.src]&&PS.srcs[p.src].chs);el.className='pp'+(p?'':' emp')+(miss?' miss':'')+(!PS.keys&&PS.sel&&PS.sel.b===PS.bank&&PS.sel.j===j?' sel':'')+(!PS.keys&&PS.swapSrc===j&&PS.mode==='arr'?' sw':'')+(!PS.keys&&HW.mutes.has(keyOf(PS.bank,j))?' mut':'')+(PICK&&PICK.kind==='pad'&&PICK.b===PS.bank&&PICK.j===j?' pick':'')+(CU.on&&CU.src&&CU.src.b===PS.bank&&CU.src.j===j?' cSrc':'')+(CU.on&&custNext()===j?' cNext':'')+(PKD&&PKD.b===PS.bank&&PKD.j===j?' pkDest':'')+(p&&p.lay&&p.lay.length&&!PS.keys?' lay':'');
   el.dataset.lay=p&&p.lay?p.lay.length+1:'';
   el.style.setProperty('--pc',p?p.col:'#868e96');el.querySelector('.kk').textContent=PK[j].toUpperCase();
   el.querySelector('.nb').textContent=PS.keys?(kp?keyName(kp,j):''):BL[PS.bank]+String(j+1).padStart(2,'0');
@@ -543,6 +543,7 @@ function padAt(e){const el=document.elementFromPoint(e.clientX,e.clientY),p=el&&
 function padHandlers(el,j){
  el.onpointerdown=e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}
   if(CU.on){custTap(j);return}
+  if(PADHOOK&&PADHOOK(PS.bank,j))return;
   if(!PS.keys&&(HW.erase||HW.mute)){flash(j);HW.erase?hwEraseHit(PS.bank,j):hwMuteHit(PS.bank,j);return}
   if(PS.armed.length&&!PS.keys){if(PS.prog==='chop')setProg('kit',true);assignItems(j,PS.armed);return}
   if(PS.keys||PS.mode==='play'){if(!PS.keys)el.classList.add('hold');act.set(e.pointerId,{h:hit(PS.bank,j,velOf(e,el)),el});return}
@@ -639,7 +640,7 @@ function buildStatic(){
   if(k===' '){e.preventDefault();if(!e.repeat)togglePlay();return}if(k==='enter'){e.preventDefault();if(!e.repeat)toggleRec();return}
   if(FXK[e.key]){e.preventDefault();if(!e.repeat)fxDown(FXK[e.key]);return}
   if(!e.repeat&&(k==='9'||k==='-'||k==='=')){e.preventDefault();kill(k==='9'?'lo':k==='-'?'mi':'hi');return}
-  let i=PK.indexOf(k);if(i>=0){e.preventDefault();if(e.repeat||held.has(k))return;if(CU.on){custTap(i);return}if(PS.armed.length&&!PS.keys){assignItems(i,PS.armed);return}held.set(k,hit(PS.bank,i,.9));return}
+  let i=PK.indexOf(k);if(i>=0){e.preventDefault();if(e.repeat||held.has(k))return;if(CU.on){custTap(i);return}if(PADHOOK&&PADHOOK(PS.bank,i))return;if(PS.armed.length&&!PS.keys){assignItems(i,PS.armed);return}held.set(k,hit(PS.bank,i,.9));return}
   if(e.repeat)return;i=BK.indexOf(k);if(i>=0){setBank(i);return}i=PTK.indexOf(k);if(i>=0){selPat(i);return}
   if(k==='arrowleft'){e.preventDefault();setBank((PS.bank+7)%8)}else if(k==='arrowright'){e.preventDefault();setBank((PS.bank+1)%8)}
   else if(k==='arrowup'){e.preventDefault();selPat(((TR.next??(TR.playing?TR.seg.pat:PS.pat))+7)%8)}else if(k==='arrowdown'){e.preventDefault();selPat(((TR.next??(TR.playing?TR.seg.pat:PS.pat))+1)%8)}
@@ -1054,6 +1055,7 @@ const HW={erase:false,mute:false,full:false,mutes:new Set(),shift:false};
    Tap CUSTOM, tap the source pad, tap the destination pad. Hold CUSTOM about a second for sticky mode.
    COPY only fills an empty pad. REPLACE overwrites. SWAP exchanges. LAYER stacks (up to 3) on a pad that already has a sound.
    CLEAR empties a pad. Every change is one UNDO step. Nothing here plays through the recorder. */
+let PKD=null,PADHOOK=null,PKSRC=null;
 const CU={on:false,sticky:false,op:'copy',src:null,auto:true,last:null};
 const padLbl=(b,j)=>BL[b]+String(j+1).padStart(2,'0');
 function padOp(op,from,to){const B=PS.banks;
@@ -1139,6 +1141,12 @@ window.DBC_OS={
  hear:src=>{ensurePS();if(!ac)return false;resume();const p=osPad(src);if(p)audition(p);return!!p},
  put:(ci,b,j,o)=>{const p=osPad({k:'slice',ci});if(!p)return false;pushUndo();const q=deep(p);delete q.ci;delete q.chop;q.why=o&&o.why||'Picked by hand in Kit Forge (slice #'+(ci+1)+')';if(o&&o.name)q.name=o.name;if(o&&o.role)q.role=o.role;PS.banks[b][j]=q;if(PS.prog==='chop')setProg('kit',true);dirty();renderAll();return true},
  cust:()=>({on:CU.on,sticky:CU.sticky,op:CU.op,src:CU.src?{...CU.src}:null,auto:CU.auto}),custOn:s=>{ensurePS();custOn(s)},custOff:()=>custOff(),custOp:o=>custOp(o),custTap:j=>custTap(j),padOp:(op,f,t)=>{ensurePS();return padOp(op,f,t)},
+ packHook:fn=>{PADHOOK=fn||null},packDest:d=>{PKD=d?{b:d.b,j:d.j}:null;try{renderPads()}catch(e){}},curBank:()=>PS.bank,setBankTo:b=>{ensurePS();setBank(b)},
+ padAudio:(b,j)=>{ensurePS();const p=PS.banks[b]&&PS.banks[b][j];if(!p||!ac)return null;const ab=padBuf(p);if(!ab)return null;const chs=[];for(let c=0;c<Math.min(2,ab.numberOfChannels);c++)chs.push(ab.getChannelData(c).slice());return{name:p.name,role:p.role||'',col:p.col,mode:p.mode,choke:p.choke||0,midi:p.midi,chs,sr:ab.sampleRate}},
+ putAudio:(a,b,j)=>{ensurePS();if(!a||!a.chs||!a.chs[0]||!a.chs[0].length)return false;pushUndo();const nm=abSrc(a.chs,a.name);const q=mkPad(nm,[[0,a.chs[0].length]],a.name,a.role||'',{why:a.why||'Picked from the Pack Bar'});if(a.col)q.col=a.col;if(a.mode)q.mode=a.mode;if(a.choke!==undefined)q.choke=a.choke;if(a.midi!==undefined)q.midi=a.midi;PS.banks[b][j]=q;if(PS.prog==='chop')setProg('kit',true);dirty();renderAll();return true},
+ hearAudio:a=>{ensurePS();if(!ac||!a||!a.chs||!a.chs[0])return false;resume();outN();try{if(PKSRC){PKSRC.stop()}}catch(e){}const bf=ac.createBuffer(a.chs.length,a.chs[0].length,a.sr||sr);a.chs.forEach((d,c)=>bf.copyToChannel(d,c));const so=ac.createBufferSource();so.buffer=bf;const g=ac.createGain();g.gain.value=.85;so.connect(g);g.connect(FX.mus);so.start();PKSRC=so;return true},
+ rate:()=>sr,
+ putAudioMany:(list,b)=>{ensurePS();const ok=list.filter(x=>x&&x.a&&x.a.chs&&x.a.chs[0]&&x.a.chs[0].length);if(!ok.length)return 0;pushUndo();const B=emptyBank();ok.forEach(({j,a})=>{const nm=abSrc(a.chs,a.name);const q=mkPad(nm,[[0,a.chs[0].length]],a.name,a.role||'',{why:'Loaded from My Kits'});if(a.col)q.col=a.col;if(a.mode)q.mode=a.mode;if(a.choke!==undefined)q.choke=a.choke;if(a.midi!==undefined)q.midi=a.midi;B[j]=q});PS.banks[b]=B;if(PS.prog==='chop')setProg('kit',true);setBank(b);dirty();renderAll();return ok.length},
  putPad:(fb,fj,b,j)=>{ensurePS();const p=PS.banks[fb][fj];if(!p)return false;pushUndo();PS.banks[b][j]=deep(p);dirty();renderAll();return true},
  clear:(b,j)=>{ensurePS();if(!PS.banks[b][j])return;pushUndo();PS.banks[b][j]=null;dirty();renderAll()},
  clearBank:b=>{ensurePS();pushUndo();PS.banks[b]=emptyBank();dirty();renderAll()},

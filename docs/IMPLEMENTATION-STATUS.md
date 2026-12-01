@@ -105,3 +105,14 @@ Not done yet in Task 2:
 - LAYER is real: `pad.lay[]` plays in `hit()` and `sched()`, so layered pads sound together live and in patterns. Badge shows "N×".
 - Limits: layers are not yet editable per-layer (level/pitch) and are not shown in the Kit Forge panel; they are saved with the project state (banks are serialised whole) but this has only been checked in the browser. Library sources for CUSTOM arrive with Task 4.
 - Test: tests/t12_custom.py. All 12 suites pass.
+
+## 9. Task 4 — Pack Bar (2.6.5-beta)
+- PACKS button in the PM-16 PAD FUNCTION row opens a bottom sheet (js/packbar.js). It can shrink to a slim bar while you tap pads.
+- Cartridges: FAVORITES, CUTS (the song's slices), KIT PADS (what is on the 8 banks now), MY KITS (global, any project), TAKES (saved recordings and soundboard prints).
+- Role chips (kick, snare, hat, 808/bass, tone, perc, loop) and search over name, role and key.
+- Tap a sound = hear it and select it. Destination first: tap a pad (dashed yellow outline). Sound first: press PUT ON PAD, then tap a pad. AUTO-NEXT moves the destination to the next empty pad. Every put is one UNDO step.
+- Choosing a pad that already has a kick (or snare, hat, 808/bass sound) lists that role first.
+- MY KITS: SAVE BANK AS KIT stores the 16 pads as audio in IndexedDB (`bc16packs`), so a kit works in a different project. LOAD KIT fills the current bank in one undo step; DELETE KIT removes it. Layers are not stored in a kit.
+- The list scrolls with a finger and uses click, not pointerdown, so scrolling never selects or assigns (tested with real touch events).
+- Not built: the STORE cartridge (nothing to sell yet), genre in search (slices carry no genre), per-sound level/pitch preview, renaming kits.
+- Tests: tests/t13_packbar.py.

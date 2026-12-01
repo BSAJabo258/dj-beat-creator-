@@ -1955,10 +1955,39 @@ body.os #tbar .hwb:active,body.os #hwTop .hwb:active,#machKeys .mk:active{transf
 @keyframes cDone{0%{box-shadow:0 0 0 0 #7dff6a,inset 0 0 40px #7dff6a}100%{box-shadow:0 0 0 18px transparent,inset 0 0 0 transparent}}
 .pp.lay::after{content:attr(data-lay) "×";position:absolute;right:5px;bottom:4px;font:800 10px var(--mono,monospace);color:#fff;background:rgba(0,0,0,.6);border-radius:6px;padding:1px 5px}
 
+/* ===== PACK BAR ===== */
+#pkBox{position:fixed;left:0;right:0;bottom:0;z-index:70;max-width:820px;margin:0 auto;height:min(52vh,470px);display:flex;flex-direction:column;background:linear-gradient(180deg,#1d1f26,#121317);border:1px solid #3a3e48;border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.6);color:#e9edf2;font:600 13px system-ui}
+#pkBox.min{height:auto}#pkBox.min .pkBody{display:none}
+#pkBox .pkHead{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #2c2f38}
+#pkBox .pkHead b{font:800 12px var(--mono,monospace);letter-spacing:.1em}
+#pkDest{flex:1;font:800 11px var(--mono,monospace);color:#ffe45c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pkBox button{min-height:44px;min-width:44px;padding:0 12px;border-radius:9px;border:1px solid #3a3e48;background:linear-gradient(180deg,#2a2d35,#1a1c21);color:#cfd3da;font:800 11px var(--mono,monospace);letter-spacing:.05em}
+#pkBox button.on,#pkBox .pri:not(:disabled){color:#fff;border-color:var(--acc,#ff4fd8);box-shadow:inset 0 0 0 1px var(--acc,#ff4fd8)}
+#pkBox button:disabled{opacity:.45}
+#pkBox .pkBody{display:flex;flex-direction:column;min-height:0;flex:1;padding:6px 10px 8px;gap:6px}
+#pkBox .pkCarts,#pkBox .pkRoles,#pkBox .pkKrow{display:flex;gap:5px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}
+#pkBox .pkCarts button,#pkBox .pkRoles button,#pkBox .pkKrow button{flex:none}
+#pkQ{min-height:44px;border-radius:9px;border:1px solid #3a3e48;background:#0d0e11;color:#fff;padding:0 12px;font:600 14px system-ui;width:100%;box-sizing:border-box}
+#pkList{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:10px;background:#0d0e11}
+#pkList .pkRow{display:flex;align-items:stretch;border-bottom:1px solid #1d1f25}
+#pkList .pkRow.sel{background:#2a1d33;box-shadow:inset 3px 0 0 var(--acc,#ff4fd8)}
+#pkList .pkMain{flex:1;display:flex;align-items:center;gap:10px;text-align:left;border:0!important;background:none!important;box-shadow:none!important;font:600 13px system-ui!important;letter-spacing:0!important;padding:0 10px;color:#e9edf2!important;min-width:0;touch-action:pan-y}
+#pkList .pkMain i{flex:none;width:10px;height:28px;border-radius:3px}
+#pkList .pkMain span{display:flex;flex-direction:column;min-width:0}#pkList .pkMain b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pkList .pkMain small{color:#8b93a1;font-weight:600}
+#pkList .pkStar{border:0!important;background:none!important;font-size:20px!important;color:#8b93a1!important}#pkList .pkStar.on{color:#ffe45c!important}
+#pkBox .pkFoot{display:flex;gap:6px}#pkBox .pkFoot .pri{flex:1}
+#pkMsg{margin:0;min-height:16px;font:600 12px/1.3 system-ui;color:#b6bcc8}
+.pkRank,.pkEmpty,.pkNone{margin:0;padding:10px;color:#9aa3b2;font:600 12px/1.4 system-ui}
+#pkKits .pkKact{display:flex;gap:6px;margin-top:5px}
+.pp.pkDest{outline:3px dashed #ffe45c;outline-offset:-4px}
+body.pkOn #machKeys,body.pkOn #custBar{visibility:visible}
+@media (max-width:700px){#pkBox{height:min(54vh,430px);border-radius:14px 14px 0 0}}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#09090a">
-<script>window.BC16_VERSION="7b89c25b31"</script>
+<script>window.BC16_VERSION="7e595238ed"</script>
 </head><body class="splash-on">
 <div id="bauSplash" class="play" role="img" aria-label="BAU ENT LLC, DJ/BEATZ MPC"><div class="glow"></div><div class="stage"><h1 class="mark" data-t="BAU"><span>BAU</span></h1><div class="row"><span class="rule l"></span><span class="name">ENT LLC</span><span class="rule r"></span></div><p class="prod">DJ/BEATZ MPC</p><p class="beta">BETA · IN TESTING</p></div></div>
 <script>
@@ -2212,7 +2241,7 @@ body.os #tbar .hwb:active,body.os #hwTop .hwb:active,#machKeys .mk:active{transf
   <div class="hwgrp" id="knobGrp"><span class="hwl">Q-LINK</span><div id="knobs"><div class="knob" data-for="psBpm" data-min="40" data-max="240" data-step="0.5" data-def="90"><div class="kcap"><i></i></div><span class="kl">TEMPO</span><span class="kv"></span></div><div class="knob" data-for="psSw" data-min="0" data-max="100" data-step="1" data-def="0"><div class="kcap"><i></i></div><span class="kl">SWING</span><span class="kv"></span></div><div class="knob" data-for="psFk" data-min="-100" data-max="100" data-step="1" data-def="0"><div class="kcap"><i></i></div><span class="kl">FILTER</span><span class="kv"></span></div><div class="knob" data-for="djPump" data-min="0" data-max="100" data-step="1" data-def="0"><div class="kcap"><i></i></div><span class="kl">PUMP</span><span class="kv"></span></div></div></div>
   <div class="hwgrp" id="bankGrp"><span class="hwl">PAD BANK</span><div id="banksSlot"></div></div>
   <div id="custBar" hidden><span id="cbTxt" role="status"></span><div class="cbOps"><button type="button" data-op="copy">COPY</button><button type="button" data-op="replace">REPLACE</button><button type="button" data-op="swap">SWAP</button><button type="button" data-op="layer">LAYER</button><button type="button" data-op="clear">CLEAR</button><button type="button" id="cbAuto" class="on">AUTO-NEXT</button><button type="button" id="cbX">DONE</button></div></div><div id="padsSlot"><div id="padBlank"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
-  <div class="hwgrp" id="fnGrp"><span class="hwl">PAD FUNCTION</span><div id="padFn"></div><div id="padFn2"><button class="hwb" id="hwShift"><i class="led"></i>SHIFT</button><button class="hwb" id="hwErase"><i class="led"></i>ERASE</button><button class="hwb" id="hwCopy"><i class="led"></i>COPY</button><button class="hwb" id="hwTC"><i class="led"></i>TC</button><button class="hwb" id="hwFull"><i class="led"></i>FULL LEVEL</button><button class="hwb" id="hwMute"><i class="led"></i>PAD MUTE</button><button class="hwb" id="hwCust" title="Put a sound from one pad on another. Tap CUSTOM, tap the source pad, tap the destination. Hold for sticky."><i class="led"></i>CUSTOM</button></div></div>
+  <div class="hwgrp" id="fnGrp"><span class="hwl">PAD FUNCTION</span><div id="padFn"></div><div id="padFn2"><button class="hwb" id="hwShift"><i class="led"></i>SHIFT</button><button class="hwb" id="hwErase"><i class="led"></i>ERASE</button><button class="hwb" id="hwCopy"><i class="led"></i>COPY</button><button class="hwb" id="hwTC"><i class="led"></i>TC</button><button class="hwb" id="hwFull"><i class="led"></i>FULL LEVEL</button><button class="hwb" id="hwMute"><i class="led"></i>PAD MUTE</button><button class="hwb" id="hwCust" title="Put a sound from one pad on another. Tap CUSTOM, tap the source pad, tap the destination. Hold for sticky."><i class="led"></i>CUSTOM</button><button class="hwb" id="hwPack" title="Find a sound and put it on a pad"><i class="led"></i>PACKS</button></div></div>
  </section>
 </div>
 <div id="scrim"></div>
@@ -3457,7 +3486,7 @@ function buildGrid(){const g=$('psGrid');g.className=PS.layout;g.textContent='';
  for(const j of order){const el=document.createElement('button');el.className='pp';el.dataset.j=j;el.innerHTML='<canvas></canvas><span class="kk"></span><span class="nb"></span><span class="nm"></span>';padEl[j]=el;padHandlers(el,j);g.appendChild(el)}
  builtLay=PS.layout}
 function renderPads(){if(builtLay!==PS.layout)buildGrid();const B=AB()[PS.bank],kp=PS.keys&&PS.kp?(PS.kp.pad||PS.banks[PS.kp.b][PS.kp.j]):null;
- padEl.forEach((el,j)=>{const p=PS.keys?kp:B[j],miss=p&&!(PS.srcs[p.src]&&PS.srcs[p.src].chs);el.className='pp'+(p?'':' emp')+(miss?' miss':'')+(!PS.keys&&PS.sel&&PS.sel.b===PS.bank&&PS.sel.j===j?' sel':'')+(!PS.keys&&PS.swapSrc===j&&PS.mode==='arr'?' sw':'')+(!PS.keys&&HW.mutes.has(keyOf(PS.bank,j))?' mut':'')+(PICK&&PICK.kind==='pad'&&PICK.b===PS.bank&&PICK.j===j?' pick':'')+(CU.on&&CU.src&&CU.src.b===PS.bank&&CU.src.j===j?' cSrc':'')+(CU.on&&custNext()===j?' cNext':'')+(p&&p.lay&&p.lay.length&&!PS.keys?' lay':'');
+ padEl.forEach((el,j)=>{const p=PS.keys?kp:B[j],miss=p&&!(PS.srcs[p.src]&&PS.srcs[p.src].chs);el.className='pp'+(p?'':' emp')+(miss?' miss':'')+(!PS.keys&&PS.sel&&PS.sel.b===PS.bank&&PS.sel.j===j?' sel':'')+(!PS.keys&&PS.swapSrc===j&&PS.mode==='arr'?' sw':'')+(!PS.keys&&HW.mutes.has(keyOf(PS.bank,j))?' mut':'')+(PICK&&PICK.kind==='pad'&&PICK.b===PS.bank&&PICK.j===j?' pick':'')+(CU.on&&CU.src&&CU.src.b===PS.bank&&CU.src.j===j?' cSrc':'')+(CU.on&&custNext()===j?' cNext':'')+(PKD&&PKD.b===PS.bank&&PKD.j===j?' pkDest':'')+(p&&p.lay&&p.lay.length&&!PS.keys?' lay':'');
   el.dataset.lay=p&&p.lay?p.lay.length+1:'';
   el.style.setProperty('--pc',p?p.col:'#868e96');el.querySelector('.kk').textContent=PK[j].toUpperCase();
   el.querySelector('.nb').textContent=PS.keys?(kp?keyName(kp,j):''):BL[PS.bank]+String(j+1).padStart(2,'0');
@@ -3560,6 +3589,7 @@ function padAt(e){const el=document.elementFromPoint(e.clientX,e.clientY),p=el&&
 function padHandlers(el,j){
  el.onpointerdown=e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}
   if(CU.on){custTap(j);return}
+  if(PADHOOK&&PADHOOK(PS.bank,j))return;
   if(!PS.keys&&(HW.erase||HW.mute)){flash(j);HW.erase?hwEraseHit(PS.bank,j):hwMuteHit(PS.bank,j);return}
   if(PS.armed.length&&!PS.keys){if(PS.prog==='chop')setProg('kit',true);assignItems(j,PS.armed);return}
   if(PS.keys||PS.mode==='play'){if(!PS.keys)el.classList.add('hold');act.set(e.pointerId,{h:hit(PS.bank,j,velOf(e,el)),el});return}
@@ -3656,7 +3686,7 @@ function buildStatic(){
   if(k===' '){e.preventDefault();if(!e.repeat)togglePlay();return}if(k==='enter'){e.preventDefault();if(!e.repeat)toggleRec();return}
   if(FXK[e.key]){e.preventDefault();if(!e.repeat)fxDown(FXK[e.key]);return}
   if(!e.repeat&&(k==='9'||k==='-'||k==='=')){e.preventDefault();kill(k==='9'?'lo':k==='-'?'mi':'hi');return}
-  let i=PK.indexOf(k);if(i>=0){e.preventDefault();if(e.repeat||held.has(k))return;if(CU.on){custTap(i);return}if(PS.armed.length&&!PS.keys){assignItems(i,PS.armed);return}held.set(k,hit(PS.bank,i,.9));return}
+  let i=PK.indexOf(k);if(i>=0){e.preventDefault();if(e.repeat||held.has(k))return;if(CU.on){custTap(i);return}if(PADHOOK&&PADHOOK(PS.bank,i))return;if(PS.armed.length&&!PS.keys){assignItems(i,PS.armed);return}held.set(k,hit(PS.bank,i,.9));return}
   if(e.repeat)return;i=BK.indexOf(k);if(i>=0){setBank(i);return}i=PTK.indexOf(k);if(i>=0){selPat(i);return}
   if(k==='arrowleft'){e.preventDefault();setBank((PS.bank+7)%8)}else if(k==='arrowright'){e.preventDefault();setBank((PS.bank+1)%8)}
   else if(k==='arrowup'){e.preventDefault();selPat(((TR.next??(TR.playing?TR.seg.pat:PS.pat))+7)%8)}else if(k==='arrowdown'){e.preventDefault();selPat(((TR.next??(TR.playing?TR.seg.pat:PS.pat))+1)%8)}
@@ -4071,6 +4101,7 @@ const HW={erase:false,mute:false,full:false,mutes:new Set(),shift:false};
    Tap CUSTOM, tap the source pad, tap the destination pad. Hold CUSTOM about a second for sticky mode.
    COPY only fills an empty pad. REPLACE overwrites. SWAP exchanges. LAYER stacks (up to 3) on a pad that already has a sound.
    CLEAR empties a pad. Every change is one UNDO step. Nothing here plays through the recorder. */
+let PKD=null,PADHOOK=null,PKSRC=null;
 const CU={on:false,sticky:false,op:'copy',src:null,auto:true,last:null};
 const padLbl=(b,j)=>BL[b]+String(j+1).padStart(2,'0');
 function padOp(op,from,to){const B=PS.banks;
@@ -4156,6 +4187,12 @@ window.DBC_OS={
  hear:src=>{ensurePS();if(!ac)return false;resume();const p=osPad(src);if(p)audition(p);return!!p},
  put:(ci,b,j,o)=>{const p=osPad({k:'slice',ci});if(!p)return false;pushUndo();const q=deep(p);delete q.ci;delete q.chop;q.why=o&&o.why||'Picked by hand in Kit Forge (slice #'+(ci+1)+')';if(o&&o.name)q.name=o.name;if(o&&o.role)q.role=o.role;PS.banks[b][j]=q;if(PS.prog==='chop')setProg('kit',true);dirty();renderAll();return true},
  cust:()=>({on:CU.on,sticky:CU.sticky,op:CU.op,src:CU.src?{...CU.src}:null,auto:CU.auto}),custOn:s=>{ensurePS();custOn(s)},custOff:()=>custOff(),custOp:o=>custOp(o),custTap:j=>custTap(j),padOp:(op,f,t)=>{ensurePS();return padOp(op,f,t)},
+ packHook:fn=>{PADHOOK=fn||null},packDest:d=>{PKD=d?{b:d.b,j:d.j}:null;try{renderPads()}catch(e){}},curBank:()=>PS.bank,setBankTo:b=>{ensurePS();setBank(b)},
+ padAudio:(b,j)=>{ensurePS();const p=PS.banks[b]&&PS.banks[b][j];if(!p||!ac)return null;const ab=padBuf(p);if(!ab)return null;const chs=[];for(let c=0;c<Math.min(2,ab.numberOfChannels);c++)chs.push(ab.getChannelData(c).slice());return{name:p.name,role:p.role||'',col:p.col,mode:p.mode,choke:p.choke||0,midi:p.midi,chs,sr:ab.sampleRate}},
+ putAudio:(a,b,j)=>{ensurePS();if(!a||!a.chs||!a.chs[0]||!a.chs[0].length)return false;pushUndo();const nm=abSrc(a.chs,a.name);const q=mkPad(nm,[[0,a.chs[0].length]],a.name,a.role||'',{why:a.why||'Picked from the Pack Bar'});if(a.col)q.col=a.col;if(a.mode)q.mode=a.mode;if(a.choke!==undefined)q.choke=a.choke;if(a.midi!==undefined)q.midi=a.midi;PS.banks[b][j]=q;if(PS.prog==='chop')setProg('kit',true);dirty();renderAll();return true},
+ hearAudio:a=>{ensurePS();if(!ac||!a||!a.chs||!a.chs[0])return false;resume();outN();try{if(PKSRC){PKSRC.stop()}}catch(e){}const bf=ac.createBuffer(a.chs.length,a.chs[0].length,a.sr||sr);a.chs.forEach((d,c)=>bf.copyToChannel(d,c));const so=ac.createBufferSource();so.buffer=bf;const g=ac.createGain();g.gain.value=.85;so.connect(g);g.connect(FX.mus);so.start();PKSRC=so;return true},
+ rate:()=>sr,
+ putAudioMany:(list,b)=>{ensurePS();const ok=list.filter(x=>x&&x.a&&x.a.chs&&x.a.chs[0]&&x.a.chs[0].length);if(!ok.length)return 0;pushUndo();const B=emptyBank();ok.forEach(({j,a})=>{const nm=abSrc(a.chs,a.name);const q=mkPad(nm,[[0,a.chs[0].length]],a.name,a.role||'',{why:'Loaded from My Kits'});if(a.col)q.col=a.col;if(a.mode)q.mode=a.mode;if(a.choke!==undefined)q.choke=a.choke;if(a.midi!==undefined)q.midi=a.midi;B[j]=q});PS.banks[b]=B;if(PS.prog==='chop')setProg('kit',true);setBank(b);dirty();renderAll();return ok.length},
  putPad:(fb,fj,b,j)=>{ensurePS();const p=PS.banks[fb][fj];if(!p)return false;pushUndo();PS.banks[b][j]=deep(p);dirty();renderAll();return true},
  clear:(b,j)=>{ensurePS();if(!PS.banks[b][j])return;pushUndo();PS.banks[b][j]=null;dirty();renderAll()},
  clearBank:b=>{ensurePS();pushUndo();PS.banks[b]=emptyBank();dirty();renderAll()},
@@ -6177,6 +6214,142 @@ async function open(){if(isOpen()){close();return}
  render()}
 window.BC16_lib={add,list,del,open,close,isOpen,exportItem,badge};
 setTimeout(badge,600);
+})();
+
+</script>
+<script>
+/* BC-16 PACK BAR: find a sound and put it on a pad without leaving the drum machine.
+   Cartridges: FAVORITES, CUTS (this song's slices), KIT PADS (what is on the pads now), MY KITS (saved on this device, any project), TAKES (your saved recordings).
+   Tap a sound to hear it. Choose a destination pad (tap it) and press PUT ON PAD, or press PUT ON PAD first and tap the pad.
+   AUTO-NEXT moves the destination to the next empty pad. Nothing here needs a drag. */
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const API=()=>window.DBC_OS,BL='ABCDEFGH';
+const NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],nname=m=>m==null?'':NN[((Math.round(m)%12)+12)%12]+(Math.floor(Math.round(m)/12)-1);
+const ROLES=[['all','ALL'],['kick','KICK'],['snare','SNARE'],['hat','HAT'],['bass','808 / BASS'],['tone','TONE'],['perc','PERC'],['loop','LOOP']];
+const CARTS=[['fav','FAVORITES'],['cuts','CUTS'],['pads','KIT PADS'],['kits','MY KITS'],['takes','TAKES']];
+const PK={open:false,min:false,cart:'cuts',role:'all',q:'',sel:null,dest:null,armed:false,auto:true,kit:null,items:[],busy:false,fav:new Set()};
+try{JSON.parse(localStorage.getItem('bc16:pack:fav')||'[]').forEach(x=>PK.fav.add(x))}catch(e){}
+const saveFav=()=>{try{localStorage.setItem('bc16:pack:fav',JSON.stringify([...PK.fav]))}catch(e){}};
+const normRole=r=>{r=(r||'').toLowerCase();if(r==='open')return'hat';if(r==='stab')return'tone';if(['chain','group','long','cue'].includes(r))return'loop';return r};
+const isBass=(name,role,midi)=>/808|bass|sub/i.test(name||'')||(role==='tone'&&midi!=null&&midi<52);
+/* ---------- global My Kits (IndexedDB, sounds stored as audio so any project can use them) ---------- */
+let DB=null;const idb=()=>DB||(DB=new Promise((res,rej)=>{try{const r=indexedDB.open('bc16packs',1);r.onupgradeneeded=()=>r.result.createObjectStore('k',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+const MEMK=[];
+async function kTx(m,fn){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('k',m),s=t.objectStore('k');let o;const r=fn(s);if(r)r.onsuccess=()=>{o=r.result};t.oncomplete=()=>res(o);t.onerror=()=>rej(t.error)})}
+async function kitList(){let a=[];try{a=await kTx('readonly',s=>s.getAll())||[]}catch(e){}return a.concat(MEMK).sort((x,y)=>y.at-x.at)}
+async function kitPut(k){try{await kTx('readwrite',s=>s.put(k))}catch(e){MEMK.push(k)}}
+async function kitDel(id){try{await kTx('readwrite',s=>s.delete(id))}catch(e){}const i=MEMK.findIndex(x=>x.id===id);if(i>=0)MEMK.splice(i,1)}
+function resample(chs,from,to){if(!from||from===to)return chs;const r=to/from;return chs.map(d=>{const n=Math.max(1,Math.round(d.length*r)),o=new Float32Array(n);for(let i=0;i<n;i++){const x=i/r,a=Math.floor(x),f=x-a;o[i]=(d[a]||0)*(1-f)+(d[Math.min(d.length-1,a+1)]||0)*f}return o})}
+/* ---------- item lists ---------- */
+function role4(it){return it.role}
+async function build(){
+ const A=API();if(!A||!A.ready||!A.ready()){PK.items=[];return}
+ const main=A.mainSrc?A.mainSrc():'song',cuts=[],pads=[];
+ const n=A.nSlices?A.nSlices():0;
+ for(let i=0;i<n;i++){const s=A.slice(i);if(!s)continue;const r=normRole(s.kind),role=isBass(s.name,r,s.midi)&&r==='tone'?'bass':r;
+  cuts.push({id:'cut:'+main+':'+i,cart:'cuts',name:s.name,role,key:s.midi!=null?nname(s.midi):'',dur:s.dur,ci:i,col:s.col})}
+ for(let b=0;b<8;b++){const K=A.kit(b);K.forEach((p,j)=>{if(!p)return;const r=normRole(p.role),role=isBass(p.name,r,p.midi)&&(r==='tone'||r==='')?'bass':r;pads.push({id:'pad:'+main+':'+b+':'+j,cart:'pads',name:p.name,role,key:p.midi!=null?nname(p.midi):'',sub:BL[b]+String(j+1).padStart(2,'0'),pb:b,pj:j,col:p.col})})}
+ let kits=[],takes=[];
+ const KL=await kitList();KL.forEach(k=>{if(PK.kit&&k.id!==PK.kit&&PK.cart==='kits')return;k.pads.forEach(q=>kits.push({id:'gk:'+k.id+':'+q.j,cart:'kits',name:q.name,role:isBass(q.name,normRole(q.role),q.midi)&&['tone',''].includes(normRole(q.role))?'bass':normRole(q.role),key:q.midi!=null?nname(q.midi):'',sub:k.name,kid:k.id,kj:q.j,q,col:q.col,dur:q.chs&&q.chs[0]?q.chs[0].length/(q.sr||44100):0}))});
+ if(window.BC16_lib){try{(await BC16_lib.list()).filter(x=>x.kind==='take'||x.kind==='print').forEach(x=>takes.push({id:'take:'+x.id,cart:'takes',name:x.name.replace(/\.(wav|mp3)$/i,''),role:'',key:'',sub:x.meta&&x.meta.note||'',tid:x.id,blob:x.blob}))}catch(e){}}
+ const all=[...cuts,...pads,...kits,...takes];PK.all=all;
+ PK.items=PK.cart==='fav'?all.filter(x=>PK.fav.has(x.id)):all.filter(x=>x.cart===PK.cart)}
+/* ---------- ranking and filtering ---------- */
+function wantRole(){const d=PK.dest;if(!d)return'';const p=API().pad&&API().pad(d.b,d.j);if(!p)return'';const r=normRole(p.role);if(isBass(p.name,r,p.midi))return'bass';return['kick','snare','hat','tone','perc','loop'].includes(r)?r:''}
+function shown(){let L=PK.items.slice();if(PK.role!=='all')L=L.filter(x=>x.role===PK.role);
+ const q=PK.q.trim().toLowerCase();if(q)L=L.filter(x=>(x.name+' '+x.role+' '+x.key+' '+(x.sub||'')).toLowerCase().includes(q));
+ const w=wantRole();if(w){const hit=L.filter(x=>x.role===w),rest=L.filter(x=>x.role!==w);L=hit.concat(rest);PK.ranked=w;PK.nRanked=hit.length}else{PK.ranked='';PK.nRanked=0}return L}
+/* ---------- audio for audition / put ---------- */
+let CTX=null;
+async function audioOf(it){
+ if(it.audio)return it.audio;
+ if(it.cart==='kits'||it.kid){const q=it.q,to=API().rate();return it.audio={name:q.name,role:q.role,col:q.col,mode:q.mode,choke:q.choke,midi:q.midi,chs:resample(q.chs,q.sr,to),sr:to}}
+ if(it.cart==='takes'){const ab=await it.blob.arrayBuffer();CTX=CTX||new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100);const buf=await new Promise((res,rej)=>CTX.decodeAudioData(ab,res,rej));
+  let chs=[];for(let c=0;c<Math.min(2,buf.numberOfChannels);c++)chs.push(buf.getChannelData(c).slice(0,Math.min(buf.length,Math.round(buf.sampleRate*60))));const to=API().rate();return it.audio={name:it.name.slice(0,28),role:'',chs:resample(chs,buf.sampleRate,to),sr:to,why:'Picked from your saved recordings'}}
+ return null}
+async function hear(it){const A=API();
+ if(it.cart==='cuts'||it.ci!=null&&it.cart!=='fav'){A.hear({k:'slice',ci:it.ci});return}
+ if(it.pb!=null){A.hear({b:it.pb,j:it.pj});return}
+ try{const a=await audioOf(it);if(a)A.hearAudio(a)}catch(e){say('Could not play that one.')}}
+async function putIt(it,d){const A=API();let ok=false;
+ if(it.ci!=null)ok=A.put(it.ci,d.b,d.j,{role:it.role==='bass'?'tone':it.role||undefined,why:'Picked from the Pack Bar (cut '+(it.ci+1)+')'});
+ else if(it.pb!=null)ok=A.putPad(it.pb,it.pj,d.b,d.j);
+ else{try{const a=await audioOf(it);ok=a?A.putAudio(a,d.b,d.j):false}catch(e){ok=false}}
+ return ok}
+function nextEmpty(d){const A=API(),K=A.kit(d.b);for(let k=1;k<=16;k++){const j=(d.j+k)%16;if(!K[j])return{b:d.b,j}}return null}
+const lbl=d=>BL[d.b]+String(d.j+1).padStart(2,'0');
+/* ---------- UI ---------- */
+function say(t){const e=$('pkMsg');if(e)e.textContent=t||'';if(window.OS&&OS.say&&t&&false)OS.say(t)}
+function setDest(d,quiet){PK.dest=d?{b:d.b,j:d.j}:null;API().packDest(PK.dest);head();if(!quiet)list()}
+function head(){const e=$('pkDest');if(!e)return;e.textContent=PK.dest?'DESTINATION '+lbl(PK.dest):'NO DESTINATION YET';
+ const put=$('pkPut');if(put){put.disabled=!PK.sel;put.textContent=PK.armed?'TAP A PAD…':'PUT ON PAD'}
+ const au=$('pkAuto');if(au)au.classList.toggle('on',PK.auto);const bx=$('pkBox');if(bx)bx.classList.toggle('min',PK.min)}
+async function render(){if(!PK.open)return;await build();chrome();list()}
+function chrome(){const bx=$('pkBox');if(!bx)return;
+ bx.querySelector('.pkCarts').innerHTML=CARTS.map(([k,l])=>'<button data-c="'+k+'" class="'+(PK.cart===k?'on':'')+'">'+l+'</button>').join('');
+ bx.querySelector('.pkRoles').innerHTML=ROLES.map(([k,l])=>'<button data-r="'+k+'" class="'+(PK.role===k?'on':'')+'">'+l+'</button>').join('');
+ const kb=$('pkKits');kb.hidden=PK.cart!=='kits';if(PK.cart==='kits')kitBar();head()}
+async function kitBar(){const L=await kitList(),kb=$('pkKits');
+ kb.innerHTML='<div class="pkKrow">'+(L.length?L.map(k=>'<button data-k="'+esc(k.id)+'" class="'+(PK.kit===k.id?'on':'')+'">'+esc(k.name)+' <small>'+k.pads.length+'</small></button>').join(''):'<span class="pkNone">No saved kits yet. Fill a bank, then press SAVE BANK AS KIT.</span>')+'</div>'+
+  (PK.kit&&L.find(k=>k.id===PK.kit)?'<div class="pkKact"><button data-a="load">LOAD KIT TO BANK '+BL[API().curBank()]+'</button><button data-a="del">DELETE KIT</button></div>':'')}
+function list(){const box=$('pkList');if(!box)return;const L=shown();PK.shown=L;
+ let h='';if(PK.ranked&&PK.nRanked)h+='<p class="pkRank">'+PK.ranked.toUpperCase()+' sounds first, for the pad you chose.</p>';
+ if(!L.length){const A=API();h+='<p class="pkEmpty">'+(!A||!A.ready()?'Load a song first. Its cuts and your kit pads show up here.':PK.cart==='fav'?'No favorites yet. Tap the star on any sound.':PK.cart==='kits'?'Your saved kits show up here and work in any project.':PK.cart==='takes'?'Your recordings show up here after you save one.':'Nothing matches. Clear the search or pick ALL.')+'</p>'}
+ else h+=L.slice(0,400).map(x=>'<div class="pkRow'+(PK.sel&&PK.sel.id===x.id?' sel':'')+'" data-id="'+esc(x.id)+'"><button class="pkMain" data-id="'+esc(x.id)+'" type="button"><i style="background:'+esc(x.col||'#7d8b98')+'"></i><span><b>'+esc(x.name)+'</b><small>'+[x.role&&x.role.toUpperCase(),x.key,x.sub,x.dur?x.dur.toFixed(2)+' s':''].filter(Boolean).join(' · ')+'</small></span></button><button class="pkStar'+(PK.fav.has(x.id)?' on':'')+'" data-star="'+esc(x.id)+'" type="button" aria-label="Favorite">'+(PK.fav.has(x.id)?'★':'☆')+'</button></div>').join('')+(L.length>400?'<p class="pkEmpty">Showing the first 400. Search to narrow it down.</p>':'');
+ box.innerHTML=h}
+function find(id){return (PK.all||[]).find(x=>x.id===id)}
+async function doPut(){
+ if(!PK.sel){say('Tap a sound first.');return}
+ if(!PK.dest){PK.armed=true;PK.min=true;head();say('Tap the pad where '+PK.sel.name+' should go.');return}
+ await commit(PK.dest)}
+async function commit(d){const it=PK.sel;if(!it)return;const had=API().pad(d.b,d.j);const ok=await putIt(it,d);
+ if(!ok){say('Could not put '+it.name+' on '+lbl(d)+'.');return}
+ PK.armed=false;PK.min=false;const m=it.name+' is on '+lbl(d)+(had?' (replaced '+had.name+'). UNDO brings it back.':'.');
+ if(PK.auto){const n=nextEmpty(d);if(n){PK.dest=n;API().packDest(n);say(m+' Next: '+lbl(n)+'.')}else{say(m+' No more empty pads in this bank.')}}else say(m);
+ head();chrome();render()}
+function onPad(b,j){ // called for every pad tap while the Pack Bar is open
+ if(PK.armed&&PK.sel){setDest({b,j},true);commit({b,j});return true}
+ setDest({b,j});return false}
+function open(){if(PK.open){close();return}
+ if(window.DBC_OS&&DBC_OS.custOff)try{DBC_OS.custOff()}catch(e){}
+ try{if(typeof goPage==='function'&&document.body.dataset.page!=='pads'&&!$('padsSlot'))goPage('pads')}catch(e){}
+ const bx=document.createElement('div');bx.id='pkBox';bx.setAttribute('role','dialog');bx.setAttribute('aria-label','Pack Bar');
+ bx.innerHTML='<div class="pkHead"><b>PACK BAR</b><span id="pkDest"></span><button id="pkMin" type="button" aria-label="Shrink or expand">▾</button><button id="pkX" type="button" aria-label="Close">✕</button></div>'+
+  '<div class="pkBody"><div class="pkCarts"></div><div class="pkTools"><input id="pkQ" type="search" placeholder="Search name, role or key (C#, kick…)" autocomplete="off"><div class="pkRoles"></div></div><div id="pkKits" hidden></div><div id="pkList" class="pkList"></div>'+
+  '<div class="pkFoot"><button id="pkPut" class="pri" type="button" disabled>PUT ON PAD</button><button id="pkAuto" type="button" class="on">AUTO-NEXT</button><button id="pkSave" type="button">SAVE BANK AS KIT</button></div><p id="pkMsg" role="status"></p></div>';
+ document.body.appendChild(bx);PK.open=true;PK.min=false;document.body.classList.add('pkOn');
+ API().packHook(onPad);
+ bx.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='pkX'){close();return}if(b.id==='pkMin'){PK.min=!PK.min;head();return}
+  if(b.dataset.c){PK.cart=b.dataset.c;PK.sel=null;await render();return}
+  if(b.dataset.r){PK.role=b.dataset.r;chrome();list();return}
+  if(b.dataset.star){const id=b.dataset.star;PK.fav.has(id)?PK.fav.delete(id):PK.fav.add(id);saveFav();if(PK.cart==='fav'){await build();}list();return}
+  if(b.dataset.id&&b.classList.contains('pkMain')){const it=find(b.dataset.id);if(!it)return;PK.sel=it;PK.armed=false;list();head();say(it.name+' selected. '+(PK.dest?'Press PUT ON PAD to put it on '+lbl(PK.dest)+'.':'Press PUT ON PAD, then tap a pad. Or tap a pad first.'));hear(it);return}
+  if(b.id==='pkPut'){doPut();return}
+  if(b.id==='pkAuto'){PK.auto=!PK.auto;head();return}
+  if(b.id==='pkSave'){saveBank();return}
+  if(b.dataset.k){PK.kit=PK.kit===b.dataset.k?null:b.dataset.k;await render();return}
+  if(b.dataset.a==='load'){loadKit();return}if(b.dataset.a==='del'){delKit();return}});
+ $('pkQ').addEventListener('input',e=>{PK.q=e.target.value;list()});
+ document.addEventListener('keydown',function k(e){if(!PK.open){document.removeEventListener('keydown',k);return}if(e.key==='Escape'&&document.activeElement&&document.activeElement.id==='pkQ'){e.stopPropagation();$('pkQ').blur()}},true);
+ const A=API();if(A&&A.ready&&A.ready()){const cb=A.curBank();const K=A.kit(cb);const j=K.findIndex(p=>!p);if(j>=0){PK.dest={b:cb,j};A.packDest(PK.dest)}}
+ render()}
+function close(){const bx=$('pkBox');if(bx)bx.remove();PK.open=false;PK.armed=false;document.body.classList.remove('pkOn');if(window.DBC_OS){DBC_OS.packHook(null);DBC_OS.packDest(null)}}
+async function saveBank(){const A=API();if(!A||!A.ready()){say('Load a song first.');return}const b=A.curBank(),pads=[];
+ for(let j=0;j<16;j++){const a=A.padAudio(b,j);if(a)pads.push({j,name:a.name,role:a.role,col:a.col,mode:a.mode,choke:a.choke,midi:a.midi,chs:a.chs,sr:a.sr})}
+ if(!pads.length){say('Bank '+BL[b]+' is empty. Put some sounds on it first.');return}
+ const name='Kit '+BL[b]+' · '+new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+ const k={id:'k'+Date.now()+Math.random().toString(36).slice(2,5),name,at:Date.now(),pads};await kitPut(k);PK.cart='kits';PK.kit=k.id;say('Saved “'+name+'” ('+pads.length+' sounds). It works in any project. Layers are not saved with it.');await render()}
+async function loadKit(){const L=await kitList(),k=L.find(x=>x.id===PK.kit);if(!k)return;const A=API(),b=A.curBank();
+ const cur=A.kit(b).filter(Boolean).length;const n=A.putAudioMany(k.pads.map(q=>({j:q.j,a:{name:q.name,role:q.role,col:q.col,mode:q.mode,choke:q.choke,midi:q.midi,chs:resample(q.chs,q.sr,A.rate()),sr:A.rate()}})),b);
+ say(n?'Loaded '+n+' sounds into bank '+BL[b]+(cur?' (it had '+cur+'). UNDO brings the old ones back.':'.'):'That kit is empty.');await render()}
+async function delKit(){if(!PK.kit)return;const L=await kitList(),k=L.find(x=>x.id===PK.kit);if(!k)return;await kitDel(k.id);PK.kit=null;say('Deleted “'+k.name+'”.');await render()}
+function wire(){const bt=$('hwPack');if(bt&&!bt._pk){bt._pk=1;bt.addEventListener('click',open)}}
+window.BC16_pack={open,close,isOpen:()=>PK.open,state:()=>({cart:PK.cart,role:PK.role,q:PK.q,sel:PK.sel&&PK.sel.id,dest:PK.dest&&{...PK.dest},armed:PK.armed,auto:PK.auto,n:PK.shown?PK.shown.length:0,ranked:PK.ranked,nRanked:PK.nRanked,first:PK.shown&&PK.shown[0]&&PK.shown[0].role}),
+ _kits:kitList,_clear:async()=>{const L=await kitList();for(const k of L)await kitDel(k.id)}};
+wire();setTimeout(wire,800);document.addEventListener('DOMContentLoaded',wire);
 })();
 
 </script>
