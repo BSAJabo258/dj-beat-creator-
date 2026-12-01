@@ -92,6 +92,7 @@ html=f'''<!DOCTYPE html>
 <script src="js/demo-audio.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/slicesmart.js"></script>
+<script src="js/arrangement.js"></script>
 <script src="js/studio.js"></script>
 <script src="js/app.js"></script>
 <script src="js/os.js"></script>

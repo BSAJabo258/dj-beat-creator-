@@ -116,3 +116,11 @@ Not done yet in Task 2:
 - The list scrolls with a finger and uses click, not pointerdown, so scrolling never selects or assigns (tested with real touch events).
 - Not built: the STORE cartridge (nothing to sell yet), genre in search (slices carry no genre), per-sound level/pitch preview, renaming kits.
 - Tests: tests/t13_packbar.py.
+
+## 10. Task 5 — Arrangement model v2 (2.6.6-beta). Data only, no new screen yet.
+- `js/arrangement.js` (pure, no DOM): tracks (`pat` drives the scheduler, `audio` reserved), clips on whole-bar positions, named sections, `toChain()` (arrangement → the pattern list the scheduler plays), `fromSong()` (old list → arrangement), `migrate()`, `validate()`, and edit functions (add, move, resize, split, duplicate, delete, ripple delete, sections, tracks, mute, solo). Edits never change the object you pass in.
+- The scheduler is untouched: it still plays `PS.song`. `PS.arr` is kept in step by `arrGet()`; if an older editing tool changes the song, the arrangement is rebuilt from it.
+- Saved projects carry both `song` (so older app versions still open them) and `arr`. On open: a valid arrangement that matches the song is kept; a newer version, a damaged one, or one that disagrees with the song falls back to the song, and the app keeps a plain note (`DBC_OS.arrNote()`).
+- UNDO now restores the arrangement too. `DBC_OS.arr()` reads it and `DBC_OS.arrSet()` validates and applies one as a single undo step.
+- Known limits: sections are dropped if an older editing tool changes the song afterwards (no UI creates sections yet, so nothing is lost today; Task 6 will route editing through the model). Audio tracks and clip-level patterns are stored but not played yet. A clip shorter than its pattern still plays the whole pattern once.
+- Tests: `tests/arr_model.test.js` (43 checks in Node) and `tests/t14_arrangement.py` (old project migration, same playback order, save/reopen, undo, refused bad edits, newer/damaged files).
