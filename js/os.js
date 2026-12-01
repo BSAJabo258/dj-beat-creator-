@@ -180,7 +180,7 @@ function buildKit(){const u=el('section',{id:'osKit',class:'unit'});
  '<div class="kfsave" data-help="kfSave"><span class="hwl">MY KITS</span><div class="kfsrow"><input id="kfName" placeholder="Kit name, e.g. Flint knock" maxlength="32"><button class="hwb" id="kfSv"><i class="led"></i>SAVE KIT</button></div><div id="kfList"></div></div></div></div>'+
  '<div class="kflib" id="kfLib">'+plate('CUT LIBRARY','CL-640','kfLib')+
  '<div class="kfbody"><div class="kfnav"><button class="hwb sq" id="kfFirst" title="First page"><i class="led"></i>⏮</button><button class="hwb sq" id="kfPrev" data-help="kfPrev" title="Previous page (PgUp)"><i class="led"></i>◀</button><div class="kflcd" id="kfLcd" data-help="kfLcd"><b></b><span></span></div><button class="hwb sq" id="kfNext" data-help="kfPrev" title="Next page (PgDn)"><i class="led"></i>▶</button><button class="hwb sq" id="kfLast" title="Last page"><i class="led"></i>⏭</button><select id="kfPer" title="Cuts per page" data-help="kfPer"><option value="16">16 / page</option><option value="32">32 / page</option><option value="64">64 / page</option></select></div>'+
- '<div class="kffilt" id="kfFilt" data-help="kfFilt"></div><div class="kfcuts" id="kfCuts" data-help="kfCuts"></div><p class="kfhint" id="kfHint">Tap a cut to hear it. Hold it, or drag it, to drop it into the lit slot.</p></div></div></div>';
+ '<div class="kffilt" id="kfFilt" data-help="kfFilt"></div><div class="kfput"><button class="hwb" id="kfPut" type="button" disabled><i class="led"></i>PUT ON PAD</button></div><div class="kfcuts" id="kfCuts" data-help="kfCuts"></div><p class="kfhint" id="kfHint">Tap a slot to light it. Tap a cut to hear it. Press PUT ON PAD to place it.</p></div></div></div>';
  return u}
 function kitList(){const A=API();const n=A.nSlices(),key=n+'|'+KF.filt+'|'+fnameSafe();if(KF.list&&KF.key===key)return KF.list;const L=[];for(let i=0;i<n;i++){const s=A.slice(i);if(!s)continue;if(KF.filt==='all'||(KF.filt==='tone'?(s.kind==='tone'||s.tonal):s.kind===KF.filt))L.push(i)}KF.list=L;KF.key=key;KF.page=Math.min(KF.page,Math.max(0,Math.ceil(L.length/KF.per)-1));return L}
 function kitWire(){
@@ -204,8 +204,10 @@ function kitWire(){
  /* slots: tap = choose (and hear); the lit slot is where the next cut lands */
  holdable($('kfSlots'),'.ks',(t)=>{KF.armed=+t.dataset.j;API().hear({k:'kit',b:KF.bank,j:KF.armed});kitRender()},(t)=>{KF.armed=+t.dataset.j;kitRender();say('Slot '+BL[KF.bank]+String(KF.armed+1).padStart(2,'0')+' is lit. Now hold a cut in the CUT LIBRARY.')});
  /* cuts: tap = hear, hold = drop into the lit slot, drag = drop on any slot */
- holdable($('kfCuts'),'.kc',(t)=>{API().hear({k:'slice',ci:+t.dataset.ci});$$('#kfCuts .kc.aud').forEach(x=>x.classList.remove('aud'));t.classList.add('aud')},(t)=>kitDrop(+t.dataset.ci,KF.armed),{drag:(t,slot)=>kitDrop(+t.dataset.ci,+slot.dataset.j),target:'#kfSlots .ks'});
+ holdable($('kfCuts'),'.kc',(t)=>{API().hear({k:'slice',ci:+t.dataset.ci});KF.sel=+t.dataset.ci;$$('#kfCuts .kc.aud').forEach(x=>x.classList.remove('aud'));t.classList.add('aud');kitPutSync()},(t)=>kitDrop(+t.dataset.ci,KF.armed),{drag:(t,slot)=>kitDrop(+t.dataset.ci,+slot.dataset.j),target:'#kfSlots .ks'});
+ $('kfPut').onclick=()=>{if(KF.sel==null||!ready())return;kitDrop(KF.sel,KF.armed)};
 }
+function kitPutSync(){const b=$('kfPut');if(!b)return;const ok=KF.sel!=null&&KF.armed!=null&&ready();b.disabled=!ok;b.lastChild.textContent=ok?'PUT #'+(KF.sel+1)+' ON '+BL[KF.bank]+String(KF.armed+1).padStart(2,'0'):'PUT ON PAD'}
 function kitDrop(ci,j){if(!need())return;if(!API().put(ci,KF.bank,j))return;const s=API().slice(ci);const was=j;say('Cut '+s.name+' → slot '+BL[KF.bank]+String(j+1).padStart(2,'0')+'.'+(pickFrom?' Press ◀ BACK to return to the pads, or keep filling.':''));KF.armed=j;kitArmNext(false);kitRender();const sl=$('kfSlots').querySelector('[data-j="'+was+'"]');if(sl){sl.classList.add('land');setTimeout(()=>sl.classList.remove('land'),700)}}
 function kitArmNext(fromStart){const K=API().kit(KF.bank);const order=[...Array(16).keys()];const start=fromStart?0:KF.armed+1;for(let k=0;k<16;k++){const j=(start+k)%16;if(!K[j]){KF.armed=j;return}}}
 let pickFrom=null;
@@ -220,24 +222,27 @@ function kitRender(){if(!ready()){$('kfSlots').innerHTML='<p class="empty">Load 
  $$('#kfFilt .chip').forEach(b=>b.classList.toggle('on',b.dataset.f===KF.filt));
  const bpm=+($('bpm')||{}).value||90;$('kfCuts').dataset.per=KF.per;
  $('kfCuts').innerHTML=ids.map(ci=>{const s=A.slice(ci),bt=s.dur*bpm/60;return'<button class="kc" data-ci="'+ci+'" style="--pc:'+s.col+'"><canvas width="120" height="40"></canvas><b>#'+(ci+1)+'</b><span>'+(s.kind||'cut').toUpperCase()+(s.tonal&&s.midi!=null?' · '+nn(Math.round(s.midi)):'')+'</span><em>'+(bt<1?bt.toFixed(2):bt.toFixed(1))+' BT</em></button>'}).join('')||'<p class="empty">No cuts match this filter.</p>';
- $$('#kfCuts .kc').forEach(c=>wave(c.querySelector('canvas'),A.slice(+c.dataset.ci)));
+ $$('#kfCuts .kc').forEach(c=>{wave(c.querySelector('canvas'),A.slice(+c.dataset.ci));if(+c.dataset.ci===KF.sel)c.classList.add('aud')});
  const ks=A.kits();$('kfList').innerHTML=ks.length?ks.map(n=>'<span class="kchip"><button class="kload" data-n="'+esc(n)+'">'+esc(n)+'</button><button class="kdel" data-n="'+esc(n)+'" aria-label="Delete '+esc(n)+'">×</button></span>').join(''):'<em>No saved kits for this song yet. Build a bank, name it, press SAVE KIT.</em>';
- $('kfDone').hidden=!pickFrom;kitSuggest();$('kfHint').textContent='Lit slot: '+BL[KF.bank]+String(KF.armed+1).padStart(2,'0')+'. Tap a cut to hear it. Hold it (½ s) or drag it onto a slot to drop it in. The next empty slot lights up by itself.'}
+ $('kfDone').hidden=!pickFrom;kitSuggest();kitPutSync();$('kfHint').textContent='Lit slot: '+BL[KF.bank]+String(KF.armed+1).padStart(2,'0')+'. Tap a cut to hear it, then press PUT ON PAD. The next empty slot lights up by itself. With a mouse you can also hold or drag a cut onto a slot.'}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 function wave(cv,s){if(!cv||!s)return;try{const d=chs[0],x=cv.getContext('2d'),W=cv.width,H=cv.height,len=s.e-s.s,st=Math.max(1,Math.floor(len/W));x.clearRect(0,0,W,H);x.fillStyle=s.col;x.globalAlpha=.9;
  let mx=0;for(let i=s.s;i<s.e;i+=st)mx=Math.max(mx,Math.abs(d[i]||0));const k=mx>0?(H/2-2)/mx:1;
  for(let px=0;px<W;px++){let lo=0,hi=0;const a=s.s+Math.floor(px*len/W),b=Math.min(s.e,a+Math.ceil(len/W));for(let i=a;i<b;i+=Math.max(1,Math.floor((b-a)/24))){const v=d[i]||0;if(v<lo)lo=v;if(v>hi)hi=v}x.fillRect(px,H/2-hi*k,1,Math.max(1,(hi-lo)*k))}}catch(e){}}
 /* tap / hold / drag on grid children */
 function holdable(root,sel,tap,hold,dd){let T=null;
- root.addEventListener('pointerdown',e=>{const t=e.target.closest(sel);if(!t||e.button>0)return;if(document.body.classList.contains('explain'))return;e.preventDefault();
-  T={t,x:e.clientX,y:e.clientY,held:false,drag:null,id:e.pointerId};t.classList.add('press');
-  T.tm=setTimeout(()=>{if(!T||T.drag)return;T.held=true;t.classList.remove('press');t.classList.add('held');setTimeout(()=>t.classList.remove('held'),500);hold(t)},450)});
- addEventListener('pointermove',e=>{if(!T||e.pointerId!==T.id||T.held||!dd)return;const dx=e.clientX-T.x,dy=e.clientY-T.y;
+ root.addEventListener('pointerdown',e=>{const t=e.target.closest(sel);if(!t||e.button>0)return;if(document.body.classList.contains('explain'))return;
+  const touch=e.pointerType==='touch'||e.pointerType==='pen';
+  /* touch: no preventDefault, no hold, no drag. The finger scrolls the list; a still tap taps. Hold and drag stay as mouse shortcuts. */
+  if(!touch)e.preventDefault();
+  T={t,x:e.clientX,y:e.clientY,held:false,drag:null,id:e.pointerId,touch};t.classList.add('press');
+  if(!touch)T.tm=setTimeout(()=>{if(!T||T.drag)return;T.held=true;t.classList.remove('press');t.classList.add('held');setTimeout(()=>t.classList.remove('held'),500);hold(t)},450)});
+ addEventListener('pointermove',e=>{if(T&&T.touch&&e.pointerId===T.id&&Math.hypot(e.clientX-T.x,e.clientY-T.y)>10){T.t.classList.remove('press');T.moved=true}if(!T||T.touch||e.pointerId!==T.id||T.held||!dd)return;const dx=e.clientX-T.x,dy=e.clientY-T.y;
   if(!T.drag&&Math.hypot(dx,dy)>10){clearTimeout(T.tm);T.drag=el('div',{class:'dragghost'},T.t.innerHTML);document.body.append(T.drag);T.t.classList.remove('press')}
   if(T.drag){T.drag.style.transform='translate('+(e.clientX-40)+'px,'+(e.clientY-30)+'px)';$$(dd.target).forEach(s=>s.classList.remove('over'));const o=document.elementFromPoint(e.clientX,e.clientY);const s=o&&o.closest(dd.target);if(s)s.classList.add('over')}});
  const end=e=>{if(!T||e.pointerId!==T.id)return;clearTimeout(T.tm);T.t.classList.remove('press');
   if(T.drag){T.drag.remove();$$(dd.target).forEach(s=>s.classList.remove('over'));const o=document.elementFromPoint(e.clientX,e.clientY),s=o&&o.closest(dd.target);if(s&&e.type==='pointerup')dd.drag(T.t,s)}
-  else if(!T.held&&e.type==='pointerup')tap(T.t);T=null};
+  else if(!T.held&&!T.moved&&e.type==='pointerup')tap(T.t);T=null};
  addEventListener('pointerup',end);addEventListener('pointercancel',end);
  root.addEventListener('contextmenu',e=>{if(e.target.closest(sel))e.preventDefault()});
  root.addEventListener('keydown',e=>{const t=e.target.closest(sel);if(!t)return;if(e.key==='Enter'&&e.shiftKey){e.preventDefault();hold(t)}else if(e.key===' '||e.key==='Enter'){e.preventDefault();tap(t)}})}

@@ -28,7 +28,7 @@ Baseline: `main` @ `40d945c`, v2.6.0. Evidence for "working" comes from browser 
 | D3 | **Fixed.** Version now comes from `VERSION` (2.6.1-beta); versionCode = 100 + run number. Was: CI `versionName` is `2.0.<run>` while the app is 2.6.0 | apk.yml | Low |
 | D4 | **Fixed.** Moved to `tests/`, repo-relative. Was: `tools/qa_sweep.py` hardcodes `file:///home/claude/dj-beat-creator-/index.html` | qa_sweep.py | Medium |
 | D5 | **Fixed.** `tests/run_all.py` runs 9 tests from a clean clone; CI job `tests.yml`. Was: only one test script in the repo. About 70 scratch tests, including the 13-case acceptance suite, live outside the repo and cannot be re-run by anyone else | repo vs workspace | High |
-| D6 | Kit Forge and pad surfaces use `touch-action:none`, `preventDefault` on pointerdown, a 450 ms hold, and three overlapping long-press layers. Touch scrolling is blocked on those elements | os.js L232-250, L745-749; studio.js L806-819; engine.css | High (tablet) |
+| D6 | **Kit Forge fixed in 2.6.3-beta** (touch scrolls, no hold or drag for fingers, PUT ON PAD; see section 7). Still open for the MPC pad surfaces, which keep `touch-action:none` on purpose, and for the two other hold layers (studio.js LP_SEL, os.js hold-to-learn). Was: Kit Forge and pad surfaces use `touch-action:none`, `preventDefault` on pointerdown, a 450 ms hold, and three overlapping long-press layers. Touch scrolling is blocked on those elements | os.js L232-250, L745-749; studio.js L806-819; engine.css | High (tablet) |
 | D7 | PM-16 has no CUSTOM control. CUSTOM exists only as the BUILD KIT modal | build.js, machines.js | Medium |
 | D8 | Song model is `PS.song = [patternIndex…]`, 16 patterns max, shared references | studio.js L11-12, L1141-1172 | Design limit |
 | D9 | Many controls are under 44×44 px at landscape and desktop (qa_sweep counts under 30 px). Phone portrait is fine on pad pages only | qa_sweep output | Medium |
@@ -88,3 +88,12 @@ Not done yet in Task 2:
 - Phone landscape (915×412) keeps the screen-beside-pads layout with small pads; not redesigned.
 - The dock layout still covers only pad pages in phone portrait.
 - On a phone in portrait the deck sits below the main area on Kit, Keys and Song pages (scrolls), unlike the fixed pad dock.
+
+## 7. Touch fix (Kit Forge), v2.6.3-beta
+
+- `holdable()` (os.js): fingers and pens no longer call `preventDefault`, start the 450 ms hold, or start a drag. A still tap taps; a drag scrolls the list. Mouse hold and drag are unchanged.
+- Cut cards use `touch-action:pan-y` (was `none`). Slots and the cut grid also `pan-y`.
+- New **PUT ON PAD** button above the cuts: tap a slot to light it, tap a cut to hear and choose it, press PUT ON PAD. Label shows the target (for example "PUT #2 ON G01"). Existing undo covers it.
+- Test `tests/t11_kitforge_touch.py` at 1180×820, 1024×768, 390×844 (real touch events through CDP) plus 1440×900 mouse: tap lights slot, tap chooses without assigning, a long press does not assign, a finger drag scrolls the list without assigning or changing the choice, PUT ON PAD assigns, UNDO reverts, mouse drag and hold still assign.
+- Not changed: the MPC pads keep `touch-action:none` (needed for multi-finger drumming). The LP_SEL quick-send hold (studio.js) and hold-to-learn bubble (os.js) are untouched; they are cancelled by movement but still start after a still half-second press on their targets.
+- Layout note: at 1180×820 the Kit Rack and Cut Library panels scroll inside a short frame, so bottom slot rows sit below the fold until scrolled.
