@@ -56,7 +56,7 @@ const UNITS={
  parts:{g:'lab',n:'STEM SPLITTER',m:'SS-4',c:'#3d8bff',c2:'#b6ff3b',d:'Split a stretch into drums, bass, vocals and melody.'},
  groups:{g:'lab',n:'SOUND SORTER',m:'GS-1',c:'#3d8bff',c2:'#ff3df2',d:'Slices that sound alike, gathered into groups.'},
  brain:{g:'brain',n:'BEAT BRAIN',m:'BB-9',c:'#ff6ad5',c2:'#7a5cff',d:'Presets, variations, full songs and smart kits.'},
- factory:{g:'lib',n:'PACK FACTORY',m:'PF-1',c:'#00e5a0',c2:'#29e3ff',d:'AI-generated sample packs in any genre, saved to your own library.'},
+ factory:{g:'lib',n:'DRUM LAB',m:'DL-1',c:'#00e5a0',c2:'#29e3ff',d:'Drum patterns on this device, and your saved sound library.'},
  store:{g:'lib',n:'PACK STORE',m:'PS-3',c:'#00e5a0',c2:'#ffd23e',d:'Free starter packs, premium drops and memberships.'},
  project:{g:'proj',n:'PROJECT MANAGER',m:'PM-1',c:'#7dd3fc',c2:'#ffd23e',d:'Reopen projects, versions, project files with audio, duplicate.'},
  floor:{g:'floor',n:'STUDIO FLOOR',m:'BC-16',c:'#29e3ff',c2:'#ff3df2',d:'Every machine in its place. Tap one to walk up to it.'},
@@ -398,11 +398,14 @@ function buildSync(){if(!$('osBuild'))return;if(!ready()){$('sbParts').innerHTML
  {const sp=SB.sel>=0&&SB.sel<S.list.length?S.list[SB.sel]:-1,uses=sp<0?0:S.list.filter(x=>x===sp).length;$('sbSmart').classList.toggle('dim',sp<0);if(sp>=0&&pats[sp].name&&SECS.includes(pats[sp].name.toLowerCase()))$('sbSec').value=pats[sp].name.toLowerCase();$('sbShare').textContent=sp<0?'Tap a part above to edit it.':uses>1?'P'+(sp+1)+' is used by '+uses+' parts: edits change all of them. MAKE IT ITS OWN gives this part its own copy.':'Edits change only this part.';$('sbUniq').disabled=uses<2}
  $('sbSelT').textContent=SB.sel>=0&&SB.sel<S.list.length?'Part '+(SB.sel+1)+' (P'+(S.list[SB.sel]+1)+') selected:':'Tap a part to select it.'}
 
-/* ================= PACK FACTORY: AI-generated sample libraries for every genre =================
-   Uses the music-generation API the person brings their own key for (sunoapi.org compatible).
-   A request makes 2 tracks. Jobs are polled (no callback server is needed), finished tracks go into a
-   library kept on this device (IndexedDB), and any track can be loaded, auto-chopped and turned into kits. */
-const PF={api:'https://apibox.erweima.ai',genres:new Set(LSg('bc16:pf:g',['detroit'])),types:new Set(LSg('bc16:pf:t',['flip'])),jobs:LSg('bc16:pf:jobs',[]),items:[],filt:'',busy:false};
+/* ================= DRUM LAB (was PACK FACTORY) =================
+   2.6.4-beta: the remote music-generation service (a sunoapi.org-compatible API that needed the person's
+   own key and spent their credits) is gone. Nothing here talks to a music API any more. The sound library
+   it filled stays: tracks already in IndexedDB still play, load, chop and pack. Local drum-pattern
+   generation (DRUM LAB) is the next step; until then the button below opens Beat Brain. */
+const PF={items:[]};
+/* clear what the old Pack Factory left on this device: the saved API key, its job list and choices */
+['bc16:pf:key','bc16:pf:jobs','bc16:pf:g','bc16:pf:t'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
 const GENRES=[
  ['detroit','Detroit / Flint','Detroit Flint street rap beat, fast bouncy hi-hats, eerie detuned piano, menacing minor keys, hard knocking drums'],
  ['trap','Trap','modern trap, rolling hi-hats, booming 808s, dark synth bells, Atlanta'],
@@ -438,15 +441,7 @@ const GENRES=[
  ['kpop','K-pop','K-pop production, punchy synths, bright hooks, layered'],
  ['bollywood','Bollywood / Desi','Bollywood and desi, sitar, tabla, strings, melodic'],
  ['arab','Middle Eastern','Middle Eastern, oud, darbuka, maqam scales, strings']];
-const PTYPES=[
- ['flip','SAMPLE FLIP','vintage record made for sampling and chopping, {g}, warm analog, dusty vinyl, memorable chord phrases, instrumental','vocals, singing, lyrics, rap'],
- ['loops','MELODIC LOOPS','instrumental melodic loops for producers, {g}, catchy repeating 4 bar phrases, clean mix, sample pack quality','vocals, singing, lyrics, rap, drums'],
- ['drums','DRUM BREAK','solo drum break, drums only, {g}, punchy kicks, crisp snares, hats, fills, sample pack quality','melody, bass, piano, guitar, vocals, singing'],
- ['808','808 & BASS','808 and bass lines only, {g}, deep sub bass, gliding 808 notes, sample pack quality','drums, melody, piano, vocals, singing'],
- ['keys','CHORDS & KEYS','chord progressions, piano and keys only, {g}, rich voicings, instrumental','drums, vocals, singing, bass'],
- ['atmos','ATMOSPHERE','atmospheric textures, pads, risers, transitions and FX, {g}, instrumental','drums, vocals, singing'],
- ['vocal','VOCAL CHOPS','wordless vocal chops, oohs, aahs, ad-libs and harmonies, {g}, made for chopping','rap verses, spoken word'],
- ['beat','FULL BEAT','full instrumental beat, {g}, intro, verse and hook sections, mixed for chopping','vocals, singing, lyrics, rap']];
+const PTYPES=[['flip','SAMPLE FLIP'],['loops','MELODIC LOOPS'],['drums','DRUM BREAK'],['808','808 & BASS'],['keys','CHORDS & KEYS'],['atmos','ATMOSPHERE'],['vocal','VOCAL CHOPS'],['beat','FULL BEAT']];
 /* --- device library (IndexedDB) --- */
 let IDB=null;
 function idb(){if(IDB)return IDB;IDB=new Promise((res,rej)=>{const r=indexedDB.open('bc16lib',1);r.onupgradeneeded=()=>{r.result.createObjectStore('items',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return IDB}
@@ -454,49 +449,17 @@ async function idbAll(){const d=await idb();return new Promise(res=>{const q=d.t
 async function idbPut(it){const d=await idb();return new Promise(res=>{const t=d.transaction('items','readwrite');t.objectStore('items').put(it);t.oncomplete=()=>res(true);t.onerror=()=>res(false)})}
 async function idbDel(id){const d=await idb();return new Promise(res=>{const t=d.transaction('items','readwrite');t.objectStore('items').delete(id);t.oncomplete=()=>res(true)})}
 function buildFactory(){const u=el('section',{id:'osFactory',class:'unit'});
- u.innerHTML='<div class="pfwrap"><div class="pforder" id="pfOrder">'+plate('PACK FACTORY','PF-1','pfOrder')+'<div class="kfbody">'+
- '<div class="pfkey" data-help="pfKey"><span class="hwl">API KEY</span><div class="kfsrow"><input id="pfKey" type="password" autocomplete="off" placeholder="Paste your music API key"><label class="sbchk"><input type="checkbox" id="pfRem"> remember on this device</label></div><small>Uses your own account (sunoapi.org-compatible). Each request makes 2 tracks and spends your credits. The key goes only to the music service. <a href="https://sunoapi.org/api-key" target="_blank" rel="noopener">Get a key</a></small></div>'+
- '<div data-help="pfGenres"><div class="sbh"><span class="hwl">GENRES</span><input id="pfGFind" placeholder="find a genre"><button class="chip" id="pfGNone">NONE</button></div><div class="pfchips" id="pfGenres"></div></div>'+
- '<div data-help="pfTypes"><div class="sbh"><span class="hwl">PACK TYPES</span></div><div class="pfchips" id="pfTypes"></div></div>'+
- '<div class="pfopts" data-help="pfOpts"><label>ENGINE <select id="pfModel"><option value="V6">V6 · best quality</option><option value="V6_MINI">V6 MINI · fastest</option><option value="V6_WILD">V6 WILD · boldest</option></select></label><label>LENGTH <select id="pfDur"><option value="30">30 s</option><option value="60" selected>1 min</option><option value="120">2 min</option><option value="180">3 min</option></select></label><label>VARIETY <select id="pfVar"><option value="0">exact</option><option value="1" selected>balanced</option><option value="2">high</option><option value="3">bold</option></select></label><label class="sbchk"><input type="checkbox" id="pfMatch" checked> match my song’s tempo and key</label><label class="pfwide">EXTRA WORDS <input id="pfExtra" maxlength="300" placeholder="e.g. eerie music box, minor key, 1970s"></label></div>'+
- '<div class="pfgo"><div id="pfSum">Pick at least one genre and one pack type.</div><button class="hwb np big" id="pfBuild" data-help="pfBuild"><i class="led"></i>BUILD LIBRARY ▶</button></div><div class="pfjobs" id="pfJobs" data-help="pfJobs"></div></div></div>'+
+ u.innerHTML='<div class="pfwrap"><div class="pforder" id="pfOrder">'+plate('DRUM LAB','DL-1','pfOrder')+'<div class="kfbody" id="dlBody" data-help="dlBody">'+
+ '<p class="dlnote">Drum patterns made on this device: no account, no key, no credits. The pattern generator is being built.</p>'+
+ '<p class="dlnote">Today, BEAT BRAIN writes drum patterns from the sounds on your pads. Load a song first.</p>'+
+ '<div class="pfgo"><button class="hwb np big" id="dlBrain" data-help="dlBrain"><i class="led"></i>OPEN BEAT BRAIN ▶</button></div></div></div>'+
  '<div class="pflib" id="pfLib">'+plate('SOUND LIBRARY','SL-∞','pfLib')+'<div class="kfbody"><div class="sbh"><input id="pfFind" placeholder="search the library: genre, type, title"><button class="chip" id="pfSaveAll" data-help="pfSaveAll">SAVE ALL OFFLINE</button><button class="chip" id="pfExport" data-help="pfExport">⬇ LIST</button></div><div class="pfitems" id="pfItems" data-help="pfItems"></div><audio id="pfAudio" preload="none"></audio></div></div></div>';
  return u}
 const gName=id=>(GENRES.find(g=>g[0]===id)||[0,id])[1],tName=id=>(PTYPES.find(t=>t[0]===id)||[0,id])[1];
-function pfKey(){return $('pfKey').value.trim()}
-function pfSave(){LSs('bc16:pf:g',[...PF.genres]);LSs('bc16:pf:t',[...PF.types]);LSs('bc16:pf:jobs',PF.jobs.filter(j=>j.state!=='done'&&j.state!=='failed'||Date.now()-(j.ts||0)<36e5))}
-function pfStyle(g,t){const G=GENRES.find(x=>x[0]===g),T=PTYPES.find(x=>x[0]===t);let s=T[2].replace('{g}',G[2]);
- if($('pfMatch').checked&&ready()){try{const bpm=Math.round(+$('bpm').value);const kt=window.DBC?DBC.keyText():'';if(bpm)s+=', '+bpm+' BPM';if(kt)s+=', in '+kt}catch(e){}}
- const ex=$('pfExtra').value.trim();if(ex)s+=', '+ex;return s.slice(0,990)}
-function pfRender(){
- const q=($('pfGFind').value||'').toLowerCase();
- $('pfGenres').innerHTML=GENRES.filter(g=>!q||g[1].toLowerCase().includes(q)).map(g=>'<button class="chip'+(PF.genres.has(g[0])?' on':'')+'" data-g="'+g[0]+'">'+g[1]+'</button>').join('');
- $('pfTypes').innerHTML=PTYPES.map(t=>'<button class="chip'+(PF.types.has(t[0])?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('');
- const n=PF.genres.size*PF.types.size;$('pfSum').textContent=n?n+' request'+(n>1?'s':'')+' → '+(n*2)+' tracks ('+[...PF.genres].map(gName).join(', ')+' × '+[...PF.types].map(tName).join(', ')+')':'Pick at least one genre and one pack type.';$('pfBuild').disabled=!n||PF.busy;
- pfJobsRender();pfItemsRender()}
-function pfJobsRender(){const J=PF.jobs.slice(-12).reverse();$('pfJobs').innerHTML=J.length?'<span class="hwl">ORDERS</span>'+J.map(j=>'<div class="job '+j.state+'"><i></i><b>'+gName(j.g)+' · '+tName(j.t)+'</b><span>'+({queued:'waiting to send',sent:'sent, composing…',text:'composing…',first:'first track ready, finishing…',done:'done: in the library',failed:'failed: '+(j.err||'')})[j.state]+'</span></div>').join(''):''}
+function pfRender(){pfItemsRender()}
+
 function pfItemsRender(){const q=($('pfFind').value||'').toLowerCase().trim();const L=PF.items.filter(it=>!q||(it.title+' '+gName(it.g)+' '+tName(it.t)+' '+(it.tags||'')).toLowerCase().includes(q)).sort((a,b)=>b.created-a.created);
  $('pfItems').innerHTML=L.length?L.map(it=>'<div class="pfi'+(it.blob?' off':'')+'" data-id="'+esc(it.id)+'">'+(it.img?'<img src="'+esc(it.img)+'" alt="" loading="lazy">':'<div class="pfimg"></div>')+'<div class="pft"><b>'+esc(it.title)+'</b><span>'+gName(it.g)+' · '+tName(it.t)+' · '+(it.dur?Math.round(it.dur)+' s':'')+'</span><em>'+(it.blob?'saved on this device':'online copy · the service keeps it about 14 days, press SAVE')+'</em></div><div class="pfb"><button data-a="play" title="Preview">▶</button><button data-a="load" class="p" title="Load into the machine, chop it and build kits">LOAD &amp; CHOP</button><button data-a="pack" title="Load, chop and save its kits as a pro pack">PRO PACK</button>'+(it.blob?'':'<button data-a="save">SAVE</button>')+'<button data-a="dl" title="Download">⬇</button><button data-a="del" title="Delete">✕</button></div></div>').join(''):'<p class="empty">'+(PF.items.length?'Nothing matches.':'Your library is empty. Pick genres and pack types on the left, then BUILD LIBRARY. Finished tracks land here and stay on this device.')+'</p>'}
-async function pfCall(path,opt){const k=pfKey();if(!k)throw new Error('Paste your API key first.');const r=await fetch(PF.api+path,{...opt,headers:{'Authorization':'Bearer '+k,'Content-Type':'application/json'}});let j=null;try{j=await r.json()}catch(e){}
- const code=j&&j.code!=null?j.code:r.status;if(code!==200){const M={400:'the request was not accepted',401:'the API key was refused',404:'the service address changed',405:'too many requests, wait a minute',413:'the description is too long',429:'not enough credits on your account',430:'too many requests, wait a minute',455:'the service is under maintenance',500:'the service had an error'};throw new Error((M[code]||'error '+code)+(j&&j.msg?' ('+j.msg+')':''))}return j}
-async function pfBuild(){if(!pfKey()){say('Paste your API key first (left column, top).');$('pfKey').focus();return}const n=PF.genres.size*PF.types.size;if(!n)return;
- if(!await ask('Send '+n+' request'+(n>1?'s':'')+'? That makes about '+(n*2)+' tracks and uses your credits.'))return;
- if($('pfRem').checked)LSs('bc16:pf:key',pfKey());PF.busy=true;pfRender();
- for(const g of PF.genres)for(const t of PF.types)PF.jobs.push({id:Math.random().toString(36).slice(2),g,t,state:'queued',t0:Date.now(),ts:Date.now(),style:pfStyle(g,t),model:$('pfModel').value,dur:+$('pfDur').value,variety:+$('pfVar').value,n:PF.items.filter(x=>x.g===g&&x.t===t).length+1});
- pfSave();pfJobsRender();await pfPump();PF.busy=false;pfRender()}
-async function pfPump(){for(const j of PF.jobs.filter(j=>j.state==='queued')){const T=PTYPES.find(x=>x[0]===j.t),voc=j.t==='vocal';
-  const body={customMode:true,instrumental:!voc,model:j.model,callBackUrl:'https://example.com/bc16-no-callback',title:(gName(j.g)+' '+tName(j.t)+' '+j.n).slice(0,80),style:j.style,negativeTags:T[3],duration:j.dur,variety:j.variety,styleWeight:.7};
-  if(voc)body.lyrics='[Vocal chops]\nooh, ooh\naah\nyeah, yeah\nhey\nooh, aah';
-  try{const r=await pfCall('/api/v1/generate',{method:'POST',body:JSON.stringify(body)});j.task=r.data&&(r.data.taskId||r.data.task_id);j.state=j.task?'sent':'failed';if(!j.task)j.err='no task id came back'}catch(e){j.state='failed';j.err=e.message;if(/key|credits/.test(e.message)){say('Stopped: '+e.message+'.');pfSave();pfJobsRender();return}}
-  pfSave();pfJobsRender();await sleep(1500)}pfPoll()}
-let pfT=null;
-function pfPoll(){clearTimeout(pfT);const live=PF.jobs.filter(j=>j.task&&['sent','text','first'].includes(j.state));if(!live.length)return;pfT=setTimeout(async()=>{for(const j of live){try{const r=await pfCall('/api/v1/generate/record-info?taskId='+encodeURIComponent(j.task),{method:'GET'});const d=r.data||{},st=d.status||'';
-  const tr=((d.response&&(d.response.sunoData||d.response.data))||[]);
-  for(const a of tr){const url=a.audio_url||a.audioUrl||a.source_audio_url||a.sourceAudioUrl;if(!url)continue;const id=a.id||url;if(PF.items.some(x=>x.id===id))continue;
-   const it={id,g:j.g,t:j.t,title:a.title||(gName(j.g)+' '+tName(j.t)),tags:a.tags||'',dur:+a.duration||0,url,img:a.image_url||a.imageUrl||'',created:Date.now(),style:j.style};PF.items.push(it);await idbPut(it);pfOffline(it,true)}
-  if(st==='SUCCESS'){j.state='done'}else if(st==='FIRST_SUCCESS'){j.state='first'}else if(st==='TEXT_SUCCESS'){j.state='text'}else if(/FAIL|ERROR|EXCEPTION/.test(st)){j.state='failed';j.err=d.errorMessage||st.toLowerCase().replace(/_/g,' ')}
-  if(Date.now()-j.t0>20*60e3&&j.state!=='done'){j.state='failed';j.err='timed out'}}catch(e){if(/key/.test(e.message)){j.state='failed';j.err=e.message}}}
-  pfSave();pfJobsRender();pfItemsRender();pfPoll()},8000)}
 async function pfFetch(it){if(it.blob)return it.blob;const r=await fetch(it.url);if(!r.ok)throw new Error('download failed ('+r.status+')');return await r.blob()}
 async function pfOffline(it,quiet){try{const b=await pfFetch(it);it.blob=b;await idbPut(it);if(!quiet)say('Saved “'+it.title+'” on this device.');pfItemsRender();return true}catch(e){if(!quiet)say('Could not save “'+it.title+'” here: the file host blocks it. Press ⬇ to download it, then drop it on the machine.');return false}}
 async function pfLoad(it){window.BC16_PACK={g:it.g,t:it.t,title:it.title};say('Loading “'+it.title+'”…');try{const b=await pfFetch(it);const buf=await b.arrayBuffer();if(!it.blob){it.blob=b;idbPut(it)}load(buf,it.title.replace(/[^\w\- ]+/g,'').trim()||'generated');return true}catch(e){say('Could not load it directly: the file host blocks it. Press ⬇ to download it, then drop the file on the machine.');return false}}
@@ -504,13 +467,7 @@ async function pfPack(it){if(!(await pfLoad(it)))return;say('Loading, chopping a
  while(n<600){await sleep(500);n++;try{if(fname===nm&&ready()&&API().kit(0).some(Boolean))break}catch(e){}}if(n>=600){say('The track loaded; build kits from KIT FORGE.');return}await sleep(1500);
  const r=await genreKit(it.g,{t:it.t,force:true,title:tName(it.t)});
  say('Pro pack ready from “'+it.title+'”: '+(r&&r.loops?r.loops+' exact 1- and 2-bar loops':'no clean loops')+(r&&r.drums?' and a '+r.drums+'-pad '+gName(it.g)+' drum kit':'')+', saved under MY KITS in KIT FORGE.');go('kit')}
-function factoryWire(){const k=LSg('bc16:pf:key','');if(k){$('pfKey').value=k;$('pfRem').checked=true}
- $('pfRem').onchange=e=>{if(e.target.checked){if(pfKey())LSs('bc16:pf:key',pfKey())}else localStorage.removeItem('bc16:pf:key')};
- $('pfKey').onchange=()=>{if($('pfRem').checked)LSs('bc16:pf:key',pfKey())};
- $('pfGenres').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;PF.genres.has(g)?PF.genres.delete(g):PF.genres.add(g);pfSave();pfRender()};
- $('pfTypes').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;PF.types.has(t)?PF.types.delete(t):PF.types.add(t);pfSave();pfRender()};
- $('pfGFind').oninput=pfRender;$('pfGNone').onclick=()=>{PF.genres.clear();pfSave();pfRender()};$('pfFind').oninput=pfItemsRender;
- $('pfBuild').onclick=pfBuild;
+function factoryWire(){$('dlBrain').onclick=()=>go('brain');$('pfFind').oninput=pfItemsRender;
  $('pfSaveAll').onclick=async()=>{let ok=0,bad=0;for(const it of PF.items.filter(x=>!x.blob)){(await pfOffline(it,true))?ok++:bad++}say(ok+' saved on this device'+(bad?', '+bad+' could not be saved here (download them with ⬇)':'')+'.');pfItemsRender()};
  $('pfExport').onclick=()=>{const data=JSON.stringify(PF.items.map(({blob,...x})=>x),null,1);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='bc16-library.json';a.click()};
  $('pfItems').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const it=PF.items.find(x=>x.id===b.closest('.pfi').dataset.id);if(!it)return;const a=b.dataset.a,au=$('pfAudio');
@@ -519,8 +476,7 @@ function factoryWire(){const k=LSg('bc16:pf:key','');if(k){$('pfKey').value=k;$(
   else if(a==='dl'){const x=document.createElement('a');if(it.blob){x.href=URL.createObjectURL(it.blob);x.download=it.title+'.mp3'}else{x.href=it.url;x.target='_blank';x.rel='noopener'}x.click()}
   else if(a==='del'){if(!await ask('Delete “'+it.title+'” from the library?'))return;PF.items=PF.items.filter(x=>x!==it);await idbDel(it.id);pfItemsRender()}};
  idbAll().then(L=>{PF.items=L;pfItemsRender()}).catch(()=>{});
- if(PF.jobs.some(j=>['sent','text','first'].includes(j.state))&&LSg('bc16:pf:key',''))pfPoll();
- const qd=PF.jobs.filter(j=>j.state==='queued');if(qd.length)qd.forEach(j=>{j.state='failed';j.err='not sent (page closed)'})}
+}
 
 /* ================= PACK STORE: free starter packs, premium drops, memberships =================
    Pricing follows the classic ladder: a generous free tier (reciprocity), one highlighted middle plan
@@ -528,7 +484,7 @@ function factoryWire(){const k=LSg('bc16:pf:key','');if(k){$('pfKey').value=k;$(
    charm prices, per-pack maths and an annual option worth two free months. No fake timers, counters or reviews.
    Checkout and license checks go through the owner's own Lemon Squeezy or Gumroad links (owner setup). */
 const PLANS=[
- {id:'free',n:'STARTER',m:0,y:0,tag:'Free forever',f:['Every BC-16 unit and tool','3 starter packs made from the demo beat','Pack Factory with your own API key','Save kits, songs and setups on your device']},
+ {id:'free',n:'STARTER',m:0,y:0,tag:'Free forever',f:['Every BC-16 unit and tool','3 starter packs made from the demo beat','Drum Lab: drum patterns on this device','Save kits, songs and setups on your device']},
  {id:'pro',n:'PRO',m:9.99,y:99,tag:'Most popular',hl:1,f:['Everything in Starter','10 premium packs a month','The full premium catalog to browse','Royalty-free for your releases','Keep every pack you download, even if you cancel']},
  {id:'studio',n:'STUDIO',m:24.99,y:249,tag:'For heavy producers',f:['Everything in PRO','Unlimited premium packs','Studio-only drops and stem packs','New drops before everyone else','Priority requests for genres and styles']}];
 const SINGLE=14.99,RANK={free:0,pro:1,studio:2};
@@ -728,7 +684,7 @@ const GUIDE={
   build:{why:'This is how a chop song gets made: loop a part, play the next part over it, NEXT PART, until it is done. Or lay out a structure and let Beat Brain write the parts, then edit each one.',steps:[['Optional: SONG STRUCTURE → LAY IT OUT writes named parts for you.',()=>has(()=>A_().patMeta().some(p=>p.name))],['LOOP THIS PART.',()=>has(()=>A_().playing())],['Arm REC and play the part that goes over it.',()=>patHits()],['NEXT PART.',()=>has(()=>A_().song().list.length>=2)],['Turn channels on or off for the new part.',null],['PLAY THE SONG, then EXPORT.',null,'song']],tips:['The whole loop carries into each new part; drop channels for breakdowns.','Tap a part, then SMART EDIT: rewrite it as a hook, a new take, drums only… MAKE IT ITS OWN before changing a repeated part.','Double-tap a part to jump to it on the beat.']},
  song:{why:'Song order, exports and saved setups.',steps:[['Check the order of parts.',()=>has(()=>A_().song().list.length)],['Export WAV, MP3 or MIDI.',null],['SAVE your setup.',null]],tips:['TAKE REC (top bar) records a live performance as audio.']},
  launch:{why:'Perform: every pattern on one console.',steps:[['Tap a clip to play it.',()=>has(()=>A_().playing())],['Tap the next clip: it waits, then starts on time.',null],['Play pads and sweep FILTER on top.',null]],tips:['F1–F12 launch clips from the keyboard.']},
- factory:{why:'Make new sample packs with AI, in any genre, saved to your own library.',steps:[['Paste your API key.',()=>!!(($('pfKey')||{}).value)],['Pick genres and pack types.',null],['BUILD LIBRARY.',null],['PRO PACK any track to chop it into kits.',null]],tips:['Each request makes 2 tracks and uses your credits.','SAVE keeps the audio on this device (the service only keeps it ~14 days).']},
+ factory:{why:'Drum Lab and your sound library, all on this device.',steps:[['OPEN BEAT BRAIN to write drum patterns from your pads.',null],['PRO PACK any library track to chop it into kits.',null]],tips:['No account, key or credits are needed.']},
  store:{why:'Free starter packs and premium plans.',steps:[['Grab the free starter packs.',null],['Have a license key? Paste it under ALREADY A MEMBER.',null]],tips:[]},
  guide:{why:'Lessons, the full narrated course and the button book.',steps:[['Take the narrated course, or one lesson at a time.',null]],tips:['Hold any button for ½ second to hear what it does.']}};
 const NEXT={psRec:'Now press PLAY. After the count-in, play the pads or keys.',psPlay:'Playing. Press STOP when you are done, or NEXT PART to move on.',psStop:'Stopped. Press PLAY to hear it back, or UNDO if the take was not right.',osUndo:'Undone. Try again whenever you are ready.',osNext:'New part: play the next part over the loop, then NEXT PART again.',osPatDup:'You are on the copy now: change it to make the variation.',kfFill:'Change any slot: light it, then hold a better cut.',sbLoop:'Arm REC and play the part that goes over this loop.',hwLoad:'When the song loads, go to CHOP.',kfSv:'Saved. Tap it under MY KITS to load it into any bank.',osSave:'Saved. Your work also saves itself as you go.',hwErase:'ERASE is lit: press a pad to wipe only that sound.',hwMute:'PAD MUTE is lit: press pads to mute or unmute them.'};
@@ -1010,15 +966,11 @@ const H={
  sbSong:['THE SONG','Your parts in order. Tap one to select it; double-tap to jump there. Move it earlier or later, ⧉ REPEAT it, ✕ REMOVE it, ⟲ LOOP it to fix it, or ▶ PLAY FROM HERE.','Song Builder'],
  sbSongPlay:['▶ PLAY THE SONG','Plays every part in order from the top. Use PLAY FROM HERE on a selected part to start in the middle.','Song Builder'],
  sbExport:['EXPORT','Opens the SONG ARRANGER for WAV, MP3, MIDI and saves.','Song Builder'],
- pfKey:['API KEY','Your own key for the music service (sunoapi.org-compatible). It is sent only to that service. Tick remember to keep it on this device.','Pack Factory'],
- pfGenres:['GENRES','Pick one or many. Each genre has its own sound description tuned for sampling.','Pack Factory'],
- pfTypes:['PACK TYPES','What to make: sample flips, melodic loops, drum breaks, 808 and bass, chords, atmosphere, vocal chops or full beats. Genres × types = number of requests.','Pack Factory'],
- pfOpts:['OPTIONS','Engine, length, how varied the results are, whether to match your song’s tempo and key, and any extra words for the sound.','Pack Factory'],
- pfBuild:['BUILD LIBRARY','Sends the orders (asks first: it uses your credits). Each request makes 2 tracks; they arrive in a few minutes.','Pack Factory'],
- pfJobs:['ORDERS','Each request and where it is: composing, first track ready, done, or failed with the reason.','Pack Factory'],
- pfItems:['SOUND LIBRARY','Every generated track. ▶ preview, LOAD & CHOP puts it in the machine and cuts it, PRO PACK also saves its kits, SAVE keeps the audio on this device, ⬇ downloads, ✕ deletes.','Pack Factory'],
- pfSaveAll:['SAVE ALL OFFLINE','Keeps every track’s audio on this device; the service only keeps files about 14 days.','Pack Factory'],
- pfExport:['⬇ LIST','Downloads the library list (titles, genres, links) as a file.','Pack Factory'],
+ dlBody:['DRUM LAB','Drum patterns made on this device, with no account, key or credits. The pattern generator is being built; BEAT BRAIN writes patterns today.','Drum Lab'],
+ dlBrain:['OPEN BEAT BRAIN','Opens Beat Brain, which writes drum patterns from the sounds on your pads. Load a song first.','Drum Lab'],
+ pfItems:['SOUND LIBRARY','Every track saved in your library. ▶ preview, LOAD & CHOP puts it in the machine and cuts it, PRO PACK also saves its kits, SAVE keeps the audio on this device, ⬇ downloads, ✕ deletes.','Drum Lab'],
+ pfSaveAll:['SAVE ALL OFFLINE','Keeps every track’s audio on this device, so it plays without the internet.','Drum Lab'],
+ pfExport:['⬇ LIST','Downloads the library list (titles, genres, links) as a file.','Drum Lab'],
  stPlan:['YOUR PLAN','The plan unlocked on this device: STARTER (free), PRO or STUDIO.','Pack Store'],
  stCycle:['MONTHLY / YEARLY','Yearly costs the same as 10 months: two months free.','Pack Store'],
  stPlans:['PLANS','STARTER is free. PRO adds 10 premium packs a month. STUDIO is unlimited plus studio-only drops. GET opens the store checkout in a new tab.','Pack Store'],
@@ -1124,7 +1076,7 @@ function guideRender(){
 function bookRender(){const q=($('gFind').value||'').toLowerCase().trim(),G={};
  for(const[k,[t,d,g]]of Object.entries(H)){if(q&&!(t+' '+d+' '+g).toLowerCase().includes(q))continue;(G[g]=G[g]||[]).push([k,t,d])}
  $('gBook').innerHTML=Object.entries(G).map(([g,a])=>'<section><h4>'+g+'</h4>'+a.map(([k,t,d])=>'<div class="bk1"><b>'+t+'</b><p>'+d+'</p><button class="show" data-k="'+k+'">SHOW ME</button></div>').join('')+'</section>').join('')||'<p class="empty">Nothing matches “'+esc(q)+'”.</p>'}
-const SHOWP={'Meter bridge':'start',Transport:'start',Rail:'start','Pad matrix':'pads','Kit Forge':'kit','Key Tower':'tower','Launch Console':'launch','Song Builder':'build','Pack Factory':'factory','Pack Store':'store','Slice Brain':'slicer','Project':'project'};
+const SHOWP={'Meter bridge':'start',Transport:'start',Rail:'start','Pad matrix':'pads','Kit Forge':'kit','Key Tower':'tower','Launch Console':'launch','Song Builder':'build','Drum Lab':'factory','Pack Store':'store','Slice Brain':'slicer','Project':'project'};
 function guideWire(){$('gTour').onclick=()=>coachStart('tour');$('gChap').onclick=e=>{const b=e.target.closest('[data-c]');if(b)courseStart(STEPS.findIndex(s=>s.ci===+b.dataset.c))};$('gDemo').onclick=demoStart;$('gExp').onclick=()=>{explain(true);go(hist[hist.length-1]||'start')};
  $('gMap').onclick=e=>{const n=e.target.closest('.gnode');if(n)go(n.dataset.p)};
  $('gLessons').onclick=e=>{const b=e.target.closest('.glesson');if(b)coachStart(b.dataset.l)};
@@ -1306,9 +1258,7 @@ const CH=[
   ['sounds','#psBinCard','Sound browser','The sound browser shows every slice, take and added file. Filter them, tap to hear, and drop them onto pads. Chain lets you pick several slices that play back to back from one pad. Add file brings in your own sounds.',{z:1.4,need:1}],
   ['sounds','#machKeys','Stems and sorter','On the mode keys, the stem splitter separates a stretch of the song into drums, bass, vocals and melody. The sound sorter gathers slices that sound alike into groups.',{z:2.2,need:1}]]],
  ['Your sound library',[
-  ['factory','#rail .rb[data-grp="lib"]','The library','Press Library on the rail. The pack factory makes brand new sample packs with A I, in any genre, using your own music A P I key.',{z:2.4,act:async(t,tok)=>{await railTo('lib',tok);go('factory');await cw(400,tok)}}],
-  ['factory','#pfGenres','Pick genres and pack types','Pick one or more genres, and one or more pack types: sample flips, melodic loops, drum breaks, eight oh eights, chords, atmosphere, vocal chops, or full beats. Each request makes two tracks.',{z:1.6}],
-  ['factory','#pfBuild','Build the library','Press build library. It asks before spending credits. The tracks arrive in a few minutes and land in your sound library, saved on this device.',{z:2.4}],
+  ['factory','#rail .rb[data-grp="lib"]','The library','Press Library on the rail. The drum lab makes drum patterns on this device, with no account or key, and your sound library keeps every track you saved.',{z:2.4,act:async(t,tok)=>{await railTo('lib',tok);go('factory');await cw(400,tok)}}],
   ['factory','#pfItems','Load, chop and pack','For any track, load and chop puts it in the machine and cuts it. Pro pack also saves its kits under my kits, ready to play.',{z:1.6}],
   ['store','#machKeys','The pack store','The pack store mode key has free starter packs, and the premium plans if you want ready made packs every month.',{z:2.2,act:async(t,tok)=>{go('store');await cw(400,tok)}}]]],
  ['Save and come back',[
