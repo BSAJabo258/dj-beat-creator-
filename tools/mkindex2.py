@@ -101,6 +101,7 @@ html=f'''<!DOCTYPE html>
 <script src="js/native.js"></script>
 <script src="js/library.js"></script>
 <script src="js/packbar.js"></script>
+<script src="js/songws.js"></script>
 <script src="js/soundboard.js"></script>
 <script src="js/build.js"></script>
 <script src="js/splash.js"></script>

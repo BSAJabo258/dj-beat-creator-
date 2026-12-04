@@ -1984,10 +1984,53 @@ body.os #tbar .hwb:active,body.os #hwTop .hwb:active,#machKeys .mk:active{transf
 body.pkOn #machKeys,body.pkOn #custBar{visibility:visible}
 @media (max-width:700px){#pkBox{height:min(54vh,430px);border-radius:14px 14px 0 0}}
 
+/* ===== SONG WORKSTATION ===== */
+#swBox{margin:0 0 12px;padding:10px;border:1px solid #3a3e48;border-radius:14px;background:linear-gradient(180deg,#1b1d23,#121317);color:#e9edf2;font:600 13px system-ui}
+#swBox.live{box-shadow:0 0 18px -6px #7dff6a}
+#swBox .swHead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}#swBox .swHead b{font:800 12px var(--mono,monospace);letter-spacing:.1em}#swLen{font:700 11px var(--mono,monospace);color:#9aa3b2}
+#swBox button{min-height:44px;min-width:44px;padding:0 10px;border-radius:9px;border:1px solid #3a3e48;background:linear-gradient(180deg,#2a2d35,#1a1c21);color:#cfd3da;font:800 11px var(--mono,monospace);letter-spacing:.05em}
+#swBox button.on,#swBox .pri{color:#fff;border-color:var(--acc,#ff4fd8);box-shadow:inset 0 0 0 1px var(--acc,#ff4fd8)}#swBox .dng{color:#ff9b9b}
+#swBox .swBar,#swBox .swPal,#swBox .swIb{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;align-items:center}
+#swBox .swZ{margin-left:auto;display:flex;gap:5px}
+#swBox .swPal{overflow-x:auto;flex-wrap:nowrap;touch-action:pan-x;scrollbar-width:none}#swBox .swPal button{flex:none;border-left:5px solid var(--h);display:flex;flex-direction:column;align-items:flex-start;gap:0;line-height:1.1}#swBox .swPal small{font:600 9px system-ui;color:#8b93a1}.swPl{font:800 10px var(--mono,monospace);color:#8b93a1;align-self:center}
+.swWrap{display:flex;border:1px solid #2c2f38;border-radius:10px;overflow:hidden;background:#0d0e11}
+.swHdrs{flex:none;width:76px;border-right:1px solid #2c2f38;background:#15161b}
+.swH{box-sizing:border-box;display:flex;align-items:center;gap:3px;padding:0 4px;font:800 9px var(--mono,monospace);color:#8b93a1;border-bottom:1px solid #1d1f25}
+.swH.trk{flex-wrap:wrap;align-content:center}.swH.trk span{width:100%;color:#cfd3da;font-size:9px}.swH.trk button{min-height:22px!important;min-width:24px!important;padding:0 2px!important;font-size:10px!important}
+.swScroll{flex:1;overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;position:relative;-webkit-overflow-scrolling:touch}
+.swGrid{position:relative}
+.swRow{position:relative;border-bottom:1px solid #1d1f25;box-sizing:border-box}
+.swRow.ruler i{position:absolute;top:0;bottom:0;border-left:1px solid #23262d;font:700 10px var(--mono,monospace);color:#69707d;padding:4px 0 0 3px;box-sizing:border-box;font-style:normal}.swRow.ruler i.q{border-left-color:#3d424d;color:#aab1bd}
+.swRow.lane.mut{opacity:.45}
+.swRow.lane{background:repeating-linear-gradient(90deg,transparent 0 calc(var(--bw,44px)*4 - 1px),#1c1f26 calc(var(--bw,44px)*4 - 1px) calc(var(--bw,44px)*4))}
+.swC{position:absolute;top:3px;bottom:3px;min-width:0!important;padding:0 6px!important;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:0;overflow:hidden;background:var(--h)!important;border:1px solid rgba(255,255,255,.25)!important;color:#fff!important;box-shadow:none!important;border-radius:7px!important;min-height:0!important}
+.swC b{font:800 11px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.swC small{font:600 9px system-ui;opacity:.8}
+.swC.sel{outline:3px solid #fff;outline-offset:-3px}
+.swS{position:absolute;top:3px;bottom:3px;min-width:0!important;min-height:0!important;padding:0 6px!important;background:#2b2440!important;border:1px solid #7d6bd1!important;color:#e5deff!important;border-radius:7px!important;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:none!important}.swS.sel{outline:3px solid #fff;outline-offset:-3px}
+#swPH{position:absolute;top:0;bottom:0;width:2px;background:#7dff6a;box-shadow:0 0 8px #7dff6a;pointer-events:none;z-index:3}#swPH[hidden]{display:none}
+.swInsp{margin-top:8px}.swI{margin:0 0 6px;color:#cfd3da}
+.swInsp input{min-height:44px;border-radius:9px;border:1px solid #3a3e48;background:#0d0e11;color:#fff;padding:0 10px;font:600 14px system-ui;width:150px}
+#swMsg{margin:6px 0 0;min-height:16px;color:#b6bcc8;font:600 12px/1.3 system-ui}.swEmpty{padding:14px;color:#9aa3b2;margin:0}
+
+#swBox .swHead b{white-space:nowrap}#swBox .swHead{gap:8px}#swLen{white-space:nowrap}
+@media (pointer:fine){#swBox button{min-height:36px}#swBox .swInsp input{min-height:36px}}
+@media (max-width:520px){#swBox{padding:8px}#swBox button{padding:0 8px;font-size:10px}#swBox .swBar{gap:4px}#swBox .swZ{margin-left:0}#swBox .swHead{flex-wrap:wrap}.swHdrs{width:64px}}
+
+#swBox .swH.trk button{min-height:22px;min-width:28px;padding:0 4px;font-size:10px}
+#swBox .swH.trk span{display:block;line-height:1;margin-bottom:1px}
+.swH{overflow:hidden}
+#swBox .swH.trk{padding:2px 3px;gap:2px}
+#swBox .swH.trk button{min-width:24px;padding:0 2px;flex:1}
+@media (max-width:520px){.swHdrs{width:60px}#swBox .swH.trk span{font-size:8px}}
+#swBox .swH.trk button{flex:none;width:26px;min-width:26px}
+#swBox .swH.trk{align-content:flex-start}
+#swBox .swH.trk button{box-sizing:border-box;width:25px;min-width:25px}
+#swBox .swH.trk button{width:25px!important;min-width:25px!important;padding:0!important}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#09090a">
-<script>window.BC16_VERSION="9e0f6de24a"</script>
+<script>window.BC16_VERSION="bbac7caf78"</script>
 </head><body class="splash-on">
 <div id="bauSplash" class="play" role="img" aria-label="BAU ENT LLC, DJ/BEATZ MPC"><div class="glow"></div><div class="stage"><h1 class="mark" data-t="BAU"><span>BAU</span></h1><div class="row"><span class="rule l"></span><span class="name">ENT LLC</span><span class="rule r"></span></div><p class="prod">DJ/BEATZ MPC</p><p class="beta">BETA · IN TESTING</p></div></div>
 <script>
@@ -3119,7 +3162,18 @@ function addTrack(a,kind,name){const b=clone(a);if(kind!=='pat'&&kind!=='audio')
 /* where in the chain does a bar start? (for “play from here”) */
 function chainIndexAtBar(a,bar,patBars){const solo=a.tracks.some(t=>t.solo&&t.kind==='pat'),t=patTracks(a).filter(x=>!x.mute&&(!solo||x.solo))[0];if(!t)return 0;let i=0;
  for(const c of clipsOn(a,t.id)){if(c.pat==null)continue;const L=barsOf(patBars,c.pat),n=Math.max(1,Math.round(c.len/L));if(bar<end(c))return i+Math.min(n-1,Math.floor(Math.max(0,bar-c.start)/L));i+=n}return Math.max(0,i-1)}
-const API={VERSION,empty,fromSong,toChain,validate,migrate,addClip,moveClip,resizeClip,splitClip,deleteClip,dupClip,ripple,addSection,renameSection,removeSection,setTrack,addTrack,chainIndexAtBar,totalBars,clone};
+/* change which pattern a clip plays, keeping the same number of repeats (so the length follows the new pattern) */
+function setPat(a,id,pat,patBars){const c=a.clips.find(x=>x.id===id);if(!c)return fail('No such clip.');if(!(pat>=0))return fail('Pick a pattern.');
+ const oldL=c.pat!=null?barsOf(patBars,c.pat):1,reps=Math.max(1,Math.round(c.len/oldL)),len=reps*barsOf(patBars,pat);
+ if(!fits(a,c.track,c.start,len,id))return fail('The longer pattern would run into the next part.');const b=clone(a),d=b.clips.find(x=>x.id===id);d.pat=pat;d.len=len;return{arr:b}}
+/* the bar where chain position i starts (the inverse of chainIndexAtBar) */
+function barOfChain(a,idx,patBars){const solo=a.tracks.some(t=>t.solo&&t.kind==='pat'),t=patTracks(a).filter(x=>!x.mute&&(!solo||x.solo))[0];if(!t)return 0;let i=0;
+ for(const c of clipsOn(a,t.id)){if(c.pat==null)continue;const L=barsOf(patBars,c.pat),n=Math.max(1,Math.round(c.len/L));if(idx<i+n)return c.start+(idx-i)*L;i+=n}return totalBars(a)}
+/* the song list was changed by an older editing tool: rebuild the clips that drive the chain, but keep the sections, the other tracks and their clips */
+function resync(old,song,patBars){if(!old||old.v!==VERSION)return fromSong(song,patBars);const b=clone(old),solo=b.tracks.some(t=>t.solo&&t.kind==='pat');
+ let t=b.tracks.filter(x=>x.kind==='pat'&&!x.mute&&(!solo||x.solo))[0];if(!t){t=b.tracks.find(x=>x.kind==='pat');if(!t)return fromSong(song,patBars);t.mute=false}
+ b.clips=b.clips.filter(c=>c.track!==t.id);let at=0;(song||[]).forEach(p=>{if(!(p>=0))return;const L=barsOf(patBars,p);b.clips.push({id:nextId(b,'c'),track:t.id,start:at,len:L,pat:p});at+=L});return b}
+const API={VERSION,resync,setPat,barOfChain,empty,fromSong,toChain,validate,migrate,addClip,moveClip,resizeClip,splitClip,deleteClip,dupClip,ripple,addSection,renameSection,removeSection,setTrack,addTrack,chainIndexAtBar,totalBars,clone};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.BC16_arr=API;
 })(typeof window!=='undefined'?window:globalThis);
 
@@ -3345,7 +3399,7 @@ function undo(){const u=PS.undo.pop();if(!u){msg('Nothing to undo.');return}cons
 /* ARRANGEMENT (model v2, js/arrangement.js). PS.song stays the list the scheduler plays. PS.arr is the timeline version of it.
    arrGet() makes sure they agree: if the chain no longer matches (an older editing tool changed PS.song), the arrangement is rebuilt from the chain. */
 const patBarsOf=p=>PS.pats[p]?PS.pats[p].bars:2;
-function arrGet(){const M=window.BC16_arr;if(!M)return null;if(PS.arr){const c=M.toChain(PS.arr,patBarsOf);if(c.length===PS.song.length&&c.every((x,i)=>x===PS.song[i]))return PS.arr}PS.arr=M.fromSong(PS.song,patBarsOf);return PS.arr}
+function arrGet(){const M=window.BC16_arr;if(!M)return null;if(PS.arr){const c=M.toChain(PS.arr,patBarsOf);if(c.length===PS.song.length&&c.every((x,i)=>x===PS.song[i]))return PS.arr}PS.arr=M.resync(PS.arr,PS.song,patBarsOf);return PS.arr}
 function arrSet(a){const M=window.BC16_arr;if(!M)return{err:'The arrangement module is not loaded.'};const v=M.validate(a,{nPats:PS.pats.length});if(!v.ok)return{err:v.errors[0]};pushUndo();PS.arr=M.clone(a);PS.song=M.toChain(PS.arr,patBarsOf);dirty();try{renderSong();renderPats()}catch(e){}return{ok:true}}
 function ser(){const S=PS.srcs[PS.main]||{};return{v:1,app:'BeatChopperPadStudio',main:PS.main,mainLen:S.len,srcs:Object.keys(PS.srcs),
  chop:{mode:$('mode').value,bpm:$('bpm').value,sens:$('sens').value,minl:$('minl').value,maxl:$('maxl').value,manual:deep(manual)},
@@ -4277,7 +4331,7 @@ window.DBC_OS={
  padAudio:(b,j)=>{ensurePS();const p=PS.banks[b]&&PS.banks[b][j];if(!p||!ac)return null;const ab=padBuf(p);if(!ab)return null;const chs=[];for(let c=0;c<Math.min(2,ab.numberOfChannels);c++)chs.push(ab.getChannelData(c).slice());return{name:p.name,role:p.role||'',col:p.col,mode:p.mode,choke:p.choke||0,midi:p.midi,chs,sr:ab.sampleRate}},
  putAudio:(a,b,j)=>{ensurePS();if(!a||!a.chs||!a.chs[0]||!a.chs[0].length)return false;pushUndo();const nm=abSrc(a.chs,a.name);const q=mkPad(nm,[[0,a.chs[0].length]],a.name,a.role||'',{why:a.why||'Picked from the Pack Bar'});if(a.col)q.col=a.col;if(a.mode)q.mode=a.mode;if(a.choke!==undefined)q.choke=a.choke;if(a.midi!==undefined)q.midi=a.midi;PS.banks[b][j]=q;if(PS.prog==='chop')setProg('kit',true);dirty();renderAll();return true},
  hearAudio:a=>{ensurePS();if(!ac||!a||!a.chs||!a.chs[0])return false;resume();outN();try{if(PKSRC){PKSRC.stop()}}catch(e){}const bf=ac.createBuffer(a.chs.length,a.chs[0].length,a.sr||sr);a.chs.forEach((d,c)=>bf.copyToChannel(d,c));const so=ac.createBufferSource();so.buffer=bf;const g=ac.createGain();g.gain.value=.85;so.connect(g);g.connect(FX.mus);so.start();PKSRC=so;return true},
- rate:()=>sr,arr:()=>{ensurePS();const a=arrGet();return a?JSON.parse(JSON.stringify(a)):null},arrSet:a=>{ensurePS();return arrSet(a)},arrNote:()=>PS.arrNote||'',
+ rate:()=>sr,patInfo:()=>{ensurePS();return PS.pats.map(p=>({bars:p.bars,name:p.name||'',hits:p.ev.length}))},stop:()=>{ensurePS();if(TR.playing)stopT();try{uiT()}catch(e){}},arr:()=>{ensurePS();const a=arrGet();return a?JSON.parse(JSON.stringify(a)):null},arrSet:a=>{ensurePS();return arrSet(a)},arrNote:()=>PS.arrNote||'',
  putAudioMany:(list,b)=>{ensurePS();const ok=list.filter(x=>x&&x.a&&x.a.chs&&x.a.chs[0]&&x.a.chs[0].length);if(!ok.length)return 0;pushUndo();const B=emptyBank();ok.forEach(({j,a})=>{const nm=abSrc(a.chs,a.name);const q=mkPad(nm,[[0,a.chs[0].length]],a.name,a.role||'',{why:'Loaded from My Kits'});if(a.col)q.col=a.col;if(a.mode)q.mode=a.mode;if(a.choke!==undefined)q.choke=a.choke;if(a.midi!==undefined)q.midi=a.midi;B[j]=q});PS.banks[b]=B;if(PS.prog==='chop')setProg('kit',true);setBank(b);dirty();renderAll();return ok.length},
  putPad:(fb,fj,b,j)=>{ensurePS();const p=PS.banks[fb][fj];if(!p)return false;pushUndo();PS.banks[b][j]=deep(p);dirty();renderAll();return true},
  clear:(b,j)=>{ensurePS();if(!PS.banks[b][j])return;pushUndo();PS.banks[b][j]=null;dirty();renderAll()},
@@ -6436,6 +6490,105 @@ function wire(){const bt=$('hwPack');if(bt&&!bt._pk){bt._pk=1;bt.addEventListene
 window.BC16_pack={open,close,isOpen:()=>PK.open,state:()=>({cart:PK.cart,role:PK.role,q:PK.q,sel:PK.sel&&PK.sel.id,dest:PK.dest&&{...PK.dest},armed:PK.armed,auto:PK.auto,n:PK.shown?PK.shown.length:0,ranked:PK.ranked,nRanked:PK.nRanked,first:PK.shown&&PK.shown[0]&&PK.shown[0].role}),
  _kits:kitList,_clear:async()=>{const L=await kitList();for(const k of L)await kitDel(k.id)}};
 wire();setTimeout(wire,800);document.addEventListener('DOMContentLoaded',wire);
+})();
+
+</script>
+<script>
+/* BC-16 SONG WORKSTATION: the timeline view of the arrangement (js/arrangement.js).
+   Bar ruler, a section lane, one lane per track, clips you tap to select, a playhead that follows the scheduler.
+   Everything is a tap: no drag is needed. Every change goes through DBC_OS.arrSet, so it is validated and is one UNDO step,
+   and the scheduler keeps playing the same chain the arrangement produces. */
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const M=()=>window.BC16_arr,API=()=>window.DBC_OS;
+const SW={bw:44,sel:null,selSec:null,brush:null,sig:'',msg:''};
+const NAMES=['Intro','Verse','Hook','Bridge','Outro'];
+const hue=p=>'hsl('+((p*47)%360)+',62%,46%)';
+let pats=[];
+const pbars=p=>pats[p]?pats[p].bars:2;
+const pname=p=>'P'+(p+1)+(pats[p]&&pats[p].name?' '+pats[p].name:'');
+function say(t){SW.msg=t;const e=$('swMsg');if(e)e.textContent=t}
+function mount(){const card=$('psSongCard');if(!card||$('swBox'))return!!$('swBox');
+ const box=document.createElement('div');box.id='swBox';box.setAttribute('aria-label','Song workstation');
+ box.innerHTML='<div class="swHead"><b>SONG WORKSTATION</b><span id="swLen"></span></div>'+
+ '<div class="swBar"><button id="swPlay" class="pri" type="button" aria-label="Play the song from the start">▶ PLAY</button><button id="swStop" type="button" aria-label="Stop">■</button><button id="swAdd" type="button" aria-label="Add the current pattern as a part at the end">+ PART</button><button id="swUndo" type="button">UNDO</button><span class="swZ"><button id="swZm" type="button" aria-label="Zoom out">−</button><button id="swZp" type="button" aria-label="Zoom in">+</button></span></div>'+
+ '<div class="swPal" id="swPal" aria-label="Pattern brush"></div>'+
+ '<div class="swWrap"><div class="swHdrs" id="swHdrs"></div><div class="swScroll" id="swScroll"><div class="swGrid" id="swGrid"></div></div></div>'+
+ '<div class="swInsp" id="swInsp"></div><p id="swMsg" role="status"></p>';
+ card.insertBefore(box,card.children[1]||null);
+ box.addEventListener('click',onClick);return true}
+function ctx(){const A=API();if(!A||!A.ready||!A.ready())return null;pats=A.patInfo();return{arr:A.arr(),song:A.song()}}
+function commit(res,okMsg){if(res.err){say(res.err);return false}const r=API().arrSet(res.arr);if(r.err){say(r.err);return false}if(okMsg)say(okMsg);render(true);return true}
+function render(force){if(!mount())return;const c=ctx();const hd=$('swHdrs'),gr=$('swGrid');
+ if(!c){hd.innerHTML='';gr.innerHTML='<p class="swEmpty">Load a song first. Then build its arrangement here.</p>';$('swInsp').textContent='';$('swPal').innerHTML='';return}
+ const a=c.arr,sig=JSON.stringify([a,pats.map(p=>p.bars+p.name),SW.bw,SW.sel,SW.selSec,SW.brush]);if(!force&&sig===SW.sig)return;SW.sig=sig;
+ if(SW.sel&&!a.clips.find(x=>x.id===SW.sel))SW.sel=null;if(SW.selSec&&!a.sections.find(x=>x.id===SW.selSec))SW.selSec=null;
+ const bars=Math.max(16,M().totalBars(a)+8),W=bars*SW.bw,H=44,SH=30,RH=24;
+ $('swLen').textContent=M().totalBars(a)+' bars · '+a.clips.filter(x=>a.tracks.find(t=>t.id===x.track&&t.kind==='pat')).length+' parts';
+ $('swPal').innerHTML='<span class="swPl">BRUSH</span>'+pats.map((p,i)=>'<button type="button" data-brush="'+i+'" class="'+(SW.brush===i?'on':'')+'" style="--h:'+hue(i)+'">P'+(i+1)+'<small>'+p.bars+' bar'+(p.bars>1?'s':'')+(p.hits?'':' · empty')+'</small></button>').join('');
+ let h='<div class="swH" style="height:'+RH+'px"></div><div class="swH" style="height:'+SH+'px">SECTIONS</div>';
+ a.tracks.forEach(t=>{h+='<div class="swH trk" style="height:'+H+'px"><span>'+esc(t.name)+'</span><button type="button" data-mute="'+t.id+'" class="'+(t.mute?'on':'')+'" aria-label="Mute '+esc(t.name)+'">M</button><button type="button" data-solo="'+t.id+'" class="'+(t.solo?'on':'')+'" aria-label="Solo '+esc(t.name)+'">S</button></div>'});
+ hd.innerHTML=h;
+ let g='<div class="swRow ruler" style="height:'+RH+'px;width:'+W+'px">';for(let b=0;b<bars;b++)g+='<i style="left:'+b*SW.bw+'px;width:'+SW.bw+'px" class="'+(b%4===0?'q':'')+'">'+(b%4===0||SW.bw>=40?b+1:'')+'</i>';g+='</div>';
+ g+='<div class="swRow sec" data-lane="sec" style="height:'+SH+'px;width:'+W+'px">'+a.sections.map(s=>'<button type="button" class="swS'+(SW.selSec===s.id?' sel':'')+'" data-sec="'+s.id+'" style="left:'+s.start*SW.bw+'px;width:'+(s.len*SW.bw-2)+'px">'+esc(s.name)+'</button>').join('')+'</div>';
+ a.tracks.forEach(t=>{g+='<div class="swRow lane'+(t.mute?' mut':'')+'" data-lane="'+t.id+'" style="height:'+H+'px;width:'+W+'px">'+a.clips.filter(x=>x.track===t.id).map((x,i)=>{const lab=t.kind==='pat'?pname(x.pat):esc(x.src||'audio');return'<button type="button" class="swC'+(SW.sel===x.id?' sel':'')+'" data-clip="'+x.id+'" style="left:'+x.start*SW.bw+'px;width:'+(x.len*SW.bw-2)+'px;--h:'+(t.kind==='pat'?hue(x.pat):'#667')+'"><b>'+lab+'</b><small>'+x.len+' bar'+(x.len>1?'s':'')+'</small></button>'}).join('')+'</div>'});
+ g+='<div class="swHead2" id="swPH" hidden></div>';gr.innerHTML=g;gr.style.width=W+'px';gr.style.setProperty('--bw',SW.bw+'px');
+ insp(a)}
+function insp(a){const e=$('swInsp');const c=SW.sel&&a.clips.find(x=>x.id===SW.sel),s=SW.selSec&&a.sections.find(x=>x.id===SW.selSec);
+ if(c){const L=pbars(c.pat),reps=Math.max(1,Math.round(c.len/L));
+  e.innerHTML='<div class="swI"><b>'+pname(c.pat)+'</b> · bars '+(c.start+1)+'–'+(c.start+c.len)+' · plays '+reps+'×</div><div class="swIb">'+
+  '<button data-a="mvl" type="button" aria-label="Move one bar earlier">◀ BAR</button><button data-a="mvr" type="button" aria-label="Move one bar later">BAR ▶</button>'+
+  '<button data-a="shorter" type="button">− REPEAT</button><button data-a="longer" type="button">+ REPEAT</button>'+
+  '<button data-a="pprev" type="button">‹ PATTERN</button><button data-a="pnext" type="button">PATTERN ›</button>'+
+  '<button data-a="split" type="button">SPLIT</button><button data-a="dup" type="button">DUPLICATE</button><button data-a="sect" type="button">MAKE SECTION</button>'+
+  '<button data-a="from" type="button" class="pri">▶ FROM HERE</button><button data-a="del" type="button" class="dng">REMOVE</button></div>'}
+ else if(s){e.innerHTML='<div class="swI"><b>'+esc(s.name)+'</b> · bars '+(s.start+1)+'–'+(s.start+s.len)+'</div><div class="swIb"><input id="swSn" type="text" maxlength="24" value="'+esc(s.name)+'" aria-label="Section name"><button data-a="rename" type="button">RENAME</button>'+NAMES.map(n=>'<button data-a="nm:'+n+'" type="button">'+n+'</button>').join('')+'<button data-a="sfrom" type="button" class="pri">▶ FROM HERE</button><button data-a="sdel" type="button" class="dng">REMOVE SECTION</button></div>'}
+ else e.innerHTML='<div class="swI">Tap a part to edit it. Pick a BRUSH pattern, then tap an empty spot on the lane to place it. + ADD PART adds the current pattern at the end.</div>'}
+function selClip(a){return SW.sel&&a.clips.find(x=>x.id===SW.sel)}
+function patTrack(a){return a.tracks.find(t=>t.kind==='pat')}
+function onClick(e){const b=e.target.closest('button');const A=API();const c=ctx();
+ if(!b){const lane=e.target.closest('.swRow[data-lane]');if(lane&&c){const rect=lane.getBoundingClientRect(),bar=Math.floor((e.clientX-rect.left)/SW.bw);laneTap(c.arr,lane.dataset.lane,bar)}return}
+ if(!c)return;const a=c.arr,d=b.dataset;
+ if(b.id==='swPlay'){if(!c.song.list.length){say('Add a part first.');return}A.playSong(0);say('Playing the song from the start.');return}
+ if(b.id==='swStop'){A.stop();say('Stopped.');return}
+ if(b.id==='swUndo'){A.undo();render(true);return}
+ if(b.id==='swZm'){SW.bw=Math.max(18,SW.bw-8);render(true);return}if(b.id==='swZp'){SW.bw=Math.min(90,SW.bw+8);render(true);return}
+ if(b.id==='swAdd'){const t=patTrack(a),p=A.pat();const end=a.clips.filter(x=>x.track===t.id).reduce((m,x)=>Math.max(m,x.start+x.len),0);const r=M().addClip(a,{track:t.id,start:end,len:pbars(p),pat:p});if(commit(r,'Added '+pname(p)+' at bar '+(end+1)+'.'))SW.sel=r.id;render(true);return}
+ if(d.brush!==undefined){SW.brush=SW.brush===+d.brush?null:+d.brush;if(SW.brush!=null){A.hear&&0;say('Brush: '+pname(SW.brush)+'. Tap an empty spot on the lane to place it.')}render(true);return}
+ if(d.mute){commit(M().setTrack(a,d.mute,{mute:!a.tracks.find(t=>t.id===d.mute).mute}),'Track '+(a.tracks.find(t=>t.id===d.mute).mute?'unmuted.':'muted: the song plays from the next live track, or is silent.'));return}
+ if(d.solo){commit(M().setTrack(a,d.solo,{solo:!a.tracks.find(t=>t.id===d.solo).solo}),'');return}
+ if(d.clip){SW.sel=SW.sel===d.clip?null:d.clip;SW.selSec=null;render(true);if(SW.sel)$('swInsp').scrollIntoView({block:'nearest'});return}
+ if(d.sec){SW.selSec=SW.selSec===d.sec?null:d.sec;SW.sel=null;render(true);if(SW.selSec)$('swInsp').scrollIntoView({block:'nearest'});return}
+ if(d.a)act(a,d.a)}
+function laneTap(a,lane,bar){if(lane==='sec'){const L=4;const r=M().addSection(a,NAMES[a.sections.length%NAMES.length],bar,L);if(commit(r,'Section added. Tap it to rename.')){}return}
+ const t=a.tracks.find(x=>x.id===lane);if(!t||t.kind!=='pat'){say('Audio parts arrive with the sound tracks.');return}
+ if(SW.brush==null){SW.sel=null;SW.selSec=null;say('Pick a BRUSH pattern first, then tap here.');render(true);return}
+ const r=M().addClip(a,{track:lane,start:Math.max(0,bar),len:pbars(SW.brush),pat:SW.brush});if(commit(r,'Placed '+pname(SW.brush)+' at bar '+(bar+1)+'.'))SW.sel=r.id,render(true)}
+function act(a,k){const A=API(),c=selClip(a),s=SW.selSec&&a.sections.find(x=>x.id===SW.selSec);
+ if(s){if(k==='rename'){const v=$('swSn').value.trim();if(!v){say('Type a name.');return}commit(M().renameSection(a,s.id,v),'Renamed.');return}
+  if(k.startsWith('nm:')){commit(M().renameSection(a,s.id,k.slice(3)),'Renamed to '+k.slice(3)+'.');return}
+  if(k==='sdel'){SW.selSec=null;commit(M().removeSection(a,s.id),'Section removed. The parts under it are untouched.');return}
+  if(k==='sfrom'){const i=M().chainIndexAtBar(a,s.start,pbars);A.playSong(i);say('Playing from '+s.name+'.');return}return}
+ if(!c)return;const L=pbars(c.pat),reps=Math.max(1,Math.round(c.len/L));
+ if(k==='mvl')commit(M().moveClip(a,c.id,c.start-1),'Moved one bar earlier.');
+ else if(k==='mvr')commit(M().moveClip(a,c.id,c.start+1),'Moved one bar later.');
+ else if(k==='shorter'){if(reps<=1){say('Already one pass. Use REMOVE to take it out.');return}commit(M().resizeClip(a,c.id,(reps-1)*L),'Plays '+(reps-1)+'×.')}
+ else if(k==='longer')commit(M().resizeClip(a,c.id,(reps+1)*L),'Plays '+(reps+1)+'×.');
+ else if(k==='pprev'||k==='pnext'){const n=pats.length,np=(c.pat+(k==='pnext'?1:n-1))%n;commit(M().setPat(a,c.id,np,pbars),'Now '+pname(np)+'.');if(A.hear)0}
+ else if(k==='split'){if(reps<2){say('Split needs a part that repeats at least twice. Use + REPEAT first.');return}commit(M().splitClip(a,c.id,c.start+Math.floor(reps/2)*L),'Split into two parts.')}
+ else if(k==='dup'){const r=M().dupClip(a,c.id);if(commit(r,'Duplicated.')&&r.id)SW.sel=r.id;render(true)}
+ else if(k==='sect'){const r=M().addSection(a,NAMES[a.sections.length%NAMES.length],c.start,c.len);if(r.err){say('That space already has a section.');return}commit(r,'Section made. Tap it to rename.')}
+ else if(k==='from'){const i=M().chainIndexAtBar(a,c.start,pbars);A.playSong(i);say('Playing from bar '+(c.start+1)+'.')}
+ else if(k==='del'){SW.sel=null;commit(M().ripple(a,c.id),'Part removed and the ones after it moved up. UNDO brings it back.')}}
+/* playhead */
+function head(){const box=$('swBox');if(!box||!box.offsetParent)return;const A=API();if(!A||!A.ready||!A.ready())return;const ph=$('swPH');if(!ph)return;
+ if(!A.playing()||!A.song().mode||A.song().pos<0){ph.hidden=true;box.classList.remove('live');return}
+ const a=A.arr(),pos=A.song().pos,bar=M().barOfChain(a,pos,pbars)+Math.min(.999,A.pos())*pbars(A.song().list[pos]);ph.hidden=false;ph.style.left=bar*SW.bw+'px';box.classList.add('live');
+ const sc=$('swScroll');if(sc){const x=bar*SW.bw;if(x<sc.scrollLeft+10||x>sc.scrollLeft+sc.clientWidth-40)sc.scrollLeft=Math.max(0,x-60)}}
+setInterval(()=>{try{render(false);head()}catch(e){}},200);
+window.BC16_songws={render:()=>render(true),state:()=>({...SW})};
+document.addEventListener('DOMContentLoaded',()=>setTimeout(mount,500));
 })();
 
 </script>

@@ -12,6 +12,7 @@ const m2=A.migrate(a0,[9,9],pb);ok(eq(A.toChain(m2.arr,pb),[0,0,1,0,2]),'a saved
 const fut=Object.assign(A.clone(a0),{v:9});const mf=A.migrate(fut,[0,1,2],pb);ok(eq(A.toChain(mf.arr,pb),[0,1,2])&&/newer/.test(mf.note),'a newer version falls back to the song and says so');
 const bad=A.clone(a0);bad.clips[1].start=0;const mb=A.migrate(bad,[0,1],pb);ok(eq(A.toChain(mb.arr,pb),[0,1])&&/damaged/.test(mb.note),'a damaged arrangement is rebuilt and says so');
 ok(!A.validate(null).ok&&!A.validate({}).ok&&!A.validate({v:2,tracks:[],clips:[],sections:[]}).ok,'validate rejects junk without throwing');
+ok(A.VERSION===2&&A.empty().v===2,'VERSION is exported and matches empty()');
 // edits
 let r=A.addClip(A.empty(),{track:'t1',start:0,len:4,pat:2});ok(r.arr&&r.id,'addClip');let a=r.arr;
 r=A.addClip(a,{track:'t1',start:2,len:2,pat:1});ok(r.err&&/taken/.test(r.err),'addClip refuses an overlap with a plain message');
@@ -35,6 +36,15 @@ const soloed=A.setTrack(t2,t.id,{solo:true}).arr;ok(eq(A.toChain(soloed,pb),[5])
 ok(eq(A.toChain(A.setTrack(a,'t1',{mute:true}).arr,pb),[]),'everything muted gives an empty chain');
 // where to start
 const c3=A.fromSong([0,1,2,3],pb);ok(A.chainIndexAtBar(c3,0,pb)===0&&A.chainIndexAtBar(c3,2,pb)===1&&A.chainIndexAtBar(c3,4,pb)===2&&A.chainIndexAtBar(c3,8,pb)===3,'chainIndexAtBar maps a bar to a chain position');
+// setPat and barOfChain
+const sp=A.fromSong([0,1,2],pb);const c1=sp.clips[0].id;let q=A.setPat(sp,c1,6,pb);ok(q.err&&/next part/.test(q.err),'setPat to a longer pattern that would collide is refused');
+q=A.setPat(sp,sp.clips[2].id,6,pb);ok(q.arr&&q.arr.clips[2].len===8&&A.validate(q.arr).ok,'setPat on the last clip takes the new length');
+const rp=A.addClip(A.empty(),{track:'t1',start:0,len:4,pat:0}).arr;q=A.setPat(rp,rp.clips[0].id,3,pb);ok(q.arr&&q.arr.clips[0].len===2&&eq(A.toChain(q.arr,pb),[3,3]),'setPat keeps the number of repeats');
+const bc=A.fromSong([0,1,2,3],pb);ok([0,1,2,3].every(i=>A.chainIndexAtBar(bc,A.barOfChain(bc,i,pb),pb)===i),'barOfChain inverts chainIndexAtBar');ok(A.barOfChain(rep,2,pb)===4,'barOfChain counts repeats inside a long clip');
+// resync keeps sections and other tracks when the song list is edited the old way
+let rs=A.fromSong([0,1,2],pb);rs=A.addSection(rs,'Hook',0,4).arr;const tr=A.addTrack(rs,'audio','VOX');rs=tr.arr;rs=A.addClip(rs,{track:tr.id,start:0,len:2,src:'x'}).arr;
+const rs2=A.resync(rs,[0,1,2,3],pb);ok(eq(A.toChain(rs2,pb),[0,1,2,3])&&rs2.sections.length===1&&rs2.clips.some(c=>c.src==='x')&&A.validate(rs2).ok,'resync keeps sections and the audio track, and the chain matches the new song');
+ok(A.validate(A.resync(null,[1,2],pb)).ok&&eq(A.toChain(A.resync(A.setTrack(rs,'t1',{mute:true}).arr,[5],pb),pb),[5]),'resync copes with no arrangement and with a muted driving track');
 // survives JSON
 ok(eq(JSON.parse(JSON.stringify(a)),a)&&A.validate(JSON.parse(JSON.stringify(a))).ok,'round-trips through JSON');
 // ids never repeat after many edits

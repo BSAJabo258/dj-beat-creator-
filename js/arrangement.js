@@ -73,6 +73,17 @@ function addTrack(a,kind,name){const b=clone(a);if(kind!=='pat'&&kind!=='audio')
 /* where in the chain does a bar start? (for “play from here”) */
 function chainIndexAtBar(a,bar,patBars){const solo=a.tracks.some(t=>t.solo&&t.kind==='pat'),t=patTracks(a).filter(x=>!x.mute&&(!solo||x.solo))[0];if(!t)return 0;let i=0;
  for(const c of clipsOn(a,t.id)){if(c.pat==null)continue;const L=barsOf(patBars,c.pat),n=Math.max(1,Math.round(c.len/L));if(bar<end(c))return i+Math.min(n-1,Math.floor(Math.max(0,bar-c.start)/L));i+=n}return Math.max(0,i-1)}
-const API={VERSION,empty,fromSong,toChain,validate,migrate,addClip,moveClip,resizeClip,splitClip,deleteClip,dupClip,ripple,addSection,renameSection,removeSection,setTrack,addTrack,chainIndexAtBar,totalBars,clone};
+/* change which pattern a clip plays, keeping the same number of repeats (so the length follows the new pattern) */
+function setPat(a,id,pat,patBars){const c=a.clips.find(x=>x.id===id);if(!c)return fail('No such clip.');if(!(pat>=0))return fail('Pick a pattern.');
+ const oldL=c.pat!=null?barsOf(patBars,c.pat):1,reps=Math.max(1,Math.round(c.len/oldL)),len=reps*barsOf(patBars,pat);
+ if(!fits(a,c.track,c.start,len,id))return fail('The longer pattern would run into the next part.');const b=clone(a),d=b.clips.find(x=>x.id===id);d.pat=pat;d.len=len;return{arr:b}}
+/* the bar where chain position i starts (the inverse of chainIndexAtBar) */
+function barOfChain(a,idx,patBars){const solo=a.tracks.some(t=>t.solo&&t.kind==='pat'),t=patTracks(a).filter(x=>!x.mute&&(!solo||x.solo))[0];if(!t)return 0;let i=0;
+ for(const c of clipsOn(a,t.id)){if(c.pat==null)continue;const L=barsOf(patBars,c.pat),n=Math.max(1,Math.round(c.len/L));if(idx<i+n)return c.start+(idx-i)*L;i+=n}return totalBars(a)}
+/* the song list was changed by an older editing tool: rebuild the clips that drive the chain, but keep the sections, the other tracks and their clips */
+function resync(old,song,patBars){if(!old||old.v!==VERSION)return fromSong(song,patBars);const b=clone(old),solo=b.tracks.some(t=>t.solo&&t.kind==='pat');
+ let t=b.tracks.filter(x=>x.kind==='pat'&&!x.mute&&(!solo||x.solo))[0];if(!t){t=b.tracks.find(x=>x.kind==='pat');if(!t)return fromSong(song,patBars);t.mute=false}
+ b.clips=b.clips.filter(c=>c.track!==t.id);let at=0;(song||[]).forEach(p=>{if(!(p>=0))return;const L=barsOf(patBars,p);b.clips.push({id:nextId(b,'c'),track:t.id,start:at,len:L,pat:p});at+=L});return b}
+const API={VERSION,resync,setPat,barOfChain,empty,fromSong,toChain,validate,migrate,addClip,moveClip,resizeClip,splitClip,deleteClip,dupClip,ripple,addSection,renameSection,removeSection,setTrack,addTrack,chainIndexAtBar,totalBars,clone};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.BC16_arr=API;
 })(typeof window!=='undefined'?window:globalThis);
