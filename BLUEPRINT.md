@@ -214,7 +214,7 @@ Every screen, button and feature is judged against these. If a feature breaks on
 | Stage | Unit | What it does now |
 |-------|------|------------------|
 | 01 SOURCE | **Tape Deck TD-1** | Load song / demo, analysis readout, RESUME last project |
-| | **Pack Factory PF-1** | AI sample packs, 34 genres × 8 pack types, device library, LOAD & CHOP, PRO PACK |
+| | **Drum Lab DL-1** (was Pack Factory PF-1, removed in 2.6.4-beta) | Local drum patterns (planned), device library, LOAD & CHOP, PRO PACK |
 | | **Pack Store PS-3** | Free starter packs, PRO/STUDIO plans, license keys, premium catalog |
 | 02 SAMPLE | **Sampler CS-1** | Waveform, cuts, method/sensitivity/shortest/longest, pads follow cuts |
 | | **Slice Brain SX-1** | 7 chop recipes, recommendation, every cut scored (grid/punch/clean), merge cuts, best-of kit |

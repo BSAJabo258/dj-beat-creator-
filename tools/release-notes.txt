@@ -1,1 +1,2 @@
+2.6.4-beta: Pack Factory removed (no music API, no key, no credits); DRUM LAB page, your saved library kept.
 Studio floor, full-screen Drum Machine / Sampler / Song Builder, loop-tight slicing, self-update.

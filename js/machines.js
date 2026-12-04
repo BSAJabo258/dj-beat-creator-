@@ -25,7 +25,7 @@ const M=[
  {id:'td1',m:'TD-1',n:'TAPE DECK',zone:'SOURCE',look:'reel',pages:[['start','LOAD']],free:1},
  {id:'sb16',m:'SB-16',n:'SONG BUILDER',zone:'PRODUCTION',look:'screen',full:1,pages:[['build','BUILD'],['song','ORDER & EXPORT'],['arrange','AUTO PRODUCER']],deck:'PART PADS'},
  {id:'bb9',m:'BB-9',n:'BEAT BRAIN',zone:'PRODUCTION',look:'matrix',pages:[['brain','WRITE']]},
- {id:'pf1',m:'PF-1',n:'SOUND LIBRARY',fl:'LIBRARY',zone:'SOURCE',look:'carts',pages:[['factory','PACK FACTORY'],['store','PACK STORE']],free:1},
+ {id:'pf1',m:'PF-1',n:'SOUND LIBRARY',fl:'LIBRARY',zone:'SOURCE',look:'carts',pages:[['factory','DRUM LAB'],['store','PACK STORE']],free:1},
  {id:'cs1',m:'CS-1',n:'SAMPLER',zone:'SAMPLE',look:'crt',full:1,pages:[['chop','CHOP'],['slicer','ANALYSE'],['sounds','LIBRARY'],['parts','STEMS'],['groups','SORT']],deck:'CHOP KEYS'},
  {id:'pm16',m:'PM-16',n:'DRUM MACHINE',zone:'INSTRUMENTS',look:'pads',full:1,pages:[['pads','PADS']],
   modes:[{l:'KNOBS & FN',k:'side',act:()=>document.body.classList.toggle('dkSide'),on:()=>document.body.classList.contains('dkSide')},{l:'BUILD KIT',k:'bld',act:()=>{if(window.BC16_build)BC16_build.open()},on:()=>!!(window.BC16_build&&BC16_build.isOpen())},{sep:1},{l:'ARRANGE',k:'arr',act:tap('#psPadCard .mb','Arrange'),on:isOn('#psPadCard .mb','Arrange')},
