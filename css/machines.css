@@ -657,3 +657,8 @@ body.pkOn #machKeys,body.pkOn #custBar{visibility:visible}
 #swBox .swH.trk{align-content:flex-start}
 #swBox .swH.trk button{box-sizing:border-box;width:25px;min-width:25px}
 #swBox .swH.trk button{width:25px!important;min-width:25px!important;padding:0!important}
+
+/* Dropdown hardening: native option popups must never render black-on-black */
+select{color-scheme:dark}
+select option,select optgroup{background:#1b1d22;color:#f2f2f0}
+select option:checked{background:#3a3f4a;color:#fff}
