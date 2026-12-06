@@ -61,23 +61,36 @@ function generate(o){o=o||{};const a=A(),sty=STY[o.style]?o.style:'dark',S=STY[s
  for(let b=0;b<bars;b++){const deg=prog[b%prog.length],tri=triad(root,steps,deg,S.seventh,60),pcs=tri.map(m=>mod(m,12));const v=voice(prev,pcs,55,79)||tri;prev=v;chords.push({deg,notes:v,rootPc:mod(degreeMidi(root,steps,deg,0),12)})}
  const cpad=pl.chord,bpad=pl.bass,lpad=o.noLead?null:pl.lead;const croot=a.padRoot(cpad.b,cpad.j),broot=a.padRoot(bpad.b,bpad.j);
  used.push(cpad.b+':'+cpad.j,bpad.b+':'+bpad.j);if(lpad)used.push(lpad.b+':'+lpad.j);
- chords.forEach((c,b)=>{CH[S.chord](b).forEach(([t,d,vel])=>{c.notes.forEach(m=>events.push({t:b*4+t,b:cpad.b,p:cpad.j,v:Math.min(1,.55*vel+.12+r()*.06),st:m-croot,d}))})});
+ const P=Object.assign({chord:true,bass:true,lead:true},o.parts||{});
+ if(P.chord)chords.forEach((c,b)=>{CH[S.chord](b).forEach(([t,d,vel])=>{c.notes.forEach(m=>events.push({t:b*4+t,b:cpad.b,p:cpad.j,v:Math.min(1,.55*vel+.12+r()*.06),st:m-croot,d}))})});
  const bassLo=broot<40?30:40;
- chords.forEach((c,b)=>{let m=c.rootPc;while(m<bassLo)m+=12;while(m>bassLo+11)m-=12;const last=b%4===3||b===bars-1;
+ if(P.bass)chords.forEach((c,b)=>{let m=c.rootPc;while(m<bassLo)m+=12;while(m>bassLo+11)m-=12;const last=b%4===3||b===bars-1;
   bassPat(S.bass,b,last,r).forEach(([t,d,vel],i)=>{let n=m;if(last&&i>=2)n=m+(i===3?7:0);events.push({t:b*4+t,b:bpad.b,p:bpad.j,v:.8*vel,st:n-broot,d})})});
- if(lpad){const lroot=a.padRoot(lpad.b,lpad.j);melody(root,steps,chords.map(c=>c.notes),bars,sty,r).forEach(n=>events.push({t:n.t,b:lpad.b,p:lpad.j,v:Math.min(1,n.v*.8),st:n.m-lroot,d:n.d}))}
+ if(lpad&&P.lead){const lroot=a.padRoot(lpad.b,lpad.j);melody(root,steps,chords.map(c=>c.notes),bars,sty,r).forEach(n=>events.push({t:n.t,b:lpad.b,p:lpad.j,v:Math.min(1,n.v*.8),st:n.m-lroot,d:n.d}))}
  const n=a.writeNotes(pat,events,{replacePads:used});
  return{ok:true,n,pat,bars,style:sty,seed,prog:chords.map(c=>c.deg),chord:cpad.name,bass:bpad.name,lead:lpad&&lpad.name,keyPc:root,chords:chords.map(c=>c.notes)}}
+/* ---- whole song: each named section gets the parts that fit it, same key, progression and seed ---- */
+const SEC=[[/intro/i,{chord:true,bass:false,lead:false}],[/verse/i,{chord:true,bass:true,lead:false}],[/hook|chorus/i,{chord:true,bass:true,lead:true}],[/bridge/i,{chord:true,bass:false,lead:true}],[/outro/i,{chord:true,bass:false,lead:false}]];
+async function songAll(o){o=o||{};const a=A(),sty=STY[o.style]?o.style:'dark',seed=o.seed||1;let pats=a.pats().filter(p=>p.name);
+ if(!pats.length)return{ok:false,why:'Build a song first (BUILD page), so the sections have names.'};
+ if(!plan(sty).chord||!plan(sty).bass){if(window.BC16_inst)await BC16_inst.addAll()}
+ const prog=PROG[sty][Math.floor(rng(seed*2654435761)()*PROG[sty].length)],done=[];
+ for(let k=0;k<pats.length;k++){const p=pats[k],rule=SEC.find(r=>r[0].test(p.name)),parts=rule?rule[1]:{chord:true,bass:true,lead:false};
+  const r=generate({style:sty,seed,pat:p.i,prog,parts});if(!r.ok)return r;done.push({pat:p.i,name:p.name,parts:Object.keys(parts).filter(x=>parts[x]),n:r.n})}
+ let tex=null;if(window.BC16_tex&&o.texture!==false){tex=[];for(let k=0;k<pats.length;k++){const p=pats[k],next=pats[k+1],hookNext=next&&/hook|chorus/i.test(next.name),first=k===0;
+   const r=await BC16_tex.generate({pat:p.i,forceImpact:!first,impact:!first,riser:!!hookNext,dust:true});tex.push({pat:p.i,ok:r.ok})}}
+ return{ok:true,done,tex,style:sty,seed}}
 /* ---- UI (a section in the INSTRUMENTS sheet) ---- */
 function ui(){const card=document.querySelector('#inBox .inCard');if(!card||$('hmBox'))return;const d=document.createElement('div');d.id='hmBox';
- d.innerHTML='<div class="hmHd"><b>WRITE CHORDS + BASS + MELODY</b><small>Into the current pattern, in the song\'s key. Only the pads it plays are replaced.</small></div><div class="hmRow"><select id="hmSty" aria-label="Style">'+Object.keys(STY).map(k=>'<option value="'+k+'">'+STY[k].name+'</option>').join('')+'</select><button class="kpb on" id="hmGo">WRITE</button><button class="kpb sm" id="hmAgain">ANOTHER TAKE</button></div><div id="hmOut" role="status"></div>';
+ d.innerHTML='<div class="hmHd"><b>WRITE CHORDS + BASS + MELODY</b><small>Into the current pattern, in the song\'s key. Only the pads it plays are replaced.</small></div><div class="hmRow"><select id="hmSty" aria-label="Style">'+Object.keys(STY).map(k=>'<option value="'+k+'">'+STY[k].name+'</option>').join('')+'</select><button class="kpb on" id="hmGo">WRITE</button><button class="kpb sm" id="hmAgain">ANOTHER TAKE</button><button class="kpb" id="hmSong" title="Every named section gets the parts that fit it">WRITE WHOLE SONG</button></div><div id="hmOut" role="status"></div>';
  card.insertBefore(d,card.querySelector('.inFoot'));let seed=1;
  const run=async again=>{const out=$('hmOut');out.textContent='Writing…';const a=A();let pl=plan($('hmSty').value);
   if(!pl.chord||!pl.bass){if(window.BC16_inst){const r=await BC16_inst.addAll();if(!r){out.textContent='No free pads for the instruments. Clear a bank first.';return}}}
   if(again)seed++;const r=generate({style:$('hmSty').value,seed});
   out.textContent=r.ok?('Wrote '+r.n+' notes to P'+(r.pat+1)+': '+r.chord+' chords, '+r.bass+' bass'+(r.lead?', '+r.lead+' melody':'')+'. Press play. UNDO takes it back.'):r.why;
   if(r.ok&&window.BC16_keys&&BC16_keys.isOpen())try{BC16_keys.smart()}catch(e){}};
- d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='hmGo')run(false);if(b.id==='hmAgain')run(true)})}
+ d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='hmSong'){$('hmOut').textContent='Writing every section…';songAll({style:$('hmSty').value,seed}).then(r=>{$('hmOut').textContent=r.ok?('Wrote '+r.done.length+' sections: '+r.done.map(x=>x.name).join(', ')+'. Press play on SONG.'):r.why})}
+  if(b.id==='hmGo')run(false);if(b.id==='hmAgain')run(true)})}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#kpInst'))setTimeout(ui,50)});
-window.BC16_harm={generate,plan,_voice:voice,_triad:triad,_styles:Object.keys(STY),ui};
+window.BC16_harm={songAll,generate,plan,_voice:voice,_triad:triad,_styles:Object.keys(STY),ui};
 })();

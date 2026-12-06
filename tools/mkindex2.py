@@ -108,6 +108,7 @@ html=f'''<!DOCTYPE html>
 <script src="js/smartrender.js"></script>
 <script src="js/instruments.js"></script>
 <script src="js/harmony.js"></script>
+<script src="js/texture.js"></script>
 <script src="js/workstation.js"></script>
 <script src="js/soundboard.js"></script>
 <script src="js/build.js"></script>

@@ -1208,7 +1208,7 @@ window.DBC_OS={
  loadKit:(name,b)=>{ensurePS();const k=(LS.get(KITKEY())||{})[name];if(!k)return false;pushUndo();PS.banks[b]=deep(k);setProg('kit',true);setBank(b);dirty();renderAll();return true},
  delKit:name=>{const all=LS.get(KITKEY())||{};delete all[name];LS.set(KITKEY(),all)},
  prog:()=>PS.prog,setProg:p=>{ensurePS();setProg(p,true)},
- pats:()=>{ensurePS();return PS.pats.map((p,i)=>({i,bars:p.bars,hits:p.ev.length,ev:p.ev.map(e=>({t:e.t,b:e.b,p:e.p,ci:e.ci,pg:e.pg}))}))},
+ pats:()=>{ensurePS();return PS.pats.map((p,i)=>({i,bars:p.bars,name:p.name||'',hits:p.ev.length,ev:p.ev.map(e=>({t:e.t,b:e.b,p:e.p,ci:e.ci,pg:e.pg}))}))},
  pat:()=>{ensurePS();return curPat()},queued:()=>TR.next,playing:()=>!!TR.playing,rec:()=>!!TR.rec,
  pos:()=>{if(!TR.playing||!TR.seg)return 0;const nb=beatNow()-TR.seg.start;return Math.max(0,(nb%TR.seg.len)/TR.seg.len)},
  selPat:i=>{ensurePS();selPat(clamp(i,0,7));renderPats()},
