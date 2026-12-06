@@ -145,8 +145,22 @@ async function onClick(e){const b=e.target.closest('button');if(!b)return;const 
    S.msg='Saved '+saved+' sounds to MY KITS in the Pack Bar, one kit per bank. They work in any project.'+(note.bad?' '+note.bad+' files could not be decoded.':'')}
  }catch(er){S.msg='Import failed: '+(er.message||er)}
  S.busy=false;view()}
+/* ingest: parse + sort + decode + save to MY KITS (one saved kit per bank). Needs no song. */
+async function ingest(files,prog){prog=prog||(()=>{});const out={kits:0,sounds:0,bad:0,names:[]};files=[...files];if(!files.length)return out;
+ const found=[];let root='KIT';
+ for(const f of files){const rel=f.webkitRelativePath||f.name;
+  if(/\.zip$/i.test(f.name)){if(f.size>400e6)throw new Error(f.name+' is over 400 MB. Unzip it and add the folder instead.');prog('Opening '+f.name+'…');await readZip(await f.arrayBuffer(),'',found,0)}
+  else if(AUD.test(f.name)){found.push({path:rel,bytes:new Uint8Array(await f.arrayBuffer())});if(f.webkitRelativePath)root=f.webkitRelativePath.split('/')[0]}}
+ if(!found.length)throw new Error('No sound files found (wav, mp3, aif, flac, ogg, m4a).');
+ found.forEach(f=>f.dur=estDur(f));
+ const rate=(A()&&A().ready&&A().ready())?A().rate():44100,note={bad:0},kits=groupKits(found,root).map(k=>({name:k.name,org:organize(k)}));
+ for(const k of kits){for(let n=0;n<k.org.banks.length;n++){prog('Sorting '+k.name+' · '+k.org.banks[n].label+'…');const L=await sounds(k.org.banks[n],rate,note);if(!L.length)continue;
+   const pads=L.map(({j,a})=>({j,name:a.name,role:a.role,col:a.col,mode:a.mode,choke:a.choke,midi:a.midi,bpm:a.bpm,lb:a.lb,chs:a.chs,sr:a.sr}));
+   if(await kitPut({id:'k'+Date.now()+n+Math.random().toString(36).slice(2,5),name:k.name.toUpperCase()+' · '+k.org.banks[n].label,at:Date.now()+n,pads})){out.sounds+=L.length}}
+  out.kits++;out.names.push(k.name)}
+ out.bad=note.bad;return out}
 function open(){mount();S.kits=[];S.msg='';S.busy=false;box().hidden=false;document.body.classList.add('kiOpen');view();return true}
 function close(){const b=box();if(b)b.hidden=true;document.body.classList.remove('kiOpen')}
-window.BC16_import={open,close,take,state:()=>S,_tag:tagOf,_group:groupKits,_organize:organize,_readZip:readZip,_est:estDur};
+window.BC16_import={open,close,take,ingest,state:()=>S,_tag:tagOf,_group:groupKits,_organize:organize,_readZip:readZip,_est:estDur};
 })();
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#kfImp')&&window.BC16_import)BC16_import.open()});

@@ -20,7 +20,7 @@ const W={open:false,sel:null,lvl:'ess',par:'gain',fine:false,holds:new Map(),las
 /* ---------- build ---------- */
 function mount(){if($('wsFull'))return;const d=document.createElement('div');d.id='wsFull';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-label','Workstation');
  d.innerHTML=
- '<header class="wsBridge" id="wsBridge"><button class="wsb" id="wsExit" aria-label="Back to the studio">✕</button>'+
+ '<header class="wsBridge" id="wsBridge"><button class="wsb" id="wsExit" aria-label="Back to the studio">✕</button><button class="wsb" id="wsKits" title="Kit library">KITS</button>'+
  '<div class="wsCell wsProj"><small>PROJECT</small><b id="wsProj">—</b></div><div class="wsCell"><small>BANK</small><b id="wsBank">A</b></div>'+
  '<div class="wsCell"><small>TEMPO</small><b id="wsBpm">—</b></div><div class="wsCell"><small>TIME</small><b>4/4</b></div><div class="wsCell"><small>BAR · BEAT</small><b id="wsClk">–</b></div>'+
  '<div class="wsCell wsLeds"><i id="wsLp" title="Playing">PLAY</i><i id="wsLr" title="Recording">REC</i></div>'+
@@ -123,6 +123,7 @@ function assign(b,j){if(!window.BC16_pack){say('The Pack Bar is not loaded.');re
 function wire(d){
  d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(W.ctx&&!e.target.closest('#wsCtx'))closeCtx();return}const a=A();
   if(b.id==='wsExit')return close();
+  if(b.id==='wsKits'){if(window.BC16_kits)BC16_kits.open();return}
   if(b.id==='wsPlay'){if(!a.playing())document.getElementById('psPlay').click();return setTimeout(renderTr,60)}
   if(b.id==='wsStop'){document.getElementById('psStop').click();return setTimeout(renderTr,60)}
   if(b.id==='wsRec'){document.getElementById('psRec').click();return setTimeout(renderTr,60)}
