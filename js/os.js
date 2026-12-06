@@ -252,7 +252,7 @@ const TW={tiers:[{oct:2,i:0,vol:.9,hold:false,mute:false,stack:false},{oct:3,i:1
 const ZROW='zsxdcvgbhnjm,l.;/',QROW='q2w3er5t6y7ui9o0p';
 function buildTower(){const u=el('section',{id:'osTower',class:'unit'});
  u.innerHTML=plate('KEY TOWER','KT-3','osTower','<span class="pchip ro" id="twKey" data-help="twKey">KEY —</span>')+
- '<div class="twtop"><button class="hwb" id="twLock" data-help="twLock"><i class="led"></i>SCALE LOCK</button><button class="hwb" id="twLab" data-help="twLab"><i class="led"></i>KEY LABELS</button><span class="twmidi" id="twMidi" data-help="twMidi">MIDI: not connected</span><span class="twrec" data-help="twRec">Press <b>REC</b> then <b>PLAY</b> in the transport bar to record the keys into the pattern.</span></div>'+
+ '<div class="twtop"><button class="hwb" id="twLock" data-help="twLock"><i class="led"></i>SCALE LOCK</button><button class="hwb" id="twFull" data-help="twFull"><i class="led"></i>FULL SCREEN KEYS</button><button class="hwb" id="twLab" data-help="twLab"><i class="led"></i>KEY LABELS</button><span class="twmidi" id="twMidi" data-help="twMidi">MIDI: not connected</span><span class="twrec" data-help="twRec">Press <b>REC</b> then <b>PLAY</b> in the transport bar to record the keys into the pattern.</span></div>'+
  '<div class="tiers" id="twTiers"></div>';
  return u}
 function towerList(){const A=API();const key=A.nSlices()+'|'+fnameSafe()+'|'+BL.split('').map((_,b)=>A.kit(b).filter(Boolean).length).join(',');if(TW.key===key)return TW.list;
@@ -278,6 +278,7 @@ function towerRender(){const box=$('twTiers');if(!ready()){box.innerHTML='<p cla
 function towerWire(){const box=$('twTiers');
  $('twLock').onclick=()=>{TW.lock=!TW.lock;towerRender();say(TW.lock?'Scale lock on: only notes in the song’s key light up and play.':'Scale lock off: every key plays.')};
  $('twLab').onclick=()=>{TW.labels=!TW.labels;towerRender()};
+ $('twFull').onclick=()=>{if(!need())return;if(!(window.BC16_keys&&BC16_keys.open()))say('Load a song first: its sounds fill the keyboard.')};
  box.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;const ti=+b.closest('.tier').dataset.t,T=TW.tiers[ti],a=b.dataset.a,L=TW.list;
   if(a==='s-'||a==='s+'){T.i=(T.i+(a==='s+'?1:-1)+L.length)%L.length;API().hear(L[T.i].src);say('Tier '+(ti+1)+' plays '+L[T.i].name+'.')}
   else if(a==='o-'||a==='o+')T.oct=Math.max(0,Math.min(7,T.oct+(a==='o+'?1:-1)));
@@ -991,7 +992,7 @@ const H={
  kfPrev:['PAGE ◀ ▶','Flip pages of cuts. ⏮ ⏭ jump to the first and last page. Keyboard: Page Up / Page Down.','Kit Forge'],kfLcd:['CUT DISPLAY','Which cuts are on screen and how many there are.','Kit Forge'],kfPer:['CUTS PER PAGE','16, 32 or 64 cuts on each page.','Kit Forge'],
  kfFilt:['FILTER','Show only kicks, snares, hats or tonal cuts.','Kit Forge'],kfCuts:['CUTS','Tap to hear. Hold ½ second to drop into the lit slot, or drag onto any slot. BT = length in beats.','Kit Forge'],
  /* key tower */
- twKey:['KEY','The song’s key, found when it loaded. Scale lock uses it.','Key Tower'],twLock:['SCALE LOCK','Only notes in the song’s key play and light up, so you cannot hit a wrong note.','Key Tower'],twLab:['KEY LABELS','Shows which computer key plays each note: Z row = tier 1, Q row = tier 2.','Key Tower'],
+ twKey:['KEY','The song’s key, found when it loaded. Scale lock uses it.','Key Tower'],twLock:['SCALE LOCK','Only notes in the song’s key play and light up, so you cannot hit a wrong note.','Key Tower'],twFull:['FULL SCREEN KEYS','Opens the keyboard on the whole screen. Pitched sounds (bass, chord, lead) play on the keys; drums play on a separate rack. REC, patterns and the song are right there.','Key Tower'],twLab:['KEY LABELS','Shows which computer key plays each note: Z row = tier 1, Q row = tier 2.','Key Tower'],
  twMidi:['MIDI','Plug in a MIDI keyboard; it plays the tier whose MIDI IN is lit.','Key Tower'],twRec:['RECORD KEYS','Arm REC and press PLAY: notes from any tier record into the current pattern, with length and pitch.','Key Tower'],
  twLeft:['TIER SOUND + OCTAVE','◀ ▶ picks the sound (tonal cuts first, then your kit pads, then every cut). − + moves the tier an octave.','Key Tower'],
  twRight:['TIER CONTROLS','VOL sets the tier’s level. HOLD lets notes ring. STACK: stacked tiers play together. MUTE silences it. MIDI IN routes a MIDI keyboard here.','Key Tower'],
