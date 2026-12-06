@@ -861,6 +861,7 @@ function featPad(p){const b=padBuf(p);if(!b)return null;if(FEAT.has(b))return FE
 /* 2. what is each sound for? */
 function roleOf(p,f){const r=p.role||'';if(r==='cue')return null;if(r==='loop'||p.mode==='latch')return'loop';if(r==='chain'||r==='group')return'chop';
  if(r==='kick'||r==='snare'||r==='hat'||r==='open'||r==='perc')return r;
+ if((r==='tone'||r==='stab')&&(/808|bass|sub\b/i.test(p.name||'')||(p.midi!==undefined&&p.midi<48)))return'bass';
  if(f){if((r==='tone'||r==='stab'||r==='')&&f.midi!==undefined&&f.midi<52&&f.low>.35&&f.dur>.25)return'bass';if(r==='tone'||r==='stab')return'keys';
   if(f.dur>1.5)return'fx';if(f.low>.5&&f.att<.03&&f.dur<1.2)return'kick';if(f.bright>4500&&f.dur<.35)return f.dur>.18?'open':'hat';if(f.att<.02&&f.dur<.6)return f.bright>1800?'snare':'perc';if(f.midi!==undefined)return'keys'}
  return r==='long'?'fx':'perc'}
@@ -1159,6 +1160,8 @@ window.DBC_OS={
  kits:()=>Object.keys(LS.get(KITKEY())||{}),
  genreLoops:o=>{try{return genreLoops(o).map(c=>({s:c.s,e:c.e,nb:c.nb,bar:c.b+1,name:c.name,sec:c.sec.name,why:c.why}))}catch(e){console.warn(e);return[]}},
  flip:(pi,o)=>{ensurePS();try{return flipBuild(pi==null?curPat():pi,o)}catch(e){console.warn(e);return{err:String(e)}}},
+ presets:()=>allPresets().map(x=>({id:x.id,name:x.name,style:x.style,energy:x.energy})),applyPresetId:id=>{ensurePS();const P=allPresets().find(x=>x.id===id);if(!P)return false;applyPreset(P);return true},
+ kitCounts:src=>{ensurePS();const K=kitMap(src==null?'all':String(src));return Object.fromEntries(Object.keys(K).map(k=>[k,K[k].length]))},
  setFeel:K=>{ensurePS();setFeel(K);dirty()},feel:()=>PS.feel||1,
  setTempo:v=>{ensurePS();setBpm(v);warm();return PS.bpm},tempo:()=>PS.bpm,setTmode:m=>{ensurePS();PS.tmode=m;PBUF.clear();warm();dirty()},tmode:()=>PS.tmode||'stretch',
  drop:(snd,b,j)=>{deliver(snd,{kind:'pad',b,j});return PS.banks[b][j]},tweak:(b,j)=>tweak(b,j),vars:()=>[...document.querySelectorAll('#peVars .pv')].map(x=>x.querySelector('b').textContent),pv:(i)=>document.querySelectorAll('#peVars .pv')[i].click(),pad:(b,j)=>PS.banks[b][j],mainSrc:()=>PS.main,

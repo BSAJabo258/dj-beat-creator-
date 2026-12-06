@@ -728,3 +728,4 @@ body.kpOpen{overflow:hidden}
 .kiChip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:7px;background:#22252b;font-size:11px;border-left:3px solid #888}
 .kiChip i{font-style:normal;font-weight:800;color:#fff}.kiChip small{color:#9a9ea8}
 .kiChip[data-cat=drums]{border-color:#e03131}.kiChip[data-cat=bass]{border-color:#ff6b3d}.kiChip[data-cat=chops]{border-color:#9b6bff}.kiChip[data-cat=dloops]{border-color:#f59f00}.kiChip[data-cat=mloops]{border-color:#12b886}.kiChip[data-cat=vocals]{border-color:#29e3ff}.kiChip[data-cat=fx]{border-color:#ae3ec9}
+.sbuse{font-size:11px;color:#9a9ea8;flex:1 1 220px;min-width:0;line-height:1.4}

@@ -70,4 +70,4 @@ async def main():
       await ctx.close()
     await b.close()
   print('FAILS:',len(FAILS));sys.exit(1 if FAILS else 0)
-asyncio.run(main())
+if __name__=="__main__":asyncio.run(main())
