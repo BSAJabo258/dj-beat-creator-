@@ -2081,10 +2081,27 @@ body.kpOpen{overflow:hidden}
 }
 @media (max-width:700px) and (orientation:portrait){.kr kbd{display:none}}
 
+/* ===== KIT IMPORT ===== */
+#kiBox{position:fixed;inset:0;z-index:100001;background:rgba(6,7,9,.82);display:flex;align-items:center;justify-content:center;padding:12px;font-family:var(--mono,monospace);color:#e9e9e6}
+#kiBox[hidden]{display:none}
+.kiCard{width:min(720px,100%);max-height:100%;overflow:auto;background:#17191d;border:1px solid #333741;border-radius:14px;padding:14px 16px}
+.kiHead{display:flex;align-items:center;justify-content:space-between}.kiCard h3{margin:0 0 8px;font-size:14px;letter-spacing:.08em}
+.kiX{min-width:44px;min-height:44px;border:1px solid #3b3f48;border-radius:8px;background:#22252b;color:#e9e9e6;font-size:16px}
+.kiP,.kiHint{font-size:12px;color:#9a9ea8;line-height:1.5;margin:8px 0}.kiWarn{font-size:12px;color:#ffd23f;margin:8px 0}
+.kiRow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.kiBtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid #3b3f48;border-radius:8px;background:linear-gradient(#2a2d34,#1d1f24);color:#e9e9e6;font:700 12px var(--mono,monospace);letter-spacing:.04em;cursor:pointer}
+.kiBtn.pri{background:linear-gradient(#f2f2ee,#cfd0cb);color:#101114}
+.kiKit{border:1px solid #2c2f37;border-radius:10px;padding:10px;margin:8px 0;background:#13151a}
+.kiKh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.kiKh span{font-size:11px;color:#9a9ea8}
+.kiBanks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.kiChip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:7px;background:#22252b;font-size:11px;border-left:3px solid #888}
+.kiChip i{font-style:normal;font-weight:800;color:#fff}.kiChip small{color:#9a9ea8}
+.kiChip[data-cat=drums]{border-color:#e03131}.kiChip[data-cat=bass]{border-color:#ff6b3d}.kiChip[data-cat=chops]{border-color:#9b6bff}.kiChip[data-cat=dloops]{border-color:#f59f00}.kiChip[data-cat=mloops]{border-color:#12b886}.kiChip[data-cat=vocals]{border-color:#29e3ff}.kiChip[data-cat=fx]{border-color:#ae3ec9}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#09090a">
-<script>window.BC16_VERSION="bc9f7eb811"</script>
+<script>window.BC16_VERSION="16e3e931ed"</script>
 </head><body class="splash-on">
 <div id="bauSplash" class="play" role="img" aria-label="BAU ENT LLC, DJ/BEATZ MPC"><div class="glow"></div><div class="stage"><h1 class="mark" data-t="BAU"><span>BAU</span></h1><div class="row"><span class="rule l"></span><span class="name">ENT LLC</span><span class="rule r"></span></div><p class="prod">DJ/BEATZ MPC</p><p class="beta">BETA · IN TESTING</p></div></div>
 <script>
@@ -4382,11 +4399,11 @@ window.DBC_OS={
  put:(ci,b,j,o)=>{const p=osPad({k:'slice',ci});if(!p)return false;pushUndo();const q=deep(p);delete q.ci;delete q.chop;q.why=o&&o.why||'Picked by hand in Kit Forge (slice #'+(ci+1)+')';if(o&&o.name)q.name=o.name;if(o&&o.role)q.role=o.role;PS.banks[b][j]=q;if(PS.prog==='chop')setProg('kit',true);dirty();renderAll();return true},
  cust:()=>({on:CU.on,sticky:CU.sticky,op:CU.op,src:CU.src?{...CU.src}:null,auto:CU.auto}),custOn:s=>{ensurePS();custOn(s)},custOff:()=>custOff(),custOp:o=>custOp(o),custTap:j=>custTap(j),padOp:(op,f,t)=>{ensurePS();return padOp(op,f,t)},
  packHook:fn=>{PADHOOK=fn||null},packDest:d=>{PKD=d?{b:d.b,j:d.j}:null;try{renderPads()}catch(e){}},curBank:()=>PS.bank,setBankTo:b=>{ensurePS();setBank(b)},
- padAudio:(b,j)=>{ensurePS();const p=PS.banks[b]&&PS.banks[b][j];if(!p||!ac)return null;const ab=padBuf(p);if(!ab)return null;const chs=[];for(let c=0;c<Math.min(2,ab.numberOfChannels);c++)chs.push(ab.getChannelData(c).slice());return{name:p.name,role:p.role||'',col:p.col,mode:p.mode,choke:p.choke||0,midi:p.midi,chs,sr:ab.sampleRate}},
+ padAudio:(b,j)=>{ensurePS();const p=PS.banks[b]&&PS.banks[b][j];if(!p||!ac)return null;const ab=padBuf(p);if(!ab)return null;const chs=[];for(let c=0;c<Math.min(2,ab.numberOfChannels);c++)chs.push(ab.getChannelData(c).slice());return{name:p.name,role:p.role||'',col:p.col,mode:p.mode,choke:p.choke||0,midi:p.midi,bpm:p.bpm,lb:p.lb,chs,sr:ab.sampleRate}},
  putAudio:(a,b,j)=>{ensurePS();if(!a||!a.chs||!a.chs[0]||!a.chs[0].length)return false;pushUndo();const nm=abSrc(a.chs,a.name);const q=mkPad(nm,[[0,a.chs[0].length]],a.name,a.role||'',{why:a.why||'Picked from the Pack Bar'});if(a.col)q.col=a.col;if(a.mode)q.mode=a.mode;if(a.choke!==undefined)q.choke=a.choke;if(a.midi!==undefined)q.midi=a.midi;PS.banks[b][j]=q;if(PS.prog==='chop')setProg('kit',true);dirty();renderAll();return true},
  hearAudio:a=>{ensurePS();if(!ac||!a||!a.chs||!a.chs[0])return false;resume();outN();try{if(PKSRC){PKSRC.stop()}}catch(e){}const bf=ac.createBuffer(a.chs.length,a.chs[0].length,a.sr||sr);a.chs.forEach((d,c)=>bf.copyToChannel(d,c));const so=ac.createBufferSource();so.buffer=bf;const g=ac.createGain();g.gain.value=.85;so.connect(g);g.connect(FX.mus);so.start();PKSRC=so;return true},
  rate:()=>sr,patInfo:()=>{ensurePS();return PS.pats.map(p=>({bars:p.bars,name:p.name||'',hits:p.ev.length}))},stop:()=>{ensurePS();if(TR.playing)stopT();try{uiT()}catch(e){}},arr:()=>{ensurePS();const a=arrGet();return a?JSON.parse(JSON.stringify(a)):null},arrSet:a=>{ensurePS();return arrSet(a)},arrNote:()=>PS.arrNote||'',
- putAudioMany:(list,b)=>{ensurePS();const ok=list.filter(x=>x&&x.a&&x.a.chs&&x.a.chs[0]&&x.a.chs[0].length);if(!ok.length)return 0;pushUndo();const B=emptyBank();ok.forEach(({j,a})=>{const nm=abSrc(a.chs,a.name);const q=mkPad(nm,[[0,a.chs[0].length]],a.name,a.role||'',{why:'Loaded from My Kits'});if(a.col)q.col=a.col;if(a.mode)q.mode=a.mode;if(a.choke!==undefined)q.choke=a.choke;if(a.midi!==undefined)q.midi=a.midi;B[j]=q});PS.banks[b]=B;if(PS.prog==='chop')setProg('kit',true);setBank(b);dirty();renderAll();return ok.length},
+ putAudioMany:(list,b)=>{ensurePS();const ok=list.filter(x=>x&&x.a&&x.a.chs&&x.a.chs[0]&&x.a.chs[0].length);if(!ok.length)return 0;pushUndo();const B=emptyBank();ok.forEach(({j,a})=>{const nm=abSrc(a.chs,a.name);const q=mkPad(nm,[[0,a.chs[0].length]],a.name,a.role||'',{why:'Loaded from My Kits'});if(a.col)q.col=a.col;if(a.mode)q.mode=a.mode;if(a.choke!==undefined)q.choke=a.choke;if(a.midi!==undefined)q.midi=a.midi;if(a.bpm&&a.lb){q.bpm=a.bpm;q.lb=a.lb}B[j]=q});PS.banks[b]=B;if(PS.prog==='chop')setProg('kit',true);setBank(b);dirty();renderAll();return ok.length},
  putPad:(fb,fj,b,j)=>{ensurePS();const p=PS.banks[fb][fj];if(!p)return false;pushUndo();PS.banks[b][j]=deep(p);dirty();renderAll();return true},
  clear:(b,j)=>{ensurePS();if(!PS.banks[b][j])return;pushUndo();PS.banks[b][j]=null;dirty();renderAll()},
  clearBank:b=>{ensurePS();pushUndo();PS.banks[b]=emptyBank();dirty();renderAll()},
@@ -4860,7 +4877,7 @@ const KF={bank:0,armed:0,page:0,per:16,filt:'all',list:null,key:''};
 function buildKit(){const u=el('section',{id:'osKit',class:'unit'});
  u.innerHTML='<div class="kfwrap"><div class="kfrack" id="kfRack">'+plate('KIT RACK','KR-16','kfRack')+
  '<div class="kfbody"><div class="kfbanks" id="kfBanks" data-help="kfBanks"></div><div class="kfslots" id="kfSlots" data-help="kfSlots"></div>'+
- '<div class="kfgenre" data-help="kfGenre"><span class="hwl">GENRE KIT</span><div class="kfsrow"><select id="kfGen" aria-label="Genre"></select><button class="hwb np" id="kfGo"><i class="led"></i>BUILD GENRE KIT</button></div><div class="kfsrow"><label class="sbchk"><input type="checkbox" id="kfL2" checked> 2-bar loops</label><label class="sbchk"><input type="checkbox" id="kfL1" checked> 1-bar loops</label><label class="sbchk"><input type="checkbox" id="kfDr" checked> drum kit</label></div><small id="kfGenWhy"></small></div>'+
+ '<div class="kfgenre" data-help="kfImp"><span class="hwl">KITS FROM ZIP</span><div class="kfsrow"><button class="hwb np" id="kfImp"><i class="led"></i>IMPORT KIT (ZIP / FOLDER)</button></div></div><div class="kfgenre" data-help="kfGenre"><span class="hwl">GENRE KIT</span><div class="kfsrow"><select id="kfGen" aria-label="Genre"></select><button class="hwb np" id="kfGo"><i class="led"></i>BUILD GENRE KIT</button></div><div class="kfsrow"><label class="sbchk"><input type="checkbox" id="kfL2" checked> 2-bar loops</label><label class="sbchk"><input type="checkbox" id="kfL1" checked> 1-bar loops</label><label class="sbchk"><input type="checkbox" id="kfDr" checked> drum kit</label></div><small id="kfGenWhy"></small></div>'+
  '<div class="kfauto" data-help="kfAuto"><span class="hwl">AUTO-FILL</span><div class="kfsrow"><select id="kfHow"><option value="roles">MPC drum layout (kick, snare, hats, percs, tones)</option><option value="best">Best cuts, highest score first</option><option value="order">Cuts in order from this library page</option><option value="tonal">Best tonal stabs (for melodies)</option><option value="loops">Loops (2 beats and longer)</option></select><label class="sbchk"><input type="checkbox" id="kfRep"> replace</label><button class="hwb np" id="kfFill"><i class="led"></i>FILL</button></div><label class="sbchk"><input type="checkbox" id="kfRoles" checked> show MPC roles on empty slots</label></div><div class="kfsug" id="kfSug" data-help="kfSug"></div>'+
  '<div class="kfact"><button class="hwb np" id="kfDone" hidden><i class="led"></i>◀ DONE, BACK TO PADS</button><button class="hwb" id="kfClr" data-help="kfClr"><i class="led"></i>CLEAR SLOT</button><button class="hwb" id="kfClrB" data-help="kfClrB"><i class="led"></i>CLEAR BANK</button><button class="hwb" id="kfPads" data-help="kfPads"><i class="led"></i>PLAY ON PADS ▶</button></div>'+
  '<div class="kfsave" data-help="kfSave"><span class="hwl">MY KITS</span><div class="kfsrow"><input id="kfName" placeholder="Kit name, e.g. Flint knock" maxlength="32"><button class="hwb" id="kfSv"><i class="led"></i>SAVE KIT</button></div><div id="kfList"></div></div></div></div>'+
@@ -5678,7 +5695,7 @@ const H={
  kfPrev:['PAGE ◀ ▶','Flip pages of cuts. ⏮ ⏭ jump to the first and last page. Keyboard: Page Up / Page Down.','Kit Forge'],kfLcd:['CUT DISPLAY','Which cuts are on screen and how many there are.','Kit Forge'],kfPer:['CUTS PER PAGE','16, 32 or 64 cuts on each page.','Kit Forge'],
  kfFilt:['FILTER','Show only kicks, snares, hats or tonal cuts.','Kit Forge'],kfCuts:['CUTS','Tap to hear. Hold ½ second to drop into the lit slot, or drag onto any slot. BT = length in beats.','Kit Forge'],
  /* key tower */
- twKey:['KEY','The song’s key, found when it loaded. Scale lock uses it.','Key Tower'],twLock:['SCALE LOCK','Only notes in the song’s key play and light up, so you cannot hit a wrong note.','Key Tower'],twFull:['FULL SCREEN KEYS','Opens the keyboard on the whole screen. Pitched sounds (bass, chord, lead) play on the keys; drums play on a separate rack. REC, patterns and the song are right there.','Key Tower'],twLab:['KEY LABELS','Shows which computer key plays each note: Z row = tier 1, Q row = tier 2.','Key Tower'],
+ twKey:['KEY','The song’s key, found when it loaded. Scale lock uses it.','Key Tower'],twLock:['SCALE LOCK','Only notes in the song’s key play and light up, so you cannot hit a wrong note.','Key Tower'],kfImp:['IMPORT KIT','Drop in a zip or folder of sounds. Folder and file names decide where each goes: drums, 808s, soul chops, loops, vocals, FX. Then load them onto banks or save them to My Kits.','Kit Forge'],twFull:['FULL SCREEN KEYS','Opens the keyboard on the whole screen. Pitched sounds (bass, chord, lead) play on the keys; drums play on a separate rack. REC, patterns and the song are right there.','Key Tower'],twLab:['KEY LABELS','Shows which computer key plays each note: Z row = tier 1, Q row = tier 2.','Key Tower'],
  twMidi:['MIDI','Plug in a MIDI keyboard; it plays the tier whose MIDI IN is lit.','Key Tower'],twRec:['RECORD KEYS','Arm REC and press PLAY: notes from any tier record into the current pattern, with length and pitch.','Key Tower'],
  twLeft:['TIER SOUND + OCTAVE','◀ ▶ picks the sound (tonal cuts first, then your kit pads, then every cut). − + moves the tier an octave.','Key Tower'],
  twRight:['TIER CONTROLS','VOL sets the tier’s level. HOLD lets notes ring. STACK: stacked tiers play together. MUTE silences it. MIDI IN routes a MIDI keyboard here.','Key Tower'],
@@ -6513,7 +6530,7 @@ function open(){if(PK.open){close();return}
  const bx=document.createElement('div');bx.id='pkBox';bx.setAttribute('role','dialog');bx.setAttribute('aria-label','Pack Bar');
  bx.innerHTML='<div class="pkHead"><b>PACK BAR</b><span id="pkDest"></span><button id="pkMin" type="button" aria-label="Shrink or expand">▾</button><button id="pkX" type="button" aria-label="Close">✕</button></div>'+
   '<div class="pkBody"><div class="pkCarts"></div><div class="pkTools"><input id="pkQ" type="search" placeholder="Search name, role or key (C#, kick…)" autocomplete="off"><div class="pkRoles"></div></div><div id="pkKits" hidden></div><div id="pkList" class="pkList"></div>'+
-  '<div class="pkFoot"><button id="pkPut" class="pri" type="button" disabled>PUT ON PAD</button><button id="pkAuto" type="button" class="on">AUTO-NEXT</button><button id="pkSave" type="button">SAVE BANK AS KIT</button></div><p id="pkMsg" role="status"></p></div>';
+  '<div class="pkFoot"><button id="pkPut" class="pri" type="button" disabled>PUT ON PAD</button><button id="pkAuto" type="button" class="on">AUTO-NEXT</button><button id="pkSave" type="button">SAVE BANK AS KIT</button><button id="pkImp" type="button">IMPORT KIT</button></div><p id="pkMsg" role="status"></p></div>';
  document.body.appendChild(bx);PK.open=true;PK.min=false;document.body.classList.add('pkOn');
  API().packHook(onPad);
  bx.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
@@ -6524,7 +6541,7 @@ function open(){if(PK.open){close();return}
   if(b.dataset.id&&b.classList.contains('pkMain')){const it=find(b.dataset.id);if(!it)return;PK.sel=it;PK.armed=false;list();head();say(it.name+' selected. '+(PK.dest?'Press PUT ON PAD to put it on '+lbl(PK.dest)+'.':'Press PUT ON PAD, then tap a pad. Or tap a pad first.'));hear(it);return}
   if(b.id==='pkPut'){doPut();return}
   if(b.id==='pkAuto'){PK.auto=!PK.auto;head();return}
-  if(b.id==='pkSave'){saveBank();return}
+  if(b.id==='pkSave'){saveBank();return}if(b.id==='pkImp'){if(window.BC16_import)BC16_import.open();return}
   if(b.dataset.k){PK.kit=PK.kit===b.dataset.k?null:b.dataset.k;await render();return}
   if(b.dataset.a==='load'){loadKit();return}if(b.dataset.a==='del'){delKit();return}});
  $('pkQ').addEventListener('input',e=>{PK.q=e.target.value;list()});
@@ -6533,12 +6550,12 @@ function open(){if(PK.open){close();return}
  render()}
 function close(){const bx=$('pkBox');if(bx)bx.remove();PK.open=false;PK.armed=false;document.body.classList.remove('pkOn');if(window.DBC_OS){DBC_OS.packHook(null);DBC_OS.packDest(null)}}
 async function saveBank(){const A=API();if(!A||!A.ready()){say('Load a song first.');return}const b=A.curBank(),pads=[];
- for(let j=0;j<16;j++){const a=A.padAudio(b,j);if(a)pads.push({j,name:a.name,role:a.role,col:a.col,mode:a.mode,choke:a.choke,midi:a.midi,chs:a.chs,sr:a.sr})}
+ for(let j=0;j<16;j++){const a=A.padAudio(b,j);if(a)pads.push({j,name:a.name,role:a.role,col:a.col,mode:a.mode,choke:a.choke,midi:a.midi,bpm:a.bpm,lb:a.lb,chs:a.chs,sr:a.sr})}
  if(!pads.length){say('Bank '+BL[b]+' is empty. Put some sounds on it first.');return}
  const name='Kit '+BL[b]+' · '+new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
  const k={id:'k'+Date.now()+Math.random().toString(36).slice(2,5),name,at:Date.now(),pads};await kitPut(k);PK.cart='kits';PK.kit=k.id;say('Saved “'+name+'” ('+pads.length+' sounds). It works in any project. Layers are not saved with it.');await render()}
 async function loadKit(){const L=await kitList(),k=L.find(x=>x.id===PK.kit);if(!k)return;const A=API(),b=A.curBank();
- const cur=A.kit(b).filter(Boolean).length;const n=A.putAudioMany(k.pads.map(q=>({j:q.j,a:{name:q.name,role:q.role,col:q.col,mode:q.mode,choke:q.choke,midi:q.midi,chs:resample(q.chs,q.sr,A.rate()),sr:A.rate()}})),b);
+ const cur=A.kit(b).filter(Boolean).length;const n=A.putAudioMany(k.pads.map(q=>({j:q.j,a:{name:q.name,role:q.role,col:q.col,mode:q.mode,choke:q.choke,midi:q.midi,bpm:q.bpm,lb:q.lb,chs:resample(q.chs,q.sr,A.rate()),sr:A.rate()}})),b);
  say(n?'Loaded '+n+' sounds into bank '+BL[b]+(cur?' (it had '+cur+'). UNDO brings the old ones back.':'.'):'That kit is empty.');await render()}
 async function delKit(){if(!PK.kit)return;const L=await kitList(),k=L.find(x=>x.id===PK.kit);if(!k)return;await kitDel(k.id);PK.kit=null;say('Deleted “'+k.name+'”.');await render()}
 function wire(){const bt=$('hwPack');if(bt&&!bt._pk){bt._pk=1;bt.addEventListener('click',open)}}
@@ -6834,6 +6851,161 @@ function close(){const r=root();allOff();if(r)r.hidden=true;K.open=false;documen
 
 window.BC16_keys={open,close,isOpen:()=>K.open,smart,state:()=>({open:K.open,base:K.base,lock:K.lock,...summary()}),_classify:classify,_items:items,_layers:()=>K.layers,_rack:()=>K.rack};
 })();
+
+</script>
+<script>
+/* BC-16 KIT IMPORT: drop a zip (or folder, or files) of sounds and it sorts them onto banks by what they are.
+   Folder and file names decide: drums (kick, snare, hats, percs), 808 / bass, soul and melodic chops, drum loops,
+   melody loops, vocals, FX. Loops with a BPM in the name are set to follow the project tempo.
+   Nothing is guessed from the audio itself: if the names say nothing, a sound lands in OTHER so you can place it yourself. */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id),A=()=>window.DBC_OS;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const BL='ABCDEFGH',AUD=/\.(wav|wave|mp3|aif|aiff|flac|ogg|m4a|aac)$/i;
+const NOTE={c:0,'c#':1,db:1,d:2,'d#':3,eb:3,e:4,f:5,'f#':6,gb:6,g:7,'g#':8,ab:8,a:9,'a#':10,bb:10,b:11};
+const CATS=[['drums','DRUMS'],['bass','808 / BASS'],['chops','CHOPS & TONES'],['dloops','DRUM LOOPS'],['mloops','MELODY LOOPS'],['vocals','VOCALS'],['fx','FX'],['other','OTHER']];
+const CATCOL={kick:'#e03131',snare:'#4c6ef5',hat:'#f59f00',open:'#fab005',perc:'#ae3ec9'};
+const STYLES=['soul','trap','drill','boom bap','boombap','rnb','r&b','gospel','jazz','funk','lofi','lo-fi','hip hop','hiphop','detroit','flint','memphis','southern','afro','reggae','dancehall','house','pop'];
+const ROLEDIR=/(kick|snare|hat|drum|loop|bass|808|fx|vocal|vox|melod|sample|perc|chop|one.?shot|clap|tom|sound|stem|sfx)/i;
+const S={kits:[],busy:false,msg:'',files:[],start:0};
+
+/* ---------- zip reader (stored + deflate, no zip64) ---------- */
+async function inflate(u8){if(typeof DecompressionStream==='undefined')throw new Error('This browser cannot open zip files. Use CHOOSE FOLDER instead.');
+ const s=new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return new Uint8Array(await new Response(s).arrayBuffer())}
+async function readZip(buf,prefix,out,depth){
+ const u8=buf instanceof Uint8Array?buf:new Uint8Array(buf),dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+ let e=-1;for(let i=u8.length-22;i>=Math.max(0,u8.length-66000);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}
+ if(e<0)throw new Error('That does not look like a zip file.');
+ const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);
+ if(n===0xffff||p===0xffffffff)throw new Error('This zip is too large (zip64). Unzip it and use CHOOSE FOLDER.');
+ const dec=new TextDecoder();
+ for(let k=0;k<n;k++){if(dv.getUint32(p,true)!==0x02014b50)break;
+  const flag=dv.getUint16(p+8,true),meth=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+  const name=dec.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+  if(name.endsWith('/')||/(^|\/)(__MACOSX|\.)/.test(name)||(flag&1))continue;
+  const isZip=/\.zip$/i.test(name);if(!AUD.test(name)&&!(isZip&&depth<2))continue;
+  const ln=dv.getUint16(lo+26,true),lx=dv.getUint16(lo+28,true),st=lo+30+ln+lx,raw=u8.subarray(st,st+cs);
+  let data;try{data=meth===0?raw:meth===8?await inflate(raw):null}catch(er){if(/browser cannot/.test(er.message))throw er;data=null}
+  if(!data)continue;
+  if(isZip){await readZip(data,prefix+name.replace(/\.zip$/i,'')+'/',out,depth+1)}else out.push({path:prefix+name,bytes:data})}}
+
+/* ---------- read the names ---------- */
+const clean=p=>p.replace(/\.[^.\/]+$/,'').split('/').pop().replace(/[_\-]+/g,' ').replace(/\s+/g,' ').trim();
+function estDur(f){const b=f.bytes;if(/\.wave?$/i.test(f.path)&&b.length>44){try{const dv=new DataView(b.buffer,b.byteOffset,b.byteLength),ch=dv.getUint16(22,true),sr=dv.getUint32(24,true),bits=dv.getUint16(34,true);if(sr&&ch&&bits)return(b.length-44)/(sr*ch*bits/8)}catch(e){}}
+ if(/\.mp3$/i.test(f.path))return b.length/16000;if(/\.(aif|aiff)$/i.test(f.path))return b.length/(44100*4);return b.length/40000}
+function tagOf(f){
+ const path=f.path.replace(/\\/g,'/'),full=path.toLowerCase().replace(/[_\-\.]+/g,' '),low=path.split('/').slice(-2).join(' ').toLowerCase().replace(/[_\-\.]+/g,' '),file=clean(path).toLowerCase(),dur=f.dur;
+ const T={path,file:f,name:clean(path),dur,cat:'other',role:'perc',bpm:null,midi:null,root:null,style:null};
+ let m=full.match(/\b(\d{2,3})\s?bpm\b/)||file.match(/(?:^|\s)(\d{2,3})(?:\s|$)/);if(m&&+m[1]>=60&&+m[1]<=200)T.bpm=+m[1];
+ m=file.match(/\b([a-g][#b]?)\s?(maj|major|min|minor|m)\b/i);if(m){const k=NOTE[m[1].toLowerCase()];if(k!==undefined)T.root=k}
+ m=file.match(/\b([a-g][#b]?)(-?\d)\b/i);if(m){const k=NOTE[m[1].toLowerCase()];if(k!==undefined)T.midi=12*(+m[2]+1)+k}
+ for(const s of STYLES)if(full.includes(s)){T.style=s.replace('boombap','boom bap').replace('hiphop','hip hop').replace('lo-fi','lofi');break}
+ const has=r=>r.test(low),hasF=r=>r.test(file);
+ const loopish=has(/\bloops?\b/)||T.bpm!=null||dur>=3;
+ if(has(/\b(fx|sfx|riser|sweep|impact|downlifter|uplifter|noise|transition|crash|reverse|whoosh|texture|ambien|foley)/)){T.cat='fx';T.role='perc';return T}
+ if(has(/\b(vox|vocal|vocals|acapella|adlib|ad lib|chant|shout|phrase|speech|voice|spoken)/)){T.cat='vocals';T.role='long';return T}
+ const drumWord=has(/\b(kick|kik|bd|bassdrum|snare|snr|clap|rim|rimshot|hat|hh|hihat|hi hat|cymbal|ride|perc|percussion|shaker|tom|toms|conga|bongo|cowbell|tamb|snap|clave|drum|drums|beat|beats)\b/);
+ if(loopish&&has(/\bloops?\b|bpm/)||dur>=3){
+  if(drumWord&&!has(/\b(melody|melodic|soul|sample|chord|keys|piano|guitar|strings|horn|brass|synth|lead|pad)\b/)){T.cat='dloops';T.role='loop';return T}
+  if(has(/\b(808|bass|sub)\b/)&&!drumWord){T.cat='mloops';T.role='loop';return T}
+  T.cat='mloops';T.role='loop';return T}
+ if(hasF(/\b(kick|kik|bd|bassdrum)\b/)||(has(/\bkicks?\b/)&&!hasF(/\b(snare|hat|clap)\b/))){T.cat='drums';T.role='kick';return T}
+ if(hasF(/\b(snare|snr|clap|claps|rim|rimshot|sd)\b/)||(has(/\b(snares?|claps?)\b/)&&!hasF(/\b(hat|kick)\b/))){T.cat='drums';T.role='snare';return T}
+ if(hasF(/\b(open hat|open hh|oh|ohat|open)\b/)&&has(/\b(hat|hh|hihat|hi hat|open)\b/)){T.cat='drums';T.role='open';return T}
+ if(hasF(/\b(hat|hats|hh|hihat|hi hat|cymbal|ride|chh|closed)\b/)||has(/\b(hi hats?|hats?)\b/)&&!hasF(/\b(kick|snare)\b/)){T.cat='drums';T.role='hat';return T}
+ if(hasF(/\b(perc|percussion|shaker|tom|toms|conga|bongo|cowbell|tamb|snap|clave|block|bell)\b/)||has(/\b(percs?|percussion|toms?)\b/)){T.cat='drums';T.role='perc';return T}
+ if(has(/\b(808|808s|bass|sub|reese|log drum|logdrum)\b/)){T.cat='bass';T.role='tone';return T}
+ if(has(/\b(soul|sample|samples|chop|chops|melody|melodies|keys|piano|rhodes|guitar|strings|horn|horns|brass|pad|lead|synth|chord|chords|stab|stabs|pluck|organ|flute|bell|bells|vibes|harp|one shot|oneshot|tone|tones)\b/)){T.cat='chops';T.role='stab';return T}
+ if(has(/\b(drums?|drum hits?|hits?)\b/)){T.cat='drums';T.role='perc';return T}
+ if(dur>=1.2){T.cat='chops';T.role='stab'}return T}
+
+/* ---------- group into kits ---------- */
+function groupKits(files,rootName){
+ const segs=files.map(f=>f.path.replace(/\\/g,'/').split('/').filter(Boolean));
+ let strip=0;while(segs.every(s=>s.length>strip+1&&s[strip]===segs[0][strip]))strip++;
+ const kitName=strip>0?segs[0][strip-1]:rootName;
+ const first=new Set(segs.map(s=>s.length>strip+1?s[strip]:'')),one=[...first].some(n=>n===''||ROLEDIR.test(n));
+ const by=new Map();files.forEach((f,i)=>{const s=segs[i],k=one?kitName:(s.length>strip+1?s[strip]:kitName);if(!by.has(k))by.set(k,[]);by.get(k).push(f)});
+ return[...by].map(([name,fs])=>({name:name.replace(/[_\-]+/g,' ').trim()||rootName,files:fs}))}
+function organize(kit){
+ const T=kit.files.map(tagOf),by={};CATS.forEach(([k])=>by[k]=[]);T.forEach(t=>by[t.cat].push(t));
+ const ord={kick:0,snare:1,hat:2,open:3,perc:4};
+ by.drums.sort((a,b)=>ord[a.role]-ord[b.role]||a.name.localeCompare(b.name));
+ ['bass','chops','dloops','mloops','vocals','fx','other'].forEach(k=>by[k].sort((a,b)=>(a.bpm||0)-(b.bpm||0)||a.name.localeCompare(b.name)));
+ const banks=[];let dropped=0;
+ CATS.forEach(([k,label])=>{const L=by[k];for(let i=0;i<L.length;i+=16){const chunk=L.slice(i,i+16);if(banks.length>=8){dropped+=chunk.length;continue}banks.push({cat:k,label:label+(L.length>16?' '+(i/16+1):''),items:chunk})}});
+ const styles=[...new Set(T.map(t=>t.style).filter(Boolean))],bpms=[...new Set(T.map(t=>t.bpm).filter(Boolean))].sort((a,b)=>a-b);
+ return{name:kit.name,total:T.length,counts:Object.fromEntries(CATS.map(([k])=>[k,by[k].length])),banks,dropped,styles,bpms}}
+
+/* ---------- decode + place ---------- */
+let CTX=null;
+async function decode(f,rate){CTX=CTX&&CTX.sampleRate===rate?CTX:new OfflineAudioContext(2,1,rate);
+ const ab=await CTX.decodeAudioData(f.bytes.buffer.slice(f.bytes.byteOffset,f.bytes.byteOffset+f.bytes.byteLength));
+ const chs=[];for(let c=0;c<Math.min(2,ab.numberOfChannels);c++)chs.push(ab.getChannelData(c).slice());return{chs,dur:ab.duration}}
+function lbOf(dur,bpm){if(!bpm)return 0;const b=dur*bpm/60,r=[1,2,3,4,6,8,12,16,24,32].reduce((p,c)=>Math.abs(c-b)<Math.abs(p-b)?c:p);return Math.abs(r-b)/r<.06?r:0}
+async function sounds(bank,rate,note){
+ const list=[];let j=0;
+ for(const t of bank.items){
+  const f=t.file;let d;try{d=await decode(f,rate)}catch(e){note.bad++;j++;continue}
+  if(!d.chs.length||!d.chs[0].length){j++;continue}
+  const a={name:t.name.toUpperCase().slice(0,22),role:t.role,chs:d.chs,sr:rate};
+  if(CATCOL[t.role])a.col=CATCOL[t.role];
+  if(t.role==='hat'||t.role==='open')a.choke=1;
+  if(t.role==='loop'){a.mode='loop';const lb=lbOf(d.dur,t.bpm);if(lb){a.bpm=t.bpm;a.lb=lb}}
+  else if(t.role==='long'||t.cat==='fx'||t.cat==='vocals')a.mode='one';
+  else if(t.cat==='bass'||t.cat==='chops'){const m=t.midi!=null?t.midi:null;if(m!=null)a.midi=m;a.mode='gate'}
+  list.push({j:j++,a})}
+ return list}
+
+/* ---------- My Kits store (same DB as the Pack Bar) ---------- */
+function kitPut(k){return new Promise(res=>{try{const r=indexedDB.open('bc16packs',1);r.onupgradeneeded=()=>r.result.createObjectStore('k',{keyPath:'id'});r.onsuccess=()=>{const t=r.result.transaction('k','readwrite');t.objectStore('k').put(k);t.oncomplete=()=>res(true);t.onerror=()=>res(false)};r.onerror=()=>res(false)}catch(e){res(false)}})}
+
+/* ---------- UI ---------- */
+function box(){return $('kiBox')}
+function mount(){if(box())return;const d=document.createElement('div');d.id='kiBox';d.setAttribute('role','dialog');d.setAttribute('aria-label','Import kit');document.body.appendChild(d);d.addEventListener('click',onClick);
+ d.addEventListener('change',e=>{if(e.target.matches('input[type=file]'))take([...e.target.files]);if(e.target.id==='kiStart')S.start=+e.target.value});
+ d.addEventListener('dragover',e=>{e.preventDefault()});d.addEventListener('drop',e=>{e.preventDefault();take([...e.dataTransfer.files])})}
+function view(){const b=box();if(!b)return;
+ if(S.busy){b.innerHTML='<div class="kiCard"><h3>IMPORT KIT</h3><p class="kiP">'+esc(S.msg)+'</p></div>';return}
+ const head='<div class="kiHead"><h3>IMPORT KIT</h3><button class="kiX" data-a="x" aria-label="Close">✕</button></div>';
+ if(!S.kits.length){b.innerHTML='<div class="kiCard">'+head+'<p class="kiP">Pick a zip, a folder, or a few sound files. Folder and file names decide where each sound goes: kick, snare, hats, 808, soul chops, loops, vocals, FX.</p><div class="kiRow"><label class="kiBtn pri">CHOOSE ZIP<input type="file" accept=".zip,application/zip" hidden></label><label class="kiBtn">CHOOSE FOLDER<input type="file" webkitdirectory directory multiple hidden></label><label class="kiBtn">CHOOSE FILES<input type="file" accept="audio/*,.wav,.mp3,.aif,.aiff,.flac,.ogg,.m4a,.zip" multiple hidden></label></div>'+(S.msg?'<p class="kiWarn">'+esc(S.msg)+'</p>':'')+'<p class="kiHint">You can also drop files here.</p></div>';return}
+ b.innerHTML='<div class="kiCard">'+head+(S.msg?'<p class="kiWarn">'+esc(S.msg)+'</p>':'')+'<div class="kiList">'+S.kits.map((k,i)=>{const o=k.org;return'<div class="kiKit"><div class="kiKh"><b>'+esc(k.name.toUpperCase())+'</b><span>'+o.total+' sounds'+(o.styles.length?' · '+esc(o.styles.join(', ')):'')+(o.bpms.length?' · '+o.bpms.slice(0,4).join('/')+' BPM':'')+'</span></div>'+
+  '<div class="kiBanks">'+o.banks.map((bk,n)=>'<span class="kiChip" data-cat="'+bk.cat+'"><i>'+BL[n]+'</i>'+esc(bk.label)+' <small>'+bk.items.length+'</small></span>').join('')+'</div>'+
+  (o.dropped?'<p class="kiWarn">'+o.dropped+' sounds do not fit on 8 banks. SAVE TO MY KITS keeps the ones that fit; split the folder to keep more.</p>':'')+
+  '<div class="kiRow"><button class="kiBtn pri" data-a="load" data-k="'+i+'">LOAD ONTO BANKS A–'+BL[Math.max(0,o.banks.length-1)]+'</button><button class="kiBtn" data-a="save" data-k="'+i+'">SAVE TO MY KITS</button></div></div>'}).join('')+'</div>'+
+  '<div class="kiRow"><button class="kiBtn" data-a="again">IMPORT ANOTHER</button></div><p class="kiHint">LOAD replaces banks A onward in this project (UNDO brings them back). Loops with a BPM in the name follow your tempo.</p></div>'}
+async function take(files){
+ if(!files.length)return;if(!A()||!A().ready()){S.msg='Load a song first, then import a kit.';view();return}
+ S.busy=true;S.msg='Reading '+files.length+' file'+(files.length>1?'s':'')+'…';view();
+ try{const found=[];let root='KIT';
+  for(const f of files){const rel=f.webkitRelativePath||f.name;
+   if(/\.zip$/i.test(f.name)){if(f.size>400e6)throw new Error('That zip is over 400 MB. Unzip it and use CHOOSE FOLDER.');root=f.name.replace(/\.zip$/i,'');S.msg='Opening '+f.name+'…';view();await readZip(await f.arrayBuffer(),'',found,0)}
+   else if(AUD.test(f.name)){found.push({path:rel,bytes:new Uint8Array(await f.arrayBuffer())});if(f.webkitRelativePath)root=f.webkitRelativePath.split('/')[0]}}
+  if(!found.length)throw new Error('No sound files found (wav, mp3, aif, flac, ogg, m4a).');
+  found.forEach(f=>f.dur=estDur(f));
+  const kits=groupKits(found,root).map(k=>{return{name:k.name,org:organize(k)}});
+  S.kits=kits;S.msg='';S.files=found;
+ }catch(e){S.kits=[];S.msg=e.message||String(e)}
+ S.busy=false;view()}
+async function onClick(e){const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+ if(a==='x')return close();if(a==='again'){S.kits=[];S.msg='';return view()}
+ const k=S.kits[+b.dataset.k];if(!k)return;
+ S.busy=true;S.msg='Decoding sounds…';view();const note={bad:0};let placed=0;const rate=A().rate();
+ try{
+  if(a==='load'){const start=0;for(let n=0;n<k.org.banks.length;n++){S.msg='Decoding bank '+BL[n]+' · '+k.org.banks[n].label+'…';view();const L=await sounds(k.org.banks[n],rate,note);placed+=A().putAudioMany(L,start+n)}
+   S.msg='Loaded '+placed+' sounds onto banks A–'+BL[Math.max(0,k.org.banks.length-1)]+'.'+(note.bad?' '+note.bad+' files could not be decoded.':'')+' Press UNDO to bring the old banks back.'}
+  else if(a==='save'){let saved=0;for(let n=0;n<k.org.banks.length;n++){S.msg='Saving '+k.org.banks[n].label+'…';view();const L=await sounds(k.org.banks[n],rate,note);if(!L.length)continue;
+    const pads=L.map(({j,a})=>({j,name:a.name,role:a.role,col:a.col,mode:a.mode,choke:a.choke,midi:a.midi,bpm:a.bpm,lb:a.lb,chs:a.chs,sr:a.sr}));
+    if(await kitPut({id:'k'+Date.now()+n+Math.random().toString(36).slice(2,5),name:k.name.toUpperCase()+' · '+k.org.banks[n].label,at:Date.now()+n,pads}))saved+=L.length}
+   S.msg='Saved '+saved+' sounds to MY KITS in the Pack Bar, one kit per bank. They work in any project.'+(note.bad?' '+note.bad+' files could not be decoded.':'')}
+ }catch(er){S.msg='Import failed: '+(er.message||er)}
+ S.busy=false;view()}
+function open(){mount();S.kits=[];S.msg='';S.busy=false;box().hidden=false;document.body.classList.add('kiOpen');view();return true}
+function close(){const b=box();if(b)b.hidden=true;document.body.classList.remove('kiOpen')}
+window.BC16_import={open,close,take,state:()=>S,_tag:tagOf,_group:groupKits,_organize:organize,_readZip:readZip,_est:estDur};
+})();
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#kfImp')&&window.BC16_import)BC16_import.open()});
 
 </script>
 <script>

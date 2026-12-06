@@ -98,7 +98,7 @@ function open(){if(PK.open){close();return}
  const bx=document.createElement('div');bx.id='pkBox';bx.setAttribute('role','dialog');bx.setAttribute('aria-label','Pack Bar');
  bx.innerHTML='<div class="pkHead"><b>PACK BAR</b><span id="pkDest"></span><button id="pkMin" type="button" aria-label="Shrink or expand">▾</button><button id="pkX" type="button" aria-label="Close">✕</button></div>'+
   '<div class="pkBody"><div class="pkCarts"></div><div class="pkTools"><input id="pkQ" type="search" placeholder="Search name, role or key (C#, kick…)" autocomplete="off"><div class="pkRoles"></div></div><div id="pkKits" hidden></div><div id="pkList" class="pkList"></div>'+
-  '<div class="pkFoot"><button id="pkPut" class="pri" type="button" disabled>PUT ON PAD</button><button id="pkAuto" type="button" class="on">AUTO-NEXT</button><button id="pkSave" type="button">SAVE BANK AS KIT</button></div><p id="pkMsg" role="status"></p></div>';
+  '<div class="pkFoot"><button id="pkPut" class="pri" type="button" disabled>PUT ON PAD</button><button id="pkAuto" type="button" class="on">AUTO-NEXT</button><button id="pkSave" type="button">SAVE BANK AS KIT</button><button id="pkImp" type="button">IMPORT KIT</button></div><p id="pkMsg" role="status"></p></div>';
  document.body.appendChild(bx);PK.open=true;PK.min=false;document.body.classList.add('pkOn');
  API().packHook(onPad);
  bx.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
@@ -109,7 +109,7 @@ function open(){if(PK.open){close();return}
   if(b.dataset.id&&b.classList.contains('pkMain')){const it=find(b.dataset.id);if(!it)return;PK.sel=it;PK.armed=false;list();head();say(it.name+' selected. '+(PK.dest?'Press PUT ON PAD to put it on '+lbl(PK.dest)+'.':'Press PUT ON PAD, then tap a pad. Or tap a pad first.'));hear(it);return}
   if(b.id==='pkPut'){doPut();return}
   if(b.id==='pkAuto'){PK.auto=!PK.auto;head();return}
-  if(b.id==='pkSave'){saveBank();return}
+  if(b.id==='pkSave'){saveBank();return}if(b.id==='pkImp'){if(window.BC16_import)BC16_import.open();return}
   if(b.dataset.k){PK.kit=PK.kit===b.dataset.k?null:b.dataset.k;await render();return}
   if(b.dataset.a==='load'){loadKit();return}if(b.dataset.a==='del'){delKit();return}});
  $('pkQ').addEventListener('input',e=>{PK.q=e.target.value;list()});
@@ -118,12 +118,12 @@ function open(){if(PK.open){close();return}
  render()}
 function close(){const bx=$('pkBox');if(bx)bx.remove();PK.open=false;PK.armed=false;document.body.classList.remove('pkOn');if(window.DBC_OS){DBC_OS.packHook(null);DBC_OS.packDest(null)}}
 async function saveBank(){const A=API();if(!A||!A.ready()){say('Load a song first.');return}const b=A.curBank(),pads=[];
- for(let j=0;j<16;j++){const a=A.padAudio(b,j);if(a)pads.push({j,name:a.name,role:a.role,col:a.col,mode:a.mode,choke:a.choke,midi:a.midi,chs:a.chs,sr:a.sr})}
+ for(let j=0;j<16;j++){const a=A.padAudio(b,j);if(a)pads.push({j,name:a.name,role:a.role,col:a.col,mode:a.mode,choke:a.choke,midi:a.midi,bpm:a.bpm,lb:a.lb,chs:a.chs,sr:a.sr})}
  if(!pads.length){say('Bank '+BL[b]+' is empty. Put some sounds on it first.');return}
  const name='Kit '+BL[b]+' · '+new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
  const k={id:'k'+Date.now()+Math.random().toString(36).slice(2,5),name,at:Date.now(),pads};await kitPut(k);PK.cart='kits';PK.kit=k.id;say('Saved “'+name+'” ('+pads.length+' sounds). It works in any project. Layers are not saved with it.');await render()}
 async function loadKit(){const L=await kitList(),k=L.find(x=>x.id===PK.kit);if(!k)return;const A=API(),b=A.curBank();
- const cur=A.kit(b).filter(Boolean).length;const n=A.putAudioMany(k.pads.map(q=>({j:q.j,a:{name:q.name,role:q.role,col:q.col,mode:q.mode,choke:q.choke,midi:q.midi,chs:resample(q.chs,q.sr,A.rate()),sr:A.rate()}})),b);
+ const cur=A.kit(b).filter(Boolean).length;const n=A.putAudioMany(k.pads.map(q=>({j:q.j,a:{name:q.name,role:q.role,col:q.col,mode:q.mode,choke:q.choke,midi:q.midi,bpm:q.bpm,lb:q.lb,chs:resample(q.chs,q.sr,A.rate()),sr:A.rate()}})),b);
  say(n?'Loaded '+n+' sounds into bank '+BL[b]+(cur?' (it had '+cur+'). UNDO brings the old ones back.':'.'):'That kit is empty.');await render()}
 async function delKit(){if(!PK.kit)return;const L=await kitList(),k=L.find(x=>x.id===PK.kit);if(!k)return;await kitDel(k.id);PK.kit=null;say('Deleted “'+k.name+'”.');await render()}
 function wire(){const bt=$('hwPack');if(bt&&!bt._pk){bt._pk=1;bt.addEventListener('click',open)}}

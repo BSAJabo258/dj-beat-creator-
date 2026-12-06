@@ -711,3 +711,20 @@ body.kpOpen{overflow:hidden}
  .kpMsg{display:none}.kpChain{padding-bottom:2px}
 }
 @media (max-width:700px) and (orientation:portrait){.kr kbd{display:none}}
+
+/* ===== KIT IMPORT ===== */
+#kiBox{position:fixed;inset:0;z-index:100001;background:rgba(6,7,9,.82);display:flex;align-items:center;justify-content:center;padding:12px;font-family:var(--mono,monospace);color:#e9e9e6}
+#kiBox[hidden]{display:none}
+.kiCard{width:min(720px,100%);max-height:100%;overflow:auto;background:#17191d;border:1px solid #333741;border-radius:14px;padding:14px 16px}
+.kiHead{display:flex;align-items:center;justify-content:space-between}.kiCard h3{margin:0 0 8px;font-size:14px;letter-spacing:.08em}
+.kiX{min-width:44px;min-height:44px;border:1px solid #3b3f48;border-radius:8px;background:#22252b;color:#e9e9e6;font-size:16px}
+.kiP,.kiHint{font-size:12px;color:#9a9ea8;line-height:1.5;margin:8px 0}.kiWarn{font-size:12px;color:#ffd23f;margin:8px 0}
+.kiRow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.kiBtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid #3b3f48;border-radius:8px;background:linear-gradient(#2a2d34,#1d1f24);color:#e9e9e6;font:700 12px var(--mono,monospace);letter-spacing:.04em;cursor:pointer}
+.kiBtn.pri{background:linear-gradient(#f2f2ee,#cfd0cb);color:#101114}
+.kiKit{border:1px solid #2c2f37;border-radius:10px;padding:10px;margin:8px 0;background:#13151a}
+.kiKh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.kiKh span{font-size:11px;color:#9a9ea8}
+.kiBanks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.kiChip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:7px;background:#22252b;font-size:11px;border-left:3px solid #888}
+.kiChip i{font-style:normal;font-weight:800;color:#fff}.kiChip small{color:#9a9ea8}
+.kiChip[data-cat=drums]{border-color:#e03131}.kiChip[data-cat=bass]{border-color:#ff6b3d}.kiChip[data-cat=chops]{border-color:#9b6bff}.kiChip[data-cat=dloops]{border-color:#f59f00}.kiChip[data-cat=mloops]{border-color:#12b886}.kiChip[data-cat=vocals]{border-color:#29e3ff}.kiChip[data-cat=fx]{border-color:#ae3ec9}
