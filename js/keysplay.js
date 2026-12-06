@@ -91,7 +91,7 @@ function mount(){
   '<div class="kpPats" id="kpPats"></div>'+
   '<div class="kpAct"><button class="kpb" id="kpNew" title="Go to the next empty pattern and add it to the song">+ NEW PART</button><button class="kpb" id="kpSong" title="Play the song from the start">▶ SONG</button><button class="kpb" id="kpUndo">↶</button></div></div>'+
   '<div class="kpChain" id="kpChain"></div>'+
-  '<div class="kpStage"><div class="kpRack" id="kpRack"></div><div class="kpTools"><button class="kpb sm" id="kpOm">OCT −</button><span id="kpOct">C3</span><button class="kpb sm" id="kpOp">OCT +</button><button class="kpb sm on" id="kpLock">SCALE LOCK</button><button class="kpb sm" id="kpSmart" title="Re-pick every layer and the drum rack from what you loaded">✦ SMART PICK</button><button class="kpb sm" id="kpDr">LAYERS ▾</button></div><div class="kpPiano" id="kpPiano"></div></div>'+
+  '<div class="kpStage"><div class="kpRack" id="kpRack"></div><div class="kpTools"><button class="kpb sm" id="kpOm">OCT −</button><span id="kpOct">C3</span><button class="kpb sm" id="kpOp">OCT +</button><button class="kpb sm on" id="kpLock">SCALE LOCK</button><button class="kpb sm" id="kpSmart" title="Re-pick every layer and the drum rack from what you loaded">✦ SMART PICK</button><button class="kpb sm" id="kpInst" title="Add built-in synth instruments to this bank">+ INSTRUMENTS</button><button class="kpb sm" id="kpDr">LAYERS ▾</button></div><div class="kpPiano" id="kpPiano"></div></div>'+
   '<div class="kpLayers" id="kpLayers"></div><div class="kpMsg" id="kpMsg"></div>';
  document.body.appendChild(d);wire()}
 function msg(t){const m=$('kpMsg');if(m)m.textContent=t}
@@ -150,6 +150,7 @@ function wire(){
   if(b.id==='kpUndo'){A.undo();return REPAINT()}
   if(b.id==='kpOm'||b.id==='kpOp'){K.base=Math.max(24,Math.min(84,K.base+(b.id==='kpOp'?12:-12)));return renderPiano()}
   if(b.id==='kpLock'){K.lock=!K.lock;b.classList.toggle('on',K.lock);return renderPiano()}
+  if(b.id==='kpInst'){if(window.BC16_inst)BC16_inst.open();return}
   if(b.id==='kpSmart'){const s=smart();renderAll();return msg('Picked: '+s.layers.filter(l=>l.on).map(l=>l.id.toUpperCase()+' '+l.sound).join(' · '))}
   if(b.id==='kpDr'){K.drawer=!K.drawer;try{localStorage.setItem('bc16:kp:drawer',K.drawer?'1':'0')}catch(x){}renderLayers();return renderPiano()}
   if(b.id==='kpNew')return newPart();

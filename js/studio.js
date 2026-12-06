@@ -1185,6 +1185,11 @@ window.DBC_OS={
  padParam:(b,j,k,v,begin)=>{ensurePS();const p=PS.banks[b]&&PS.banks[b][j];if(!p)return false;const R={gain:[0,150],pan:[-100,100],tune:[-24,24],att:[0,500],rel:[0,2000],flt:[-100,100],choke:[0,8]};
   if(begin)pushUndo();if(k==='gain')p.gain=clamp(v,0,150)/100;else if(k==='pan')p.pan=clamp(v,-100,100)/100;else if(R[k])p[k]=Math.round(clamp(v,R[k][0],R[k][1]));else if(k==='rev'||k==='mono')p[k]=!!v;else if(k==='mode'&&['one','gate','loop','latch','cue'].includes(v))p.mode=v;else return false;
   try{renderPads()}catch(e){}dirty();return true},
+ writeNotes:(pat,events,o)=>{ensurePS();const P=PS.pats[pat];if(!P||!events||!events.length)return 0;o=o||{};pushUndo();const rp=new Set(o.replacePads||[]);P.ev=P.ev.filter(e=>!rp.has(e.b+':'+e.p));
+  events.forEach(e=>P.ev.push({t:+(+e.t).toFixed(4),b:e.b,p:e.p,v:+(+e.v).toFixed(2),st:e.st|0,d:+(+e.d).toFixed(3)}));if(P.bank==null){P.bank=PS.bank;P.prog=PS.prog}
+  try{seqDirty=true}catch(x){}PS.ver=(PS.ver||0)+1;dirty();renderAll();return events.length},
+ patEvents:pat=>{ensurePS();const P=PS.pats[pat];return P?P.ev.map(e=>({...e})):[]},
+ padRoot:(b,j)=>{ensurePS();const p=PS.banks[b]&&PS.banks[b][j];return p?(p.midi!==undefined?Math.round(p.midi):48+PS.root):null},
  setFeel:K=>{ensurePS();setFeel(K);dirty()},feel:()=>PS.feel||1,
  setTempo:v=>{ensurePS();setBpm(v);warm();return PS.bpm},tempo:()=>PS.bpm,setTmode:m=>{ensurePS();PS.tmode=m;PBUF.clear();warm();dirty()},tmode:()=>PS.tmode||'stretch',
  drop:(snd,b,j)=>{deliver(snd,{kind:'pad',b,j});return PS.banks[b][j]},tweak:(b,j)=>tweak(b,j),vars:()=>[...document.querySelectorAll('#peVars .pv')].map(x=>x.querySelector('b').textContent),pv:(i)=>document.querySelectorAll('#peVars .pv')[i].click(),pad:(b,j)=>PS.banks[b][j],mainSrc:()=>PS.main,
