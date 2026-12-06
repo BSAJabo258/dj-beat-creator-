@@ -1107,7 +1107,13 @@ function hwTC(){ensurePS();const s=$('psQ'),o=[...s.options],i=o.findIndex(x=>x.
 function hwInfo(){const q=$('psQ');return{prog:PS.prog,page:PS.cpage,pages:typeof slices!=='undefined'?Math.max(1,Math.ceil(slices.length/128)):1,pat:curPat()+1,bank:BL[PS.bank],tc:q&&q.selectedOptions[0]?q.selectedOptions[0].text:'',rec:!!TR.rec,playing:!!TR.playing,take:!!TK.on,erase:HW.erase,mute:HW.mute,full:HW.full,shift:HW.shift,mutes:HW.mutes.size}}
 /* --- master volume: everything that reaches the speakers passes one master gain --- */
 let MASTER=null,MVOL=1;
-function masterIn(ctx){if(MASTER&&MASTER.context===ctx)return MASTER;const m=ctx.createGain();m.gain.value=MVOL;m._noRec=1;_con.call(m,ctx.destination);_con.call(m,tapIn(ctx));MASTER=m;return m}
+let METER=null;
+function masterIn(ctx){if(MASTER&&MASTER.context===ctx)return MASTER;const m=ctx.createGain();m.gain.value=MVOL;m._noRec=1;_con.call(m,ctx.destination);_con.call(m,tapIn(ctx));
+ try{const sp=ctx.createChannelSplitter(2),aL=ctx.createAnalyser(),aR=ctx.createAnalyser();aL.fftSize=aR.fftSize=1024;sp._noRec=aL._noRec=aR._noRec=1;_con.call(m,sp);_con.call(sp,aL,0);_con.call(sp,aR,1);METER={aL,aR,bL:new Float32Array(1024),bR:new Float32Array(1024),pL:0,pR:0,hL:0,hR:0,tL:0,tR:0}}catch(e){METER=null}
+ MASTER=m;return m}
+function meterRead(){if(!METER)return{l:0,r:0,pl:0,pr:0,live:false};const M=METER;M.aL.getFloatTimeDomainData(M.bL);M.aR.getFloatTimeDomainData(M.bR);let pl=0,pr=0,sl=0,sr2=0;for(let i=0;i<1024;i++){const a=Math.abs(M.bL[i]),b=Math.abs(M.bR[i]);if(a>pl)pl=a;if(b>pr)pr=b;sl+=a*a;sr2+=b*b}
+ const now=performance.now();if(pl>=M.hL||now-M.tL>1200){M.hL=pl;M.tL=now}if(pr>=M.hR||now-M.tR>1200){M.hR=pr;M.tR=now}
+ return{l:Math.sqrt(sl/1024),r:Math.sqrt(sr2/1024),pl,pr,hl:M.hL,hr:M.hR,live:true}}
 function hwMaster(v){MVOL=Math.pow(clamp(+v,0,120)/100,1.6);if(MASTER)MASTER.gain.setTargetAtTime(MVOL,MASTER.context.currentTime,.02)}
 /* --- record from anywhere --- */
 let LAST_IN=0;['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{LAST_IN=performance.now()},true));
@@ -1172,6 +1178,13 @@ window.DBC_OS={
  renderSave:(r,name)=>{ensurePS();const base=('Render_'+(name||r.name)).replace(/[^\w\-]+/g,'_').slice(0,28);let nm=base,k=2;while(PS.srcs[nm])nm=base+'_'+k++;PS.srcs[nm]={chs:r.chs,len:r.chs[0].length,main:false,sl:autoSlice(r.chs,nm)};try{renderBin()}catch(e){}return nm},
  renderDownload:(r,fnm)=>save((fnm||(fname+'_'+r.name))+'.wav',new Blob([wav(r.chs)],{type:'audio/wav'})),
  sections:()=>{ensurePS();return[...new Set(PS.song.map(i=>PS.pats[i].name||'').filter(Boolean))]},
+ meter:()=>meterRead(),tempo:()=>PS.bpm,projectName:()=>(typeof fname==='string'&&fname)||'untitled',
+ clock:()=>{if(!TR.playing||!TR.seg)return null;const nb=Math.max(0,beatNow()-TR.seg.start)%TR.seg.len;return{bar:Math.floor(nb/4)+1,beat:Math.floor(nb%4)+1,bars:Math.round(TR.seg.len/4)}},
+ padHit:(b,j,vel)=>{ensurePS();return hit(b,j,vel==null?.9:vel)},padRelease:h=>{try{if(h)release(h)}catch(e){}},
+ padGet:(b,j)=>{ensurePS();const p=PS.banks[b]&&PS.banks[b][j];if(!p)return null;return{name:p.name,role:p.role||'',mode:p.mode,col:p.col,midi:p.midi,gain:Math.round((p.gain??1)*100),pan:Math.round((p.pan||0)*100),tune:p.tune||0,att:p.att||0,rel:p.rel||0,flt:p.flt||0,choke:p.choke||0,rev:!!p.rev,mono:!!p.mono,src:p.src,seg:JSON.stringify(p.seg||null),lay:p.lay?p.lay.length:0}},
+ padParam:(b,j,k,v,begin)=>{ensurePS();const p=PS.banks[b]&&PS.banks[b][j];if(!p)return false;const R={gain:[0,150],pan:[-100,100],tune:[-24,24],att:[0,500],rel:[0,2000],flt:[-100,100],choke:[0,8]};
+  if(begin)pushUndo();if(k==='gain')p.gain=clamp(v,0,150)/100;else if(k==='pan')p.pan=clamp(v,-100,100)/100;else if(R[k])p[k]=Math.round(clamp(v,R[k][0],R[k][1]));else if(k==='rev'||k==='mono')p[k]=!!v;else if(k==='mode'&&['one','gate','loop','latch','cue'].includes(v))p.mode=v;else return false;
+  try{renderPads()}catch(e){}dirty();return true},
  setFeel:K=>{ensurePS();setFeel(K);dirty()},feel:()=>PS.feel||1,
  setTempo:v=>{ensurePS();setBpm(v);warm();return PS.bpm},tempo:()=>PS.bpm,setTmode:m=>{ensurePS();PS.tmode=m;PBUF.clear();warm();dirty()},tmode:()=>PS.tmode||'stretch',
  drop:(snd,b,j)=>{deliver(snd,{kind:'pad',b,j});return PS.banks[b][j]},tweak:(b,j)=>tweak(b,j),vars:()=>[...document.querySelectorAll('#peVars .pv')].map(x=>x.querySelector('b').textContent),pv:(i)=>document.querySelectorAll('#peVars .pv')[i].click(),pad:(b,j)=>PS.banks[b][j],mainSrc:()=>PS.main,

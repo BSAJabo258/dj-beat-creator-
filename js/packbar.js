@@ -127,7 +127,7 @@ async function loadKit(){const L=await kitList(),k=L.find(x=>x.id===PK.kit);if(!
  say(n?'Loaded '+n+' sounds into bank '+BL[b]+(cur?' (it had '+cur+'). UNDO brings the old ones back.':'.'):'That kit is empty.');await render()}
 async function delKit(){if(!PK.kit)return;const L=await kitList(),k=L.find(x=>x.id===PK.kit);if(!k)return;await kitDel(k.id);PK.kit=null;say('Deleted “'+k.name+'”.');await render()}
 function wire(){const bt=$('hwPack');if(bt&&!bt._pk){bt._pk=1;bt.addEventListener('click',open)}}
-window.BC16_pack={open,close,isOpen:()=>PK.open,state:()=>({cart:PK.cart,role:PK.role,q:PK.q,sel:PK.sel&&PK.sel.id,dest:PK.dest&&{...PK.dest},armed:PK.armed,auto:PK.auto,n:PK.shown?PK.shown.length:0,ranked:PK.ranked,nRanked:PK.nRanked,first:PK.shown&&PK.shown[0]&&PK.shown[0].role}),
+window.BC16_pack={open,close,assign:(b,j)=>{if(!PK.open)open();setDest({b,j})},isOpen:()=>PK.open,state:()=>({cart:PK.cart,role:PK.role,q:PK.q,sel:PK.sel&&PK.sel.id,dest:PK.dest&&{...PK.dest},armed:PK.armed,auto:PK.auto,n:PK.shown?PK.shown.length:0,ranked:PK.ranked,nRanked:PK.nRanked,first:PK.shown&&PK.shown[0]&&PK.shown[0].role}),
  _kits:kitList,_clear:async()=>{const L=await kitList();for(const k of L)await kitDel(k.id)}};
 wire();setTimeout(wire,800);document.addEventListener('DOMContentLoaded',wire);
 })();
