@@ -729,3 +729,17 @@ body.kpOpen{overflow:hidden}
 .kiChip i{font-style:normal;font-weight:800;color:#fff}.kiChip small{color:#9a9ea8}
 .kiChip[data-cat=drums]{border-color:#e03131}.kiChip[data-cat=bass]{border-color:#ff6b3d}.kiChip[data-cat=chops]{border-color:#9b6bff}.kiChip[data-cat=dloops]{border-color:#f59f00}.kiChip[data-cat=mloops]{border-color:#12b886}.kiChip[data-cat=vocals]{border-color:#29e3ff}.kiChip[data-cat=fx]{border-color:#ae3ec9}
 .sbuse{font-size:11px;color:#9a9ea8;flex:1 1 220px;min-width:0;line-height:1.4}
+
+/* ===== SMART CHOP ===== */
+#scBox{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;padding:8px;border:1px solid #2c2f37;border-radius:10px;background:#15171b}
+#scBox .scl{font:700 11px var(--mono,monospace);letter-spacing:.08em;color:#9a9ea8;margin-right:4px}
+#scBox button{min-height:44px;min-width:44px;padding:0 14px;border:1px solid #3b3f48;border-radius:8px;background:linear-gradient(#2a2d34,#1d1f24);color:#e9e9e6;font:700 12px var(--mono,monospace);cursor:pointer}
+#scMsg{flex:1 1 240px;font-size:11px;color:#9a9ea8;line-height:1.4}
+
+/* ===== SMART RENDER ===== */
+#srBox{margin:10px 0;padding:10px;border:1px solid #2c2f37;border-radius:10px;background:#15171b}
+#srBox .srh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:11px;color:#9a9ea8}#srBox .srh b{color:#e9e9e6;letter-spacing:.08em}
+#srBox .srr{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#srBox select,#srBox button{min-height:44px;border:1px solid #3b3f48;border-radius:8px;background:#22252b;color:#e9e9e6;font:700 12px var(--mono,monospace);padding:0 12px}
+#srBox select{flex:1 1 200px;min-width:0}#srBox button:disabled{opacity:.4}
+#srMsg{font-size:11px;color:#9a9ea8;line-height:1.4}

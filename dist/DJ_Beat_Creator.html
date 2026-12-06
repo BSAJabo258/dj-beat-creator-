@@ -2099,10 +2099,24 @@ body.kpOpen{overflow:hidden}
 .kiChip[data-cat=drums]{border-color:#e03131}.kiChip[data-cat=bass]{border-color:#ff6b3d}.kiChip[data-cat=chops]{border-color:#9b6bff}.kiChip[data-cat=dloops]{border-color:#f59f00}.kiChip[data-cat=mloops]{border-color:#12b886}.kiChip[data-cat=vocals]{border-color:#29e3ff}.kiChip[data-cat=fx]{border-color:#ae3ec9}
 .sbuse{font-size:11px;color:#9a9ea8;flex:1 1 220px;min-width:0;line-height:1.4}
 
+/* ===== SMART CHOP ===== */
+#scBox{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;padding:8px;border:1px solid #2c2f37;border-radius:10px;background:#15171b}
+#scBox .scl{font:700 11px var(--mono,monospace);letter-spacing:.08em;color:#9a9ea8;margin-right:4px}
+#scBox button{min-height:44px;min-width:44px;padding:0 14px;border:1px solid #3b3f48;border-radius:8px;background:linear-gradient(#2a2d34,#1d1f24);color:#e9e9e6;font:700 12px var(--mono,monospace);cursor:pointer}
+#scMsg{flex:1 1 240px;font-size:11px;color:#9a9ea8;line-height:1.4}
+
+/* ===== SMART RENDER ===== */
+#srBox{margin:10px 0;padding:10px;border:1px solid #2c2f37;border-radius:10px;background:#15171b}
+#srBox .srh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:11px;color:#9a9ea8}#srBox .srh b{color:#e9e9e6;letter-spacing:.08em}
+#srBox .srr{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#srBox select,#srBox button{min-height:44px;border:1px solid #3b3f48;border-radius:8px;background:#22252b;color:#e9e9e6;font:700 12px var(--mono,monospace);padding:0 12px}
+#srBox select{flex:1 1 200px;min-width:0}#srBox button:disabled{opacity:.4}
+#srMsg{font-size:11px;color:#9a9ea8;line-height:1.4}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#09090a">
-<script>window.BC16_VERSION="25e60486c4"</script>
+<script>window.BC16_VERSION="ed8810ea39"</script>
 </head><body class="splash-on">
 <div id="bauSplash" class="play" role="img" aria-label="BAU ENT LLC, DJ/BEATZ MPC"><div class="glow"></div><div class="stage"><h1 class="mark" data-t="BAU"><span>BAU</span></h1><div class="row"><span class="rule l"></span><span class="name">ENT LLC</span><span class="rule r"></span></div><p class="prod">DJ/BEATZ MPC</p><p class="beta">BETA · IN TESTING</p></div></div>
 <script>
@@ -4415,6 +4429,16 @@ window.DBC_OS={
  flip:(pi,o)=>{ensurePS();try{return flipBuild(pi==null?curPat():pi,o)}catch(e){console.warn(e);return{err:String(e)}}},
  presets:()=>allPresets().map(x=>({id:x.id,name:x.name,style:x.style,energy:x.energy})),applyPresetId:id=>{ensurePS();const P=allPresets().find(x=>x.id===id);if(!P)return false;applyPreset(P);return true},
  kitCounts:src=>{ensurePS();const K=kitMap(src==null?'all':String(src));return Object.fromEntries(Object.keys(K).map(k=>[k,K[k].length]))},
+ renderScope:async scope=>{ensurePS();let list,tail=true,tag;const nm=i=>(PS.pats[i].name||'');
+  if(scope==='loop'){list=[PS.pat];tail=false;tag='LOOP_P'+(PS.pat+1)}else if(scope==='pattern'){list=[PS.pat];tag='P'+(PS.pat+1)}
+  else if(scope==='song'){if(!PS.song.length)throw new Error('The song is empty. Add parts to it first.');list=[...PS.song];tag='SONG'}
+  else if(scope.startsWith('section:')){const n=scope.slice(8);list=PS.song.filter(i=>nm(i)===n);if(!list.length)list=PS.pats.map((_,i)=>i).filter(i=>nm(i)===n);if(!list.length)throw new Error('No part is named '+n+'.');tag=n.replace(/\W+/g,'_')}
+  else throw new Error('Unknown render scope.');
+  const d=await renderMix(list,1,tail);let pk=0;for(const c of d)for(let i=0;i<c.length;i+=4)pk=Math.max(pk,Math.abs(c[i]));return{chs:d,dur:d[0].length/sr,name:tag,peak:pk,parts:list.length}},
+ renderWav:r=>new Blob([wav(r.chs)],{type:'audio/wav'}),
+ renderSave:(r,name)=>{ensurePS();const base=('Render_'+(name||r.name)).replace(/[^\w\-]+/g,'_').slice(0,28);let nm=base,k=2;while(PS.srcs[nm])nm=base+'_'+k++;PS.srcs[nm]={chs:r.chs,len:r.chs[0].length,main:false,sl:autoSlice(r.chs,nm)};try{renderBin()}catch(e){}return nm},
+ renderDownload:(r,fnm)=>save((fnm||(fname+'_'+r.name))+'.wav',new Blob([wav(r.chs)],{type:'audio/wav'})),
+ sections:()=>{ensurePS();return[...new Set(PS.song.map(i=>PS.pats[i].name||'').filter(Boolean))]},
  setFeel:K=>{ensurePS();setFeel(K);dirty()},feel:()=>PS.feel||1,
  setTempo:v=>{ensurePS();setBpm(v);warm();return PS.bpm},tempo:()=>PS.bpm,setTmode:m=>{ensurePS();PS.tmode=m;PBUF.clear();warm();dirty()},tmode:()=>PS.tmode||'stretch',
  drop:(snd,b,j)=>{deliver(snd,{kind:'pad',b,j});return PS.banks[b][j]},tweak:(b,j)=>tweak(b,j),vars:()=>[...document.querySelectorAll('#peVars .pv')].map(x=>x.querySelector('b').textContent),pv:(i)=>document.querySelectorAll('#peVars .pv')[i].click(),pad:(b,j)=>PS.banks[b][j],mainSrc:()=>PS.main,
@@ -7018,6 +7042,68 @@ function close(){const b=box();if(b)b.hidden=true;document.body.classList.remove
 window.BC16_import={open,close,take,state:()=>S,_tag:tagOf,_group:groupKits,_organize:organize,_readZip:readZip,_est:estDur};
 })();
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#kfImp')&&window.BC16_import)BC16_import.open()});
+
+</script>
+<script>
+/* BC-16 SMART CHOP: three ways to cut the song, one tap each. It only sets the slicer's own controls and rebuilds,
+   so every existing tool (pads, Kit Forge, undo of manual cuts) keeps working.
+   CLASSIC     cut on every hit, the way you would chop on an MPC.
+   MUSICAL     cut on the beat grid so each slice is a whole beat (or a whole bar when the song is long): phrases stay in time.
+   PERFORMANCE about 16 evenly spread cuts so one bank of pads plays the whole song front to back. */
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+if(!$('mode')||typeof window.rebuild!=='function')return;
+const set=(id,v)=>{const e=$(id);if(e)e.value=v};
+const count=()=>{try{return DBC_OS.nSlices()}catch(e){return 0}};
+const S={last:null};
+function durBeats(){const b=60/+$('bpm').value;let n=0;try{const a=DBC_OS.nSlices();if(a){const s0=DBC_OS.slice(0),sN=DBC_OS.slice(a-1);n=(sN.e-s0.s)/DBC_OS.rate()/b}}catch(e){}return n}
+function run(kind){
+ if(!count()){msg('Load a song first.');return null}
+ const was=count(),beats=durBeats();let mode,txt;
+ if(kind==='classic'){mode='lock';set('mode',mode);set('minl',.25);set('maxl',0);set('sens',50);window.rebuild();txt='CLASSIC: one cut on every hit.'}
+ else if(kind==='musical'){set('mode','beat');window.rebuild();if(count()>128){set('mode','bar');window.rebuild();txt='MUSICAL: one cut per bar (the song is long).'}else txt='MUSICAL: one cut per beat, on the grid.'}
+ else if(kind==='performance'){set('mode','bar');set('sens',50);try{manual.add=[];manual.del=[]}catch(e){}window.rebuild();let n0=count();
+  if(n0>20){const k=Math.ceil(n0/16),del=[];for(let i=1;i<n0;i++)if(i%k!==0){const t=slices[i].t;del.push(t-.02,t-.01,t,t+.01,t+.02)}manual.del=del;window.rebuild();txt='PERFORMANCE: one cut every '+k+' bars so 16 pads play the song front to back.'}else txt='PERFORMANCE: one cut per bar, so the pads play the song front to back.'}
+ else return null;
+ const n=count();S.last={kind,n,was};
+ msg(txt+' '+n+' slices'+(n>16?' ('+Math.ceil(n/16)+' pad pages).':'.')+' Tap another mode any time.');return S.last}
+function msg(t){const m=$('scMsg');if(m)m.textContent=t}
+const box=document.createElement('div');box.id='scBox';
+box.innerHTML='<span class="scl">SMART CHOP</span><button type="button" data-k="classic" title="Cut on every hit">CLASSIC</button><button type="button" data-k="musical" title="Cut on the beat grid">MUSICAL</button><button type="button" data-k="performance" title="About 16 cuts across the whole song">PERFORMANCE</button><span id="scMsg" role="status">Pick a way to cut: hits, the beat grid, or 16 pads across the song.</span>';
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)run(b.dataset.k)});
+const lab=$('mode').closest('label');lab.parentNode.insertBefore(box,lab);
+window.BC16_chop={run,last:()=>S.last};
+})();
+
+</script>
+<script>
+/* BC-16 SMART RENDER: turn what you built into audio without touching the project.
+   LOOP (loops cleanly, no tail) · THIS PATTERN · any SECTION of the song (INTRO, HOOK…) · WHOLE SONG.
+   DOWNLOAD saves a WAV. SAVE TO BIN adds the render as a new sound you can chop; your pads and patterns are not changed. */
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),A=()=>window.DBC_OS;
+const host=$('psSongCard');if(!host)return;
+const S={r:null,busy:false};
+const box=document.createElement('div');box.id='srBox';
+box.innerHTML='<div class="srh"><b>SMART RENDER</b><span>non-destructive: your project is not changed</span></div><div class="srr"><select id="srScope" aria-label="What to render"></select><button type="button" data-a="make">RENDER</button><button type="button" data-a="dl" disabled>DOWNLOAD WAV</button><button type="button" data-a="bin" disabled>SAVE TO BIN</button></div><div id="srMsg" role="status">Choose what to render, then press RENDER.</div>';
+host.appendChild(box);
+function opts(){const a=A();if(!a||!a.ready())return;const sel=$('srScope'),cur=sel.value;const secs=a.sections?a.sections():[];
+ const L=[['loop','Loop: this pattern, loops cleanly'],['pattern','This pattern with its tail']].concat(secs.map(n=>['section:'+n,'Section: '+n])).concat([['song','Whole song']]);
+ const sig=L.map(x=>x[0]).join('|');if(sel.dataset.sig===sig)return;sel.dataset.sig=sig;sel.innerHTML=L.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');if(L.some(x=>x[0]===cur))sel.value=cur}
+function msg(t){$('srMsg').textContent=t}
+function btns(){box.querySelectorAll('[data-a=dl],[data-a=bin]').forEach(b=>b.disabled=!S.r||S.busy);box.querySelector('[data-a=make]').disabled=S.busy}
+box.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=A();
+ if(!a||!a.ready()){msg('Load a song first.');return}
+ if(b.dataset.a==='make'){S.busy=true;S.r=null;btns();msg('Rendering…');
+  try{const r=await a.renderScope($('srScope').value);S.r=r;msg('Rendered '+r.name+': '+r.dur.toFixed(1)+' s'+(r.parts>1?' from '+r.parts+' parts':'')+', peak '+(r.peak>0?(20*Math.log10(r.peak)).toFixed(1)+' dB':'silent')+'. Your project was not changed.')}catch(er){msg(er.message||String(er))}
+  S.busy=false;btns()}
+ else if(b.dataset.a==='dl'&&S.r){try{await a.renderDownload(S.r);msg('Saved '+S.r.name+'.wav to your downloads.')}catch(er){msg('Could not save: '+er.message)}}
+ else if(b.dataset.a==='bin'&&S.r){const nm=a.renderSave(S.r);msg('Added “'+nm+'” to your sound bin. Chop it from the CHOP page; your pads and patterns are unchanged.')}});
+setInterval(()=>{if(document.body.dataset.pg==='song'||document.body.dataset.pg==='arrange')opts()},800);
+window.BC16_render={state:()=>S,opts};
+})();
 
 </script>
 <script>

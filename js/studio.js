@@ -1162,6 +1162,16 @@ window.DBC_OS={
  flip:(pi,o)=>{ensurePS();try{return flipBuild(pi==null?curPat():pi,o)}catch(e){console.warn(e);return{err:String(e)}}},
  presets:()=>allPresets().map(x=>({id:x.id,name:x.name,style:x.style,energy:x.energy})),applyPresetId:id=>{ensurePS();const P=allPresets().find(x=>x.id===id);if(!P)return false;applyPreset(P);return true},
  kitCounts:src=>{ensurePS();const K=kitMap(src==null?'all':String(src));return Object.fromEntries(Object.keys(K).map(k=>[k,K[k].length]))},
+ renderScope:async scope=>{ensurePS();let list,tail=true,tag;const nm=i=>(PS.pats[i].name||'');
+  if(scope==='loop'){list=[PS.pat];tail=false;tag='LOOP_P'+(PS.pat+1)}else if(scope==='pattern'){list=[PS.pat];tag='P'+(PS.pat+1)}
+  else if(scope==='song'){if(!PS.song.length)throw new Error('The song is empty. Add parts to it first.');list=[...PS.song];tag='SONG'}
+  else if(scope.startsWith('section:')){const n=scope.slice(8);list=PS.song.filter(i=>nm(i)===n);if(!list.length)list=PS.pats.map((_,i)=>i).filter(i=>nm(i)===n);if(!list.length)throw new Error('No part is named '+n+'.');tag=n.replace(/\W+/g,'_')}
+  else throw new Error('Unknown render scope.');
+  const d=await renderMix(list,1,tail);let pk=0;for(const c of d)for(let i=0;i<c.length;i+=4)pk=Math.max(pk,Math.abs(c[i]));return{chs:d,dur:d[0].length/sr,name:tag,peak:pk,parts:list.length}},
+ renderWav:r=>new Blob([wav(r.chs)],{type:'audio/wav'}),
+ renderSave:(r,name)=>{ensurePS();const base=('Render_'+(name||r.name)).replace(/[^\w\-]+/g,'_').slice(0,28);let nm=base,k=2;while(PS.srcs[nm])nm=base+'_'+k++;PS.srcs[nm]={chs:r.chs,len:r.chs[0].length,main:false,sl:autoSlice(r.chs,nm)};try{renderBin()}catch(e){}return nm},
+ renderDownload:(r,fnm)=>save((fnm||(fname+'_'+r.name))+'.wav',new Blob([wav(r.chs)],{type:'audio/wav'})),
+ sections:()=>{ensurePS();return[...new Set(PS.song.map(i=>PS.pats[i].name||'').filter(Boolean))]},
  setFeel:K=>{ensurePS();setFeel(K);dirty()},feel:()=>PS.feel||1,
  setTempo:v=>{ensurePS();setBpm(v);warm();return PS.bpm},tempo:()=>PS.bpm,setTmode:m=>{ensurePS();PS.tmode=m;PBUF.clear();warm();dirty()},tmode:()=>PS.tmode||'stretch',
  drop:(snd,b,j)=>{deliver(snd,{kind:'pad',b,j});return PS.banks[b][j]},tweak:(b,j)=>tweak(b,j),vars:()=>[...document.querySelectorAll('#peVars .pv')].map(x=>x.querySelector('b').textContent),pv:(i)=>document.querySelectorAll('#peVars .pv')[i].click(),pad:(b,j)=>PS.banks[b][j],mainSrc:()=>PS.main,
