@@ -2192,7 +2192,7 @@ body.wsOpen{overflow:hidden}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#09090a">
-<script>window.BC16_VERSION="9dcfcc299d"</script>
+<script>window.BC16_VERSION="1ec291e046"</script>
 </head><body class="splash-on">
 <div id="bauSplash" class="play" role="img" aria-label="BAU ENT LLC, DJ/BEATZ MPC"><div class="glow"></div><div class="stage"><h1 class="mark" data-t="BAU"><span>BAU</span></h1><div class="row"><span class="rule l"></span><span class="name">ENT LLC</span><span class="rule r"></span></div><p class="prod">DJ/BEATZ MPC</p><p class="beta">BETA · IN TESTING</p></div></div>
 <script>
@@ -2324,7 +2324,7 @@ body.wsOpen{overflow:hidden}
 
 <div class="card px" id="psMagic"><h2>Build everything from my slices</h2>
 <div class="h"><span>Makes a smart kit (bank A), chains (B), loops (C), melodic sounds for Keys (D) and the Groups engine's picks (E). Bank F gets hot cues for DJing the track. Then it writes four beats from those sounds and chains them into a song. After that: press ⛶ Full screen, then ● REC, and play.</span></div>
-<div class="tb" style="margin-top:6px"><label class="ck">Style <select id="psSty"><option value="det">Detroit / Flint bounce</option><option value="trap">Trap</option><option value="drill">Drill</option><option value="boom">Boom bap</option><option value="flip">Chop flip (sample-led)</option></select></label>
+<div class="tb" style="margin-top:6px"><label class="ck">Style <select id="psSty"><option value="det">Bounce</option><option value="trap">Trap</option><option value="drill">Drill</option><option value="boom">Boom bap</option><option value="flip">Chop flip (sample-led)</option></select></label>
 <label class="ck">Energy <input type="range" id="psEn" min="0" max="100" value="60" style="width:90px"></label>
 <button class="p" id="psMagicGo">🪄 Build it</button></div></div>
 
@@ -4339,8 +4339,8 @@ function autoProcessBank(B){const lv=$('auLvl')?$('auLvl').checked:true,tk=$('au
 /* --- presets and repeatable variations --- */
 const DBC_SHUF={deck:[],last:null,n:0};
 const PRESETS=[
- {id:'det',name:'Detroit bounce',style:'det',energy:62,swing:12,q:.25,pump:25,prog:0,kv:0},
- {id:'flint',name:'Flint street',style:'det',energy:76,swing:6,q:.25,pump:30,prog:2,kv:1},
+ {id:'det',name:'Bounce',style:'det',energy:62,swing:12,q:.25,pump:25,prog:0,kv:0},
+ {id:'flint',name:'Street',style:'det',energy:76,swing:6,q:.25,pump:30,prog:2,kv:1},
  {id:'trap',name:'Trap',style:'trap',energy:70,swing:0,q:.25,pump:18,prog:0,kv:0},
  {id:'drill',name:'Drill',style:'drill',energy:70,swing:0,q:.25,pump:15,prog:3,kv:1},
  {id:'boom',name:'Boom bap',style:'boom',energy:55,swing:28,q:.25,pump:0,prog:1,kv:0},
@@ -4354,7 +4354,7 @@ function VS(){const P=curPreset(),v=Math.max(1,+($('bbVar')||{value:1}).value||1
  return{seed:(hashStr((PS.main||'song')+'|'+P.id)+v*7919)%999983,prog:PROGS[scale][(P.prog+v-1)%L],progI:(P.prog+v-1)%L,kv:(P.kv+Math.floor((v-1)/L))%3,v,P}}
 function applyPreset(P,quiet){$('psSty').value=P.style;$('psEn').value=P.energy;PS.swing=P.swing;PS.q=P.q;PUMP=P.pump;if($('djPump')){$('djPump').value=P.pump;$('djPumpV').textContent=P.pump}syncCtl();dirty();
  if(!quiet)bbMsg('Preset “'+P.name+'”: '+STYN[P.style]+' groove, energy '+P.energy+', swing '+P.swing+'%, sidechain pump '+P.pump+'%. Variation 1 is the preset itself; each number after it is a different, repeatable take.')}
-const STYN={det:'Detroit / Flint bounce',trap:'trap',drill:'drill',boom:'boom bap',flip:'chop-flip'};
+const STYN={det:'Bounce',trap:'trap',drill:'drill',boom:'boom bap',flip:'chop-flip'};
 /* --- automatic setup when a new song loads --- */
 let autoDoneFor=null;
 async function autoSetup(){ensurePS();mainFresh();try{renderAll()}catch(e){}if(!LS.get('bcrps:autoset')&&LS.get('bcrps:autoset')!==null)return;if(!PS.main||autoDoneFor===PS.main||!isEmpty())return;autoDoneFor=PS.main;
@@ -5002,7 +5002,7 @@ function buildKit(){const u=el('section',{id:'osKit',class:'unit'});
  '<div class="kfgenre" data-help="kfImp"><span class="hwl">KITS FROM ZIP</span><div class="kfsrow"><button class="hwb np" id="kfImp"><i class="led"></i>IMPORT KIT (ZIP / FOLDER)</button></div></div><div class="kfgenre" data-help="kfGenre"><span class="hwl">GENRE KIT</span><div class="kfsrow"><select id="kfGen" aria-label="Genre"></select><button class="hwb np" id="kfGo"><i class="led"></i>BUILD GENRE KIT</button></div><div class="kfsrow"><label class="sbchk"><input type="checkbox" id="kfL2" checked> 2-bar loops</label><label class="sbchk"><input type="checkbox" id="kfL1" checked> 1-bar loops</label><label class="sbchk"><input type="checkbox" id="kfDr" checked> drum kit</label></div><small id="kfGenWhy"></small></div>'+
  '<div class="kfauto" data-help="kfAuto"><span class="hwl">AUTO-FILL</span><div class="kfsrow"><select id="kfHow"><option value="roles">MPC drum layout (kick, snare, hats, percs, tones)</option><option value="best">Best cuts, highest score first</option><option value="order">Cuts in order from this library page</option><option value="tonal">Best tonal stabs (for melodies)</option><option value="loops">Loops (2 beats and longer)</option></select><label class="sbchk"><input type="checkbox" id="kfRep"> replace</label><button class="hwb np" id="kfFill"><i class="led"></i>FILL</button></div><label class="sbchk"><input type="checkbox" id="kfRoles" checked> show MPC roles on empty slots</label></div><div class="kfsug" id="kfSug" data-help="kfSug"></div>'+
  '<div class="kfact"><button class="hwb np" id="kfDone" hidden><i class="led"></i>◀ DONE, BACK TO PADS</button><button class="hwb" id="kfClr" data-help="kfClr"><i class="led"></i>CLEAR SLOT</button><button class="hwb" id="kfClrB" data-help="kfClrB"><i class="led"></i>CLEAR BANK</button><button class="hwb" id="kfPads" data-help="kfPads"><i class="led"></i>PLAY ON PADS ▶</button></div>'+
- '<div class="kfsave" data-help="kfSave"><span class="hwl">MY KITS</span><div class="kfsrow"><input id="kfName" placeholder="Kit name, e.g. Flint knock" maxlength="32"><button class="hwb" id="kfSv"><i class="led"></i>SAVE KIT</button></div><div id="kfList"></div></div></div></div>'+
+ '<div class="kfsave" data-help="kfSave"><span class="hwl">MY KITS</span><div class="kfsrow"><input id="kfName" placeholder="Kit name, e.g. Hard knock" maxlength="32"><button class="hwb" id="kfSv"><i class="led"></i>SAVE KIT</button></div><div id="kfList"></div></div></div></div>'+
  '<div class="kflib" id="kfLib">'+plate('CUT LIBRARY','CL-640','kfLib')+
  '<div class="kfbody"><div class="kfnav"><button class="hwb sq" id="kfFirst" title="First page"><i class="led"></i>⏮</button><button class="hwb sq" id="kfPrev" data-help="kfPrev" title="Previous page (PgUp)"><i class="led"></i>◀</button><div class="kflcd" id="kfLcd" data-help="kfLcd"><b></b><span></span></div><button class="hwb sq" id="kfNext" data-help="kfPrev" title="Next page (PgDn)"><i class="led"></i>▶</button><button class="hwb sq" id="kfLast" title="Last page"><i class="led"></i>⏭</button><select id="kfPer" title="Cuts per page" data-help="kfPer"><option value="16">16 / page</option><option value="32">32 / page</option><option value="64">64 / page</option></select></div>'+
  '<div class="kffilt" id="kfFilt" data-help="kfFilt"></div><div class="kfput"><button class="hwb" id="kfPut" type="button" disabled><i class="led"></i>PUT ON PAD</button></div><div class="kfcuts" id="kfCuts" data-help="kfCuts"></div><p class="kfhint" id="kfHint">Tap a slot to light it. Tap a cut to hear it. Press PUT ON PAD to place it.</p></div></div></div>';
@@ -5236,7 +5236,7 @@ function buildSync(){if(!$('osBuild'))return;if(!ready()){$('sbParts').innerHTML
    library kept on this device (IndexedDB), and any track can be loaded, auto-chopped and turned into kits. */
 const PF={api:'https://apibox.erweima.ai',genres:new Set(LSg('bc16:pf:g',['detroit'])),types:new Set(LSg('bc16:pf:t',['flip'])),jobs:LSg('bc16:pf:jobs',[]),items:[],filt:'',busy:false};
 const GENRES=[
- ['detroit','Detroit / Flint','Detroit Flint street rap beat, fast bouncy hi-hats, eerie detuned piano, menacing minor keys, hard knocking drums'],
+ ['detroit','Bounce / street','Street rap beat, fast bouncy hi-hats, eerie detuned piano, menacing minor keys, hard knocking drums'],
  ['trap','Trap','modern trap, rolling hi-hats, booming 808s, dark synth bells, Atlanta'],
  ['drill','Drill','UK and NY drill, sliding 808 glides, triplet hi-hats, dark strings, choir'],
  ['boombap','Boom bap','90s boom bap hip hop, dusty swung drums, jazzy samples, vinyl crackle, MPC swing'],
@@ -5387,7 +5387,7 @@ function storeRender(){const y=!!ST.yearly,mine=myPlan();
   return'<div class="plan'+(p.hl?' hl':'')+(mine===p.id?' mine':'')+'"><small>'+p.tag+'</small><b>'+p.n+'</b><div class="pr">'+(p.m?'<em>'+money(y?+(p.y/12).toFixed(2):p.m)+'</em><span>/ month'+(y?'<br>billed '+money(p.y)+' a year':'')+'</span>':'<em>$0</em><span>forever</span>')+'</div>'+(per?'<div class="per">about $'+per.toFixed(2)+' a pack</div>':'')+(y&&p.m?'<div class="save">you save '+money(+(p.m*12-p.y).toFixed(2))+' a year</div>':'')+
   '<ul>'+p.f.map(f=>'<li>'+f+'</li>').join('')+'</ul><button class="hwb'+(p.hl?' np':'')+'" data-plan="'+p.id+'"><i class="led"></i>'+(mine===p.id?'YOUR PLAN':p.m?(RANK[mine]>RANK[p.id]?'INCLUDED':'GET '+p.n):'START FREE')+'</button></div>'}).join('');
  $('stBuy1').querySelector('i').nextSibling;$$('.stsingle s')[0].textContent='';
- $('stFree').innerHTML=[['A','DETROIT STARTER KIT','The smart drum kit from the demo beat: kicks, snares, hats, percs.'],['B','CHOP CHAINS STARTER','Slices that link into phrases, ready to flip.'],['C','LOOP STARTER','Seamless 1, 2 and 4 bar loops from the demo.']].map(([b,t,d])=>'<div class="spk free"><b>'+t+'</b><span>'+d+'</span><em>FREE</em><button class="hwb" data-free="'+b+'" data-n="'+t+'"><i class="led"></i>GET IT</button></div>').join('');
+ $('stFree').innerHTML=[['A','STARTER DRUM KIT','The smart drum kit from the demo beat: kicks, snares, hats, percs.'],['B','CHOP CHAINS STARTER','Slices that link into phrases, ready to flip.'],['C','LOOP STARTER','Seamless 1, 2 and 4 bar loops from the demo.']].map(([b,t,d])=>'<div class="spk free"><b>'+t+'</b><span>'+d+'</span><em>FREE</em><button class="hwb" data-free="'+b+'" data-n="'+t+'"><i class="led"></i>GET IT</button></div>').join('');
  const C=ST.cat;$('stCat').innerHTML=C.length?C.map((c,i)=>{const ok=RANK[mine]>=RANK[c.tier||'pro'];return'<div class="spk'+(ok?'':' lock')+'">'+(c.img?'<img src="'+esc(c.img)+'" alt="">':'')+'<b>'+esc(c.title)+'</b><span>'+esc([c.genre,c.type].filter(Boolean).join(' · '))+'</span><em>'+(c.tier==='studio'?'STUDIO':'PRO')+'</em><button class="hwb'+(ok?' np':'')+'" data-cat="'+i+'"><i class="led"></i>'+(ok?'LOAD &amp; CHOP':'🔒 UNLOCK')+'</button></div>'}).join(''):'<p class="empty">'+(ST.own.cat?'Loading the catalog…':'No premium packs have been published here yet.')+'</p>'}
 async function storeCatalog(){const u=ST.own.cat;if(!u){ST.cat=[];return}try{const r=await fetch(u,{cache:'no-cache'});const j=await r.json();ST.cat=(Array.isArray(j)?j:j.packs||[]).filter(x=>x&&x.url&&x.title);storeRender()}catch(e){ST.cat=[];say('The premium catalog could not be loaded.');storeRender()}}
 async function checkLicense(key){const O=ST.own;let ok=false,plan='pro',name='';
@@ -5479,7 +5479,7 @@ function autoFill(how,replace){if(!need())return;const A=API(),K=A.kit(KF.bank),
    Loops: exact 1-bar and 2-bar loops cut on the locked bar grid (studio.js genreLoops).
    Drums: a 16-pad layout per genre family, each slot filled with the best matching cut. */
 const PROF={
- trap:{n:'Trap / drill / Detroit',l2:6,l1:6,w:{lo:1.3,mi:.5,hi:1.1,reg:0,perc:.3},
+ trap:{n:'Trap / drill / bounce',l2:6,l1:6,w:{lo:1.3,mi:.5,hi:1.1,reg:0,perc:.3},
   drums:['KICK','808','SNARE','CLAP','HAT','HAT 2','OPEN HAT','PERC','KICK 2','808 2','RIM','PERC 2','STAB','STAB 2','FX','CRASH']},
  sample:{n:'Sample-based / soul / boom bap',l2:8,l1:4,w:{lo:.5,mi:1.4,hi:.4,reg:0,perc:0},
   drums:['KICK','SNARE','HAT','OPEN HAT','KICK 2','SNARE 2','RIM','PERC','CHORD','CHORD 2','CHORD 3','CHORD 4','STAB','STAB 2','BASS','FX']},
@@ -5874,7 +5874,7 @@ const H={
  pjRecent:['RECENT PROJECTS','Every song you load is kept on this device with its work. OPEN brings back the audio, cuts, kits, patterns and song exactly as you left them.','Project'],
  pjFile:['PROJECT FILE','⬇ DOWNLOAD .BC16 packs the audio and all your work into one file to back up or move to another device; OPEN .BC16 FILE brings it back. ⧉ DUPLICATE makes a copy to try ideas on.','Project'],
  osKeys:['KEY REFERENCE','Every keyboard shortcut on one card: transport, pads, DJ moves, units, Key Tower and Kit Forge. Shift+K opens it too.','Meter bridge'],
- sbType:['SONG TYPE','Pick what kind of song you are making: soul chop flip, Detroit, Flint, trap, drill, boom bap, lo-fi. It sets the drum style, energy and swing, and picks a matching structure.','Song builder'],sbTpl:['SONG STRUCTURE','Pick a structure and press LAY IT OUT: the song order is filled with named parts (intro, verse, hook…). With “write the parts” ticked, Beat Brain writes each section from your sounds; untick it to play every part in yourself.','Song Builder'],
+ sbType:['SONG TYPE','Pick what kind of song you are making: soul chop flip, bounce, street, trap, drill, boom bap, lo-fi. It sets the drum style, energy and swing, and picks a matching structure.','Song builder'],sbTpl:['SONG STRUCTURE','Pick a structure and press LAY IT OUT: the song order is filled with named parts (intro, verse, hook…). With “write the parts” ticked, Beat Brain writes each section from your sounds; untick it to play every part in yourself.','Song Builder'],
  sbSmart:['SMART EDIT','For the part you tapped: WRITE AS THIS rewrites it as an intro, verse, hook, bridge or outro from your sounds; NEW TAKE gives another version; DRUMS ONLY / NO DRUMS / ALL ON switch channels; ×2 and ½ change its length; MAKE IT ITS OWN gives a repeated part its own pattern so you can change just that one.','Song Builder'],
  lcPlay:['PLAY / STOP','Starts or stops the transport.','Launch Console'],lcSong:['+ ADD TO SONG','Adds the current pattern to the end of the song order.','Launch Console']};
 const SOFTH={SHORTEST:'Cuts shorter than this are merged into the next. Tap to step: 1/32 … 2 bars. With SHIFT on it steps back.',LONGEST:'Cuts longer than this are split. Tap to step: ½ beat … 4 bars, or never.',PADS:'Switches the pads between CHOP (cuts in order) and KIT (your kits).','◀ SLICES':'Previous 128 cuts on the pad banks.','SLICES ▶':'Next 128 cuts on the pad banks.'};
@@ -6110,7 +6110,7 @@ const CH=[
   ['tower','#machKeys','Piano and layer rig','The keyboard has two more modes on these keys. The piano plays one sound across a full keyboard. The layer rig puts drum pads beside lead, chord and bass layers.',{z:2.2,need:1}]]],
  ['Let the Brain help',[
   ['brain','#rail .rb[data-grp="brain"]','Open Beat Brain','Press Brain on the rail. Beat Brain builds and writes from your own sounds.',{z:2.4,need:1,act:async(t,tok)=>railTo('brain',tok)}],
-  ['brain','#psMagic','Build everything','Choose a style, like Detroit and Flint bounce, trap, drill or boom bap, and an energy level. Build it makes a smart kit, chains, loops, melodic sounds and hot cues, then writes four beats and chains them into a song.',{z:1.5,need:1}],
+  ['brain','#psMagic','Build everything','Choose a style, like bounce, street, trap, drill or boom bap, and an energy level. Build it makes a smart kit, chains, loops, melodic sounds and hot cues, then writes four beats and chains them into a song.',{z:1.5,need:1}],
   ['brain','#psBrain','Write and pack','Analyze reads what each sound in your kits is. Write full song writes intro, verse, hook and outro patterns. You can also write just one section into the current pattern, and save any bank as a sound pack to reuse.',{z:1.5,need:1}]]],
  ['Build the song, part by part',[
   ['build','#rail .rb[data-grp="song"]','Open the song builder','Press Song on the rail. The first unit is the song builder. This is how chop music gets made: you loop a part, you play the part that goes over it, then you go to the next part, until the song is done.',{z:2.4,need:1,act:async(t,tok)=>{await railTo('song',tok);go('build');await cw(400,tok)}}],
@@ -7239,7 +7239,7 @@ const DEFS=[
  {id:'pad',name:'WARM PAD',root:60,len:4,att:380,rel:700,about:'Detuned saw pad, soft filter. Sits behind everything.',
   build(c,f,L,out){const lp=filt(c,'lowpass',1300,.6);[-11,0,11].forEach(d=>{const o=mk(c,'sawtooth',f,d,0,L);o.connect(lp)});const s=mk(c,'sine',f/2,0,0,L),sg=c.createGain();sg.gain.value=.5;s.connect(sg);sg.connect(lp);
    const e=env(c,[[0,0],[.5,.8],[L-.6,.8],[L,0]],0);lp.connect(e);e.connect(out)}},
- {id:'str',name:'DARK STRINGS',root:57,len:4,att:300,rel:600,about:'Five detuned saws with slow vibrato. Cinematic Detroit minor.',
+ {id:'str',name:'DARK STRINGS',root:57,len:4,att:300,rel:600,about:'Five detuned saws with slow vibrato. Cinematic minor.',
   build(c,f,L,out){const lp=filt(c,'lowpass',2200,.5),lfo=mk(c,'sine',5.4,0,0,L),lg=c.createGain();lg.gain.value=6;lfo.connect(lg);[-14,-7,0,7,14].forEach(d=>{const o=mk(c,'sawtooth',f,d,0,L);lg.connect(o.detune);o.connect(lp)});
    const e=env(c,[[0,0],[.4,.7],[L-.6,.7],[L,0]],0);lp.connect(e);e.connect(out)}},
  {id:'org',name:'DRAWBAR ORGAN',root:60,len:3,att:6,rel:90,about:'Additive organ. Church and gospel stabs.',

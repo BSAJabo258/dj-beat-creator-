@@ -101,7 +101,7 @@ Loading another song swaps everything over to it. Each song keeps its own pads, 
 ## Automation and presets
 
 - **Automatic setup.** When a song loads, the app builds the pad banks for you: a kit, chains, loops, tuned sounds, groups and hot cues. Pad levels are matched by role, and pitched pads are tuned into the song's key. You can switch each of these off in Beat Brain.
-- **Presets.** Detroit bounce, Flint street, Trap, Drill, Boom bap, Soul chop flip and Lo-fi. Each one sets the groove, energy, swing, quantize, sidechain pump, chord pattern and kick pattern. You can save your own.
+- **Presets.** Bounce, Street, Trap, Drill, Boom bap, Soul chop flip and Lo-fi. Each one sets the groove, energy, swing, quantize, sidechain pump, chord pattern and kick pattern. You can save your own.
 - **Variations are numbered, not random.** Variation 1 is the preset itself. The same song, preset and number always give the same beat, so you can find a good take again.
 
 ## How Beat Brain picks and writes

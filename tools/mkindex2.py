@@ -1,6 +1,6 @@
 fc=open('/tmp/filecard.html').read()
 am=open('/tmp/appmarkup.html').read()
-ps=open('/tmp/ps_repo.html').read().replace('⏺ REC at the bottom','⏺ Record in the top bar')
+ps=open('/tmp/ps_repo.html').read().replace('⏺ REC at the bottom','⏺ Record in the top bar').replace('Detroit / Flint bounce','Bounce')
 fileinput='<input type="file" id="f" class="vh" accept="audio/*,.m4a,.mp3,.wav,.flac,.ogg,.aac,.aif,.aiff">'
 a='<button id="ta" class="on">🎛️ Chopper</button>'
 am=am.replace(a,a+'<button id="tps">Pad Studio</button>')

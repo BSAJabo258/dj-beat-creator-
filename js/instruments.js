@@ -21,7 +21,7 @@ const DEFS=[
  {id:'pad',name:'WARM PAD',root:60,len:4,att:380,rel:700,about:'Detuned saw pad, soft filter. Sits behind everything.',
   build(c,f,L,out){const lp=filt(c,'lowpass',1300,.6);[-11,0,11].forEach(d=>{const o=mk(c,'sawtooth',f,d,0,L);o.connect(lp)});const s=mk(c,'sine',f/2,0,0,L),sg=c.createGain();sg.gain.value=.5;s.connect(sg);sg.connect(lp);
    const e=env(c,[[0,0],[.5,.8],[L-.6,.8],[L,0]],0);lp.connect(e);e.connect(out)}},
- {id:'str',name:'DARK STRINGS',root:57,len:4,att:300,rel:600,about:'Five detuned saws with slow vibrato. Cinematic Detroit minor.',
+ {id:'str',name:'DARK STRINGS',root:57,len:4,att:300,rel:600,about:'Five detuned saws with slow vibrato. Cinematic minor.',
   build(c,f,L,out){const lp=filt(c,'lowpass',2200,.5),lfo=mk(c,'sine',5.4,0,0,L),lg=c.createGain();lg.gain.value=6;lfo.connect(lg);[-14,-7,0,7,14].forEach(d=>{const o=mk(c,'sawtooth',f,d,0,L);lg.connect(o.detune);o.connect(lp)});
    const e=env(c,[[0,0],[.4,.7],[L-.6,.7],[L,0]],0);lp.connect(e);e.connect(out)}},
  {id:'org',name:'DRAWBAR ORGAN',root:60,len:3,att:6,rel:90,about:'Additive organ. Church and gospel stabs.',

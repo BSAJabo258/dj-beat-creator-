@@ -996,8 +996,8 @@ function autoProcessBank(B){const lv=$('auLvl')?$('auLvl').checked:true,tk=$('au
 /* --- presets and repeatable variations --- */
 const DBC_SHUF={deck:[],last:null,n:0};
 const PRESETS=[
- {id:'det',name:'Detroit bounce',style:'det',energy:62,swing:12,q:.25,pump:25,prog:0,kv:0},
- {id:'flint',name:'Flint street',style:'det',energy:76,swing:6,q:.25,pump:30,prog:2,kv:1},
+ {id:'det',name:'Bounce',style:'det',energy:62,swing:12,q:.25,pump:25,prog:0,kv:0},
+ {id:'flint',name:'Street',style:'det',energy:76,swing:6,q:.25,pump:30,prog:2,kv:1},
  {id:'trap',name:'Trap',style:'trap',energy:70,swing:0,q:.25,pump:18,prog:0,kv:0},
  {id:'drill',name:'Drill',style:'drill',energy:70,swing:0,q:.25,pump:15,prog:3,kv:1},
  {id:'boom',name:'Boom bap',style:'boom',energy:55,swing:28,q:.25,pump:0,prog:1,kv:0},
@@ -1011,7 +1011,7 @@ function VS(){const P=curPreset(),v=Math.max(1,+($('bbVar')||{value:1}).value||1
  return{seed:(hashStr((PS.main||'song')+'|'+P.id)+v*7919)%999983,prog:PROGS[scale][(P.prog+v-1)%L],progI:(P.prog+v-1)%L,kv:(P.kv+Math.floor((v-1)/L))%3,v,P}}
 function applyPreset(P,quiet){$('psSty').value=P.style;$('psEn').value=P.energy;PS.swing=P.swing;PS.q=P.q;PUMP=P.pump;if($('djPump')){$('djPump').value=P.pump;$('djPumpV').textContent=P.pump}syncCtl();dirty();
  if(!quiet)bbMsg('Preset “'+P.name+'”: '+STYN[P.style]+' groove, energy '+P.energy+', swing '+P.swing+'%, sidechain pump '+P.pump+'%. Variation 1 is the preset itself; each number after it is a different, repeatable take.')}
-const STYN={det:'Detroit / Flint bounce',trap:'trap',drill:'drill',boom:'boom bap',flip:'chop-flip'};
+const STYN={det:'Bounce',trap:'trap',drill:'drill',boom:'boom bap',flip:'chop-flip'};
 /* --- automatic setup when a new song loads --- */
 let autoDoneFor=null;
 async function autoSetup(){ensurePS();mainFresh();try{renderAll()}catch(e){}if(!LS.get('bcrps:autoset')&&LS.get('bcrps:autoset')!==null)return;if(!PS.main||autoDoneFor===PS.main||!isEmpty())return;autoDoneFor=PS.main;

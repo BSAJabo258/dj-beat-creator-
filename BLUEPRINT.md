@@ -127,7 +127,7 @@ Terminology: DAW (the whole production environment), sampler, drum machine, step
 |----------|-----------|
 | Time-stretch | WSOLA stretch (2048-sample windows for loops, 1024 for chops, ±12 ms alignment search). Every loop, chain and flip chop follows the project tempo with its key kept. Built ahead of time when the tempo changes. |
 | RETEMPO key (PM-16) | STRETCH (key kept) or VARISPEED (turntable: pitch follows tempo, chipmunk soul). Saved with the project. |
-| Producer tempo | Each genre has a tempo range (trap 140–160, Detroit 145–165, boom bap 86–96, lo-fi 70–88, house 120–126, amapiano 108–115…). The sample sits on the grid, rides half-time under a double-time grid, or runs double-time, whichever needs the least stretch. E.g. a 100 BPM soul loop under trap → 160 grid, sample plays as 80, 20 % stretch instead of 60 %. |
+| Producer tempo | Each genre has a tempo range (trap 140–160, bounce 145–165, boom bap 86–96, lo-fi 70–88, house 120–126, amapiano 108–115…). The sample sits on the grid, rides half-time under a double-time grid, or runs double-time, whichever needs the least stretch. E.g. a 100 BPM soul loop under trap → 160 grid, sample plays as 80, 20 % stretch instead of 60 %. |
 | FLIP IT | Picks the most melodic, cleanest 2-bar phrase; 8 beat chops moved onto their real attacks; each chop stretched to exactly its slot; re-sequenced in the genre's flip style (trap: repeats and stutters; sample: swung; club: offbeat stabs; afro: syncopated; chill: long holds) over the bank A drums; PHRASE, HALF A, HALF B pads for holds. Bank G holds the chops. |
 **Acceptance:** at 120 BPM a 2-bar loop renders exactly 4.000 s with pitch unchanged (zero-crossing rate 1621 → 1576 Hz; varispeed would drop 20 %), in 65 ms; boom bap from a 150 BPM sample → 86 grid, double-time, 15 % stretch; FLIP on the demo → 8 chops from the hook (bar 29), 4-bar pattern, plays.
 
@@ -356,7 +356,7 @@ Same library, different context — what the bar shows first depends on the mach
 │ SONG DISPLAY │ VU │ LOAD │ SAVE │ SHORTCUTS │ MASTER │ TAKE REC      │
 ├───────────────────────────── PACK BAR ──────────────────────────────┤
 │ [ALL][DRUMS][808][MELODIC][LOOPS][VOCAL][FX][★]  🔍 search   ◀ ▶  ⌄  │
-│ ◀ ┃CUTS 1-16┃ ┃CUTS 17-32┃ ┃SMART KIT┃ ┃MY: FLINT KNOCK┃ ┃TRAP 808s┃ ▶│
+│ ◀ ┃CUTS 1-16┃ ┃CUTS 17-32┃ ┃SMART KIT┃ ┃MY: HARD KNOCK┃ ┃TRAP 808s┃ ▶│
 │   └─ open pack expands here: ┆KICK 1┆SNR 2┆HAT 3┆OPEN┆PERC┆808 C┆…┆    │
 ├──────────────┬──────────────────────────────────────┬──────────────┤
 │     RAIL     │            UNIT STAGE                │  PAD MATRIX  │

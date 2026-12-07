@@ -21,7 +21,7 @@ async def main():
     await pg.evaluate("document.querySelector('#kiBox [data-a=load]').click()");await pg.wait_for_function("!BC16_import.state().busy",timeout=60000);await pg.evaluate("BC16_import.close()")
     await pg.evaluate("goPage('build')");await pg.wait_for_timeout(900)
     opts=await pg.evaluate("[...document.querySelectorAll('#sbType option')].map(o=>o.textContent)")
-    ok(any('Soul chop' in o for o in opts) and any('Detroit' in o for o in opts) and any('Flint' in o for o in opts),f'song types listed ({len(opts)-1})')
+    ok(any('Soul chop' in o for o in opts) and any('Bounce' in o for o in opts) and any('Street' in o for o in opts),f'song types listed ({len(opts)-1})')
     await pg.select_option('#sbType','soul');await pg.wait_for_timeout(300)
     ok(await pg.evaluate("document.getElementById('sbTpl').value")=='flip','Soul chop flip picks the chop-flip structure')
     ok(await pg.evaluate("document.getElementById('psSty').value")=='flip','and the flip drum style')
