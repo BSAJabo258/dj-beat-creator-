@@ -26,12 +26,26 @@ function mount(){if($('wsFull'))return;const d=document.createElement('div');d.i
  '<div class="wsCell wsLeds"><i id="wsLp" title="Playing">PLAY</i><i id="wsLr" title="Recording">REC</i></div>'+
  '<div class="wsMeter" aria-label="Master level"><canvas id="wsMt" width="320" height="44"></canvas><span id="wsDb">−∞</span><i id="wsClip" title="Clipped"></i></div>'+
  '<label class="wsMast"><small>MASTER</small><input id="wsMv" type="range" min="0" max="120" value="100" aria-label="Master volume"></label></header>'+
- '<main class="wsMain"><section class="wsPads" aria-label="Pad surface"><div class="wsGrid" id="wsGrid"></div><div class="wsBanks" id="wsBanks"></div></section>'+
+ '<main class="wsMain"><section class="wsPads" aria-label="Pad surface"><div class="wsGrid" id="wsGrid"></div><div class="wsBanks" id="wsBanks"></div><div class="wsKs" id="wsKs"><div class="wsKh"><b>KITS</b><span id="wsKm">Tap a kit, then a bank to load it onto the current bank.</span><button class="wsb" id="wsKsave">SAVE MY KIT</button></div><div class="wsKc" id="wsKc" role="listbox" aria-label="Kit carousel"></div></div></section>'+
  '<aside class="wsBay" aria-label="Control bay"><div class="wsTabs" id="wsTabs"><button data-l="ess">ESSENTIAL</button><button data-l="adv">ADVANCED</button><button data-l="int">INTELLIGENCE</button></div>'+
  '<div class="wsPadHd" id="wsPadHd"></div><div class="wsBayBody"><div class="wsParams" id="wsParams"></div><div class="wsEnc" id="wsEncBox"><svg id="wsEnc" viewBox="0 0 120 120" aria-label="Rotary encoder"><circle cx="60" cy="60" r="56" class="ro"/><circle cx="60" cy="60" r="44" class="ri"/><line id="wsNd" x1="60" y1="60" x2="60" y2="22"/></svg><div class="wsLcd" id="wsLcd"></div><small class="wsHint">Turn to change · press = next · hold = reset · double-press = fine</small></div></div></aside></main>'+
  '<footer class="wsTr"><button class="wsb" id="wsPlay">▶ PLAY</button><button class="wsb" id="wsStop">■ STOP</button><button class="wsb rec" id="wsRec">● REC</button><button class="wsb" id="wsUndo">↶ UNDO</button><div class="wsPats" id="wsPats"></div><span id="wsMsg" role="status"></span></footer>';
  document.body.appendChild(d);wire(d)}
 
+
+/* ---------- kit carousel ---------- */
+const K={sel:null,busy:false};
+async function kits(){const el=$('wsKc');if(!el||!window.BC16_kits)return;let list=[];try{list=await BC16_kits.list()}catch(e){}
+ if(!list.length){el.innerHTML='<div class="wsKe">No kits yet. Press KITS to add zips or folders; they are sorted and labeled automatically.</div>';return}
+ if(!K.sel||!list.find(p=>p.name===K.sel))K.sel=list[0].name;
+ el.innerHTML=list.map(p=>{const on=p.name===K.sel;return'<div class="wsKit'+(on?' on':'')+'" role="option" aria-selected="'+on+'" data-k="'+esc(p.name)+'"><button class="wsKb" data-pick="'+esc(p.name)+'"><b>'+esc(p.name.slice(0,22))+'</b><small>'+p.count+' sounds</small></button>'+
+  (on?'<div class="wsKbk">'+p.banks.map((b,i)=>'<button data-load="'+i+'" title="Load onto the current bank">'+esc(String(b.label).replace(/^BANK /,'').slice(0,10))+'</button>').join('')+'<button data-all="1" title="Load every bank of this kit, starting at bank A">ALL</button></div>':'')+'</div>'}).join('')}
+function kmsg(t){const m=$('wsKm');if(m)m.textContent=t;try{say(t)}catch(e){}}
+async function kitClick(e){const b=e.target.closest('button');if(!b||K.busy)return;
+ if(b.dataset.pick){K.sel=b.dataset.pick;kits();return}
+ if(b.dataset.load!=null||b.dataset.all){K.busy=true;const a=A(),dest=a.bank();kmsg('Loading…');let n=0;try{n=b.dataset.all?await BC16_kits.loadAll(K.sel):await BC16_kits.loadInto(K.sel,+b.dataset.load,dest)}catch(x){}
+  K.busy=false;kmsg(n?'Loaded '+n+' sounds. UNDO brings the old ones back.':'Nothing loaded.');W.sig='';renderGrid();return}}
+async function kitSave(){if(K.busy)return;const dt=new Date(),nm='My Kit '+(dt.getMonth()+1)+'-'+dt.getDate()+' '+String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0');K.busy=true;const n=await BC16_kits.saveCustom(nm||'My Kit');K.busy=false;kmsg(n?'Saved '+n+' pads as a kit. It is in the carousel.':'No pads to save yet.');if(n)K.sel=String(nm||'My Kit').trim().slice(0,40);kits()}
 /* ---------- pad surface ---------- */
 function padSig(){const a=A(),b=a.bank();return b+'|'+a.kit(b).map(p=>p?p.name+p.role+p.col:'-').join(',')+'|'+(W.sel?W.sel.b+':'+W.sel.j:'')}
 function renderGrid(){const a=A(),b=a.bank(),K=a.kit(b);
@@ -122,6 +136,7 @@ function assign(b,j){if(!window.BC16_pack){say('The Pack Bar is not loaded.');re
 /* ---------- wiring ---------- */
 function wire(d){
  d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(W.ctx&&!e.target.closest('#wsCtx'))closeCtx();return}const a=A();
+  if(b.id==='wsKsave')return kitSave();if(b.closest('#wsKc'))return kitClick(e);
   if(b.id==='wsExit')return close();
   if(b.id==='wsKits'){if(window.BC16_kits)BC16_kits.open();return}
   if(b.id==='wsPlay'){if(!a.playing())document.getElementById('psPlay').click();return setTimeout(renderTr,60)}
@@ -145,10 +160,10 @@ function wire(d){
  padGestures();encoder();
  addEventListener('keydown',e=>{if(!W.open)return;if(e.key==='Escape'){if(W.ctx)closeCtx();else close()}})}
 function renderAll(){renderGrid();renderBay();renderPats();renderTr()}
-function open(){const a=A();if(!a||!a.ready())return false;mount();W.open=true;$('wsFull').hidden=false;document.body.classList.add('wsOpen');W.sig='';W.sel=null;renderAll();
+function open(){const a=A();if(!a||!a.ready())return false;mount();W.open=true;$('wsFull').hidden=false;document.body.classList.add('wsOpen');W.sig='';W.sel=null;renderAll();kits();
  const m=document.getElementById('masterVol')||null;cancelAnimationFrame(W.raf);drawMeter();clearInterval(W.poll);W.poll=setInterval(()=>{if(!W.open)return;renderTr();renderPats();const s=padSig();if(s!==W.sig){W.sig=s;renderGrid();renderBay()}},250);
  say('Tap a pad to play and select it. Hold for the pad menu. Double-tap to assign a sound.');return true}
 function close(){const d=$('wsFull');W.holds.forEach(r=>{try{A().padRelease(r.h)}catch(e){}});W.holds.clear();closeCtx();if(d)d.hidden=true;W.open=false;document.body.classList.remove('wsOpen');cancelAnimationFrame(W.raf);clearInterval(W.poll)}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#hwWs')){if(!open()){const m=document.getElementById('msg');}}});
-window.BC16_ws={open,close,isOpen:()=>W.open,state:()=>({lvl:W.lvl,par:W.par,fine:W.fine,sel:W.sel&&{...W.sel},meter:W.m.last||null})};
+window.BC16_ws={open,close,isOpen:()=>W.open,kitsRefresh:kits,state:()=>({lvl:W.lvl,par:W.par,fine:W.fine,sel:W.sel&&{...W.sel},meter:W.m.last||null})};
 })();

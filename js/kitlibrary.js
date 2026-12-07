@@ -38,6 +38,24 @@ async function loadBank(bank,b,mode){if(!(await ensureProject()))return 0;const 
 async function loadPack(pack){if(S.busy)return;S.busy=true;view();let n=0,b=S.mode==='add'?S.dest:0;try{for(const bank of pack.banks){if(b>7)break;n+=await loadBank(bank,b,S.mode);b++}
   msg('Loaded '+n+' sounds from '+pack.name+' onto banks '+(S.mode==='add'?BL[S.dest]:'A–'+BL[Math.max(0,b-1)])+'. UNDO brings the old ones back.');if(A())A().setBankTo(S.mode==='add'?S.dest:0)}catch(e){msg('Could not load: '+(e.message||e))}S.busy=false;view()}
 async function borrow(q){if(!(await ensureProject()))return msg('Could not start a project.');const a=A(),b=S.dest;let j=a.kit(b).findIndex(x=>!x);if(j<0)return msg('Bank '+BL[b]+' is full. Pick another bank or clear a pad.');a.putAudio(toA(q,a.rate()),b,j);a.setBankTo(b);msg('Put “'+q.name+'” on pad '+(j+1)+' of bank '+BL[b]+'.');view()}
+/* Android: the WebView cannot pick folders, so the native FolderPick plugin opens the system folder chooser (starts in Downloads) */
+const NFP=(()=>{try{return window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.registerPlugin('FolderPick')}catch(e){return null}})();
+const b64=s=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
+const DONE=()=>{try{return new Set(JSON.parse(localStorage.getItem('bc16:kl:done')||'[]'))}catch(e){return new Set()}},fkey=f=>f.path+'|'+(f.size||0);
+const savedTree=()=>{try{return localStorage.getItem('bc16:kl:tree')}catch(e){return null}};
+async function nativeFolder(auto){if(S.busy||!NFP)return 0;let r;
+ try{if(auto){const t=savedTree();if(!t)return 0;r=await NFP.scan({tree:t})}else r=await NFP.pick()}
+ catch(e){const m=String(e&&e.message||e);if(auto){try{localStorage.removeItem('bc16:kl:tree')}catch(x){}msg('Your saved kit folder is not reachable any more. Press + FOLDER and pick it again.');view();return 0}if(!/cancel/i.test(m))msg('Could not open that folder: '+m);return 0}
+ try{if(r.tree)localStorage.setItem('bc16:kl:tree',r.tree)}catch(e){}
+ const seen=DONE(),L=(r.files||[]).filter(f=>!seen.has(fkey(f))),total=L.reduce((n,f)=>n+(f.size||0),0);
+ if(!L.length){msg(auto?'Checked “'+r.root+'”: no new kits since last time.':'No zips or sound files were found in that folder.');view();return 0}
+ S.busy=true;msg('Found '+L.length+' new file'+(L.length===1?'':'s')+' in “'+r.root+'”. Reading them…');view();const files=[];let done=0;
+ try{for(const f of L){const parts=[];let off=0;const CH=3*1024*1024;for(;;){const c=await NFP.read({uri:f.uri,offset:off,length:CH});const u=b64(c.data);if(u.length)parts.push(u);off+=u.length;if(u.length<CH)break}
+   const file=new File(parts,f.name,{type:/\.zip$/i.test(f.name)?'application/zip':''});Object.defineProperty(file,'webkitRelativePath',{value:f.path});files.push(file);done+=f.size||0;if(total)msg('Reading “'+r.root+'”… '+Math.round(done/total*100)+'%')}}
+ catch(e){S.busy=false;msg('Stopped while reading: '+(e.message||e));view();return 0}
+ S.busy=false;await add(files);try{const d=DONE();L.forEach(f=>d.add(fkey(f)));localStorage.setItem('bc16:kl:done',JSON.stringify([...d]))}catch(e){}return L.length}
+async function rescan(){const n=await nativeFolder(true);if(n&&!S.open)open()}
+document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest('label.klb');if(l&&NFP&&l.querySelector('[data-in=dir]')){e.preventDefault();e.stopPropagation();nativeFolder(false)}},true);
 /* ---------- UI ---------- */
 function msg(t){S.msg=t;const m=$('klMsg');if(m)m.textContent=t}
 function mount(){if($('klBox'))return;const d=document.createElement('div');d.id='klBox';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-label','Kit library');document.body.appendChild(d);
@@ -47,7 +65,7 @@ function dots(p){const pads=p.banks.flatMap(b=>b.pads).slice(0,32);return pads.m
 function view(keepScroll){const d=$('klBox');if(!d)return;const keep=keepScroll&&$('klCar')?$('klCar').scrollLeft:0,list=S.packs.filter(p=>!S.q||p.name.toLowerCase().includes(S.q.toLowerCase())||p.banks.some(b=>b.label.toLowerCase().includes(S.q.toLowerCase())));
  const sel=S.packs.find(p=>p.name===S.sel);
  let h='<div class="klTop"><button class="klb" data-a="x" aria-label="Close">✕</button><b class="klTitle">KIT LIBRARY</b><input id="klQ" type="search" placeholder="Search packs" value="'+esc(S.q)+'" aria-label="Search packs"><span class="klSp"></span>'+
-  '<label class="klb pri">+ ADD ZIP<input type="file" data-in="zip" accept=".zip,application/zip" multiple hidden></label><label class="klb">+ FOLDER<input type="file" data-in="dir" webkitdirectory multiple hidden></label><label class="klb">+ FILES<input type="file" data-in="files" accept="audio/*,.wav,.mp3,.aif,.aiff,.flac,.ogg,.m4a" multiple hidden></label></div>';
+  '<label class="klb pri">+ ADD ZIP<input type="file" data-in="zip" accept=".zip,application/zip" multiple hidden></label><label class="klb">+ FOLDER<input type="file" data-in="dir" webkitdirectory multiple hidden></label>'+(NFP&&savedTree()?'<button class="klb" data-a="rescan">↻ RESCAN DOWNLOADS</button>':'')+'<label class="klb">+ FILES<input type="file" data-in="files" accept="audio/*,.wav,.mp3,.aif,.aiff,.flac,.ogg,.m4a" multiple hidden></label></div>';
  if(!S.packs.length){h+='<div class="klEmpty"><h2>Add your kits once</h2><p>Choose the zip, the folder, or the loose sound files. The app opens them, sorts every sound (drums, 808s, chops, loops, vocals, FX), labels it, and keeps it here. You will not add them again.</p><div class="klBig"><label class="klb pri big">CHOOSE ZIP FILES<input type="file" data-in="zip" accept=".zip,application/zip" multiple hidden></label><label class="klb big">CHOOSE A FOLDER<input type="file" data-in="dir" webkitdirectory multiple hidden></label><label class="klb big">CHOOSE SOUND FILES<input type="file" data-in="files" accept="audio/*,.wav,.mp3,.aif,.aiff,.flac,.ogg,.m4a" multiple hidden></label></div><p class="klNote">The browser cannot scan your phone by itself, so you pick the files one time. If a folder picker is not offered on your device, use ZIP FILES.</p></div>'}
  else{h+='<div class="klCar" id="klCar" role="list">'+list.map(p=>'<button class="klCard'+(p.name===S.sel?' on':'')+'" role="listitem" data-pack="'+esc(p.name)+'"><b>'+esc(p.name)+'</b><small>'+p.count+(p.count===1?' sound':' sounds')+' · '+p.banks.length+' bank'+(p.banks.length>1?'s':'')+'</small><span class="klDots">'+dots(p)+'</span><span class="klChips">'+p.banks.map(b=>'<em>'+esc(b.label)+' '+b.pads.length+'</em>').join('')+'</span></button>').join('')+(list.length?'':'<p class="klNote">No pack matches “'+esc(S.q)+'”.</p>')+'</div>';
   if(sel){h+='<div class="klDetail"><div class="klAct"><b>'+esc(sel.name)+'</b><button class="klb" data-a="prev">▶ PREVIEW</button><span class="klSp"></span><span class="klLb">LOAD TO</span><span class="klDest">'+[0,1,2,3,4,5,6,7].map(i=>'<button data-d="'+i+'" class="'+(S.dest===i?'on':'')+'" aria-label="Bank '+BL[i]+'">'+BL[i]+'</button>').join('')+'</span><button class="klb tgl" data-a="mode">'+(S.mode==='add'?'ADD TO BANK':'REPLACE BANK')+'</button><button class="klb pri" data-a="pack"'+(S.busy?' disabled':'')+'>LOAD WHOLE PACK</button><button class="klb dng" data-a="del">DELETE</button></div>'+
@@ -57,7 +75,7 @@ function view(keepScroll){const d=$('klBox');if(!d)return;const keep=keepScroll&
  const on=d.querySelector('.klCard.on');if(on&&!keepScroll&&on.scrollIntoView)try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
 async function add(files){if(S.busy)return;S.busy=true;msg('Reading files…');view();try{const r=await BC16_import.ingest(files,t=>msg(t));await refresh();msg('Added '+r.kits+' pack'+(r.kits===1?'':'s')+' ('+r.sounds+' sounds, sorted and labeled)'+(r.bad?'. '+r.bad+' files could not be decoded':'')+'. Tap a pack, then LOAD.');if(r.names[0])S.sel=r.names[0].toUpperCase()}catch(e){msg('Could not add: '+(e.message||e))}S.busy=false;view()}
 async function onChange(e){const i=e.target;if(i.type==='file'&&i.dataset.in){const f=[...i.files];i.value='';if(f.length)add(f)}}
-async function onClick(e){const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,sel=S.packs.find(p=>p.name===S.sel);
+async function onClick(e){const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,sel=S.packs.find(p=>p.name===S.sel);if(a==='rescan')return rescan();
  if(b.dataset.pack){S.sel=b.dataset.pack;S.exp=null;return view(true)}if(b.dataset.d!=null){S.dest=+b.dataset.d;return view(true)}
  if(a==='x')return close();if(a==='mode'){S.mode=S.mode==='add'?'replace':'add';return view(true)}
  if(!sel)return;if(a==='prev')return preview(sel);if(a==='pack')return loadPack(sel);
@@ -74,5 +92,13 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#hw
 let tries=0;const iv=setInterval(async()=>{if(++tries>60){clearInterval(iv);return}const w=document.getElementById('welcome');if(w&&w.getClientRects().length)return;const sp=document.getElementById('splash');if(sp&&sp.getClientRects().length)return;
  clearInterval(iv);try{if(navigator.webdriver&&!window.BC16_TEST_AUTOKITS)return;if(A()&&A().ready())return;if(sessionStorage.getItem('bc16:kl:auto'))return;sessionStorage.setItem('bc16:kl:auto','1')}catch(e){}
  const n=(await all()).length;if(n||!localStorage.getItem('bc16:kl:seen'))open()},1500);
-window.BC16_kits={open,close,state:()=>({open:S.open,packs:S.packs.map(p=>({name:p.name,count:p.count,banks:p.banks.map(b=>b.label)})),sel:S.sel,dest:S.dest,mode:S.mode}),_add:add,_refresh:refresh,_ensure:ensureProject,_group:group};
+async function putKit(rec){const d=await db();await new Promise(res=>{const t=d.transaction('k','readwrite');t.objectStore('k').put(rec);t.oncomplete=res;t.onerror=res})}
+async function list(){await refresh();return S.packs}
+async function loadInto(name,bi,dest){const pk=S.packs.find(p=>p.name===name);if(!pk||!pk.banks[bi])return 0;S.busy=true;let n=0;try{n=await loadBank(pk.banks[bi],dest,'replace');if(A())A().setBankTo(dest)}catch(e){}S.busy=false;return n}
+async function loadAll(name){const pk=S.packs.find(p=>p.name===name);if(!pk)return 0;const m=S.mode;S.mode='replace';const b0=S.busy;S.busy=false;await loadPack(pk);S.mode=m;return pk.count}
+async function saveCustom(name){const a=A();if(!a||!a.ready())return 0;name=String(name||'My Kit').trim().slice(0,40)||'My Kit';let total=0;const at=Date.now();
+ for(let b=0;b<8;b++){const pads=[];a.kit(b).forEach((q,j)=>{if(!q)return;const x=a.padAudio(b,j);if(x){x.j=j;pads.push(x)}});if(pads.length){total+=pads.length;await putKit({id:'custom:'+at+':'+b,name:name+' · BANK '+BL[b],at,pads})}}
+ await refresh();return total}
+setTimeout(()=>{try{if(NFP&&savedTree()&&!sessionStorage.getItem('bc16:kl:scan')){sessionStorage.setItem('bc16:kl:scan','1');rescan()}}catch(e){}},3000);
+window.BC16_kits={rescan,list,loadInto,loadAll,saveCustom,open,close,state:()=>({open:S.open,packs:S.packs.map(p=>({name:p.name,count:p.count,banks:p.banks.map(b=>b.label)})),sel:S.sel,dest:S.dest,mode:S.mode}),_add:add,_refresh:refresh,_ensure:ensureProject,_group:group};
 })();
