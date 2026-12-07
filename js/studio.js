@@ -22,13 +22,25 @@ const msg=t=>{$('psHint').textContent=t||''};
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const tick0=()=>new Promise(r=>setTimeout(r,20));
 const REC={ch:[],print:false,pr:[]},ALLV=new Set(),DRUMR=new Set(['kick','snare','hat','open','perc']);let FX=null;
+/* ---------- MX-16 mixer state (live chain and the exported WAV read the same values) ---------- */
+let MIX=(()=>{const d={drum:1,mus:1,dM:false,mM:false,dS:false,mS:false,lo:0,mi:0,hi:0,glue:.5,ceil:-1};try{return Object.assign(d,JSON.parse(localStorage.getItem('bc16:mix')||'{}'))}catch(e){return d}})();
+const mixBus=k=>{const solo=MIX.dS||MIX.mS;if(k==='drum')return(MIX.dM||(solo&&!MIX.dS))?0:MIX.drum;return(MIX.mM||(solo&&!MIX.mS))?0:MIX.mus};
+function mixCurve(db){const c=Math.pow(10,db/20),k=c*.8,N=4097,a=new Float32Array(N);for(let i=0;i<N;i++){const x=i/(N-1)*2-1,m=Math.abs(x);a[i]=Math.sign(x)*(m<=k?m:k+(c-k)*Math.tanh((m-k)/(c-k)))}return a}
+function mixApply(n,now){if(n.sh&&n.sh._c!==MIX.ceil){n.sh.curve=mixCurve(MIX.ceil);n.sh._c=MIX.ceil}const t=now==null?0:now,set=(p,v)=>{if(now==null)p.value=v;else p.setTargetAtTime(v,now,.02)};
+ set(n.lo.gain,MIX.lo);set(n.mi.gain,MIX.mi);set(n.hi.gain,MIX.hi);set(n.c.threshold,-2-12*MIX.glue);set(n.c.ratio,2+4*MIX.glue);
+ n.lim.threshold.value=-6;n.lim.knee.value=0;n.lim.ratio.value=20;n.lim.attack.value=.001;n.lim.release.value=.08;set(n.dIn.gain,mixBus('drum'));set(n.mIn.gain,mixBus('mus'))}
+function mixLive(){if(!FX)return;mixApply({lo:FX.lo,mi:FX.mi,hi:FX.hi,c:FX.c,lim:FX.lim,sh:FX.sh,dIn:FX.drum,mIn:FX.mus},ac&&ac.currentTime)}
+function mixChain(ctx){const g=()=>ctx.createGain(),bq=(t,f,q)=>{const x=ctx.createBiquadFilter();x.type=t;x.frequency.value=f;if(q)x.Q.value=q;return x};
+ const sum=g();sum.gain.value=.85;const hp=bq('highpass',10,.9),lp=bq('lowpass',22000,.9),lo=bq('lowshelf',220),mi=bq('peaking',1100,.7),hi=bq('highshelf',4500),c=ctx.createDynamicsCompressor(),lim=ctx.createDynamicsCompressor();
+ c.attack.value=.003;c.release.value=.15;sum.connect(hp);hp.connect(lp);lp.connect(lo);lo.connect(mi);mi.connect(hi);hi.connect(c);c.connect(lim);lim.connect(ctx.destination);
+ const dIn=g(),mIn=g(),sh=ctx.createWaveShaper();sh.oversample='4x';lim.disconnect();lim.connect(sh);sh.connect(ctx.destination);dIn.connect(sum);mIn.connect(sum);mixApply({lo,mi,hi,c,lim,sh,dIn,mIn});return{dIn,mIn,lo,mi,hi,c,lim,sh}}
 function outN(){if(OUT)return OUT;const A=ac,bq=(t,f,q)=>{const x=A.createBiquadFilter();x.type=t;x.frequency.value=f;if(q)x.Q.value=q;return x};
  const o=A.createGain();o.gain.value=.85;const hp=bq('highpass',10,.9),lp=bq('lowpass',22000,.9),lo=bq('lowshelf',220),mi=bq('peaking',1100,.7),hi=bq('highshelf',4500);
  const dry=A.createGain(),duck=A.createGain(),c=A.createDynamicsCompressor();c.threshold.value=-8;c.ratio.value=4;c.attack.value=.003;c.release.value=.15;
- o.connect(hp);hp.connect(lp);lp.connect(lo);lo.connect(mi);mi.connect(hi);hi.connect(dry);dry.connect(duck);duck.connect(c);c.connect(A.destination);
+ o.connect(hp);hp.connect(lp);lp.connect(lo);lo.connect(mi);mi.connect(hi);hi.connect(dry);dry.connect(duck);duck.connect(c);const lim=A.createDynamicsCompressor();c.connect(lim);const sh=A.createWaveShaper();sh.oversample='4x';lim.connect(sh);sh.connect(A.destination);
  const snd=A.createGain();snd.gain.value=0;const dl=A.createDelay(4),fb=A.createGain(),dlf=bq('bandpass',1400,.5);fb.gain.value=.5;hi.connect(snd);snd.connect(dl);dl.connect(dlf);dlf.connect(fb);fb.connect(dl);dlf.connect(c);
  const rg=A.createGain();rg.connect(c);const drum=A.createGain(),mus=A.createGain(),pump=A.createGain();drum.connect(o);mus.connect(pump);pump.connect(o);
- FX={o,hp,lp,lo,mi,hi,dry,duck,c,snd,dl,fb,rg,drum,mus,pump};OUT=o;return o}
+ FX={o,hp,lp,lo,mi,hi,dry,duck,c,lim,sh,snd,dl,fb,rg,drum,mus,pump};OUT=o;mixLive();return o}
 function busFor(p){outN();return p&&DRUMR.has(p.role)?FX.drum:FX.mus}
 function srcBuf(name){const S=PS.srcs[name];if(!S||!S.chs)return null;if(S._ab&&S._ab.length===S.len)return S._ab;const b=ac.createBuffer(S.chs.length,S.len,sr);S.chs.forEach((d,c)=>b.copyToChannel(d,c));S._ab=b;return b}
 function resume(){if(ac&&ac.state==='suspended')ac.resume()}
@@ -527,10 +539,10 @@ function peVars(p){let host=$('peVars');if(!host){const w=$('psWhy');if(!w)retur
 
 /* ---------- export ---------- */
 async function renderMix(list,rep,tail){const segs=[];let tot=0;for(let r=0;r<rep;r++)for(const i of list){segs.push({pat:i,start:tot,len:patLen(i)});tot+=patLen(i)}
- const secs=tot*bd()+(tail?1.5:0),oc=new OfflineAudioContext(2,Math.ceil(secs*sr),sr),m=oc.createGain(),c=oc.createDynamicsCompressor();c.threshold.value=-8;c.ratio.value=4;m.gain.value=.85;m.connect(c);c.connect(oc.destination);
+ const secs=tot*bd()+(tail?1.5:0),oc=new OfflineAudioContext(2,Math.ceil(secs*sr),sr),mx=mixChain(oc),m=mx.dIn;
  const sw=PS.swing/100/6,all=[];for(const sg of segs){const SP=PS.pats[sg.pat];for(const ev of SP.ev){if(ev.t>=sg.len)continue;const p=padOfEv(ev);if(!p||!padBuf(p)||HW.mutes.has(evKey(ev))||(SP.mute&&SP.mute.includes(evKey(ev))))continue;const odd=Math.abs(((ev.t*4)%2)-1)<.02;all.push({ev,p,at:(sg.start+ev.t+(odd?sw:0))*bd(),rest:(sg.len-ev.t)*bd()})}}
  if(!all.length)throw new Error('That pattern has no hits yet. Record or use 🧠 Smart Beat first.');all.sort((a,b)=>a.at-b.at);const ck=new Map();
- const omus=oc.createGain(),opump=oc.createGain();omus.connect(opump);opump.connect(m);
+ const omus=oc.createGain(),opump=oc.createGain();omus.connect(opump);opump.connect(mx.mIn);
  for(const x of all){let d=(x.ev.d||0)*bd();if(!d&&(x.p.mode==='loop'||x.p.mode==='latch'||x.p.mode==='cue'))d=x.rest;const dr=DRUMR.has(x.p.role);voice(oc,dr?m:omus,x.p,x.at,x.ev.v,x.ev.st||0,d,ck);if(x.p.role==='kick')duck(opump.gain,x.at)}
  const b=await oc.startRendering(),out=[b.getChannelData(0),b.getChannelData(1)];let pk=0;for(const d of out)for(let i=0;i<d.length;i+=2)pk=Math.max(pk,Math.abs(d[i]));if(pk>.98)for(const d of out)for(let i=0;i<d.length;i++)d[i]*=.97/pk;
  const f=Math.floor(.005*sr);for(const d of out)for(let j=0;j<f;j++)d[d.length-1-j]*=j/f;return out}
@@ -1107,7 +1119,7 @@ function hwTC(){ensurePS();const s=$('psQ'),o=[...s.options],i=o.findIndex(x=>x.
 function hwInfo(){const q=$('psQ');return{prog:PS.prog,page:PS.cpage,pages:typeof slices!=='undefined'?Math.max(1,Math.ceil(slices.length/128)):1,pat:curPat()+1,bank:BL[PS.bank],tc:q&&q.selectedOptions[0]?q.selectedOptions[0].text:'',rec:!!TR.rec,playing:!!TR.playing,take:!!TK.on,erase:HW.erase,mute:HW.mute,full:HW.full,shift:HW.shift,mutes:HW.mutes.size}}
 /* --- master volume: everything that reaches the speakers passes one master gain --- */
 let MASTER=null,MVOL=1;
-let METER=null;
+let METER=null;const BUSM={};
 function masterIn(ctx){if(MASTER&&MASTER.context===ctx)return MASTER;const m=ctx.createGain();m.gain.value=MVOL;m._noRec=1;_con.call(m,ctx.destination);_con.call(m,tapIn(ctx));
  try{const sp=ctx.createChannelSplitter(2),aL=ctx.createAnalyser(),aR=ctx.createAnalyser();aL.fftSize=aR.fftSize=1024;sp._noRec=aL._noRec=aR._noRec=1;_con.call(m,sp);_con.call(sp,aL,0);_con.call(sp,aR,1);METER={aL,aR,bL:new Float32Array(1024),bR:new Float32Array(1024),pL:0,pR:0,hL:0,hR:0,tL:0,tR:0}}catch(e){METER=null}
  MASTER=m;return m}
@@ -1178,6 +1190,9 @@ window.DBC_OS={
  renderSave:(r,name)=>{ensurePS();const base=('Render_'+(name||r.name)).replace(/[^\w\-]+/g,'_').slice(0,28);let nm=base,k=2;while(PS.srcs[nm])nm=base+'_'+k++;PS.srcs[nm]={chs:r.chs,len:r.chs[0].length,main:false,sl:autoSlice(r.chs,nm)};try{renderBin()}catch(e){}return nm},
  renderDownload:(r,fnm)=>save((fnm||(fname+'_'+r.name))+'.wav',new Blob([wav(r.chs)],{type:'audio/wav'})),
  sections:()=>{ensurePS();return[...new Set(PS.song.map(i=>PS.pats[i].name||'').filter(Boolean))]},
+ mixGet:()=>({...MIX}),
+ mixSet:(k,v)=>{if(!(k in MIX))return false;MIX[k]=(typeof MIX[k]==='boolean')?!!v:+v;try{localStorage.setItem('bc16:mix',JSON.stringify(MIX))}catch(e){}mixLive();return true},
+ mixMeter:()=>{outN();const rd=(k,node)=>{let M=BUSM[k];if(!M){const an=ac.createAnalyser();an.fftSize=512;_con.call(node,an);M=BUSM[k]={an,b:new Float32Array(512),hold:0,t:0}}M.an.getFloatTimeDomainData(M.b);let pk=0,sq=0;for(let i=0;i<512;i++){const a=Math.abs(M.b[i]);if(a>pk)pk=a;sq+=a*a}const now=performance.now();if(pk>=M.hold||now-M.t>1200){M.hold=pk;M.t=now}return{rms:Math.sqrt(sq/512),pk,hold:M.hold}};return{drum:rd('drum',FX.drum),mus:rd('mus',FX.mus),master:meterRead(),reduction:FX.lim?FX.lim.reduction:0,glueReduction:FX.c?FX.c.reduction:0}},
  meter:()=>meterRead(),tempo:()=>PS.bpm,projectName:()=>(typeof fname==='string'&&fname)||'untitled',
  clock:()=>{if(!TR.playing||!TR.seg)return null;const nb=Math.max(0,beatNow()-TR.seg.start)%TR.seg.len;return{bar:Math.floor(nb/4)+1,beat:Math.floor(nb%4)+1,bars:Math.round(TR.seg.len/4)}},
  padHit:(b,j,vel)=>{ensurePS();return hit(b,j,vel==null?.9:vel)},padRelease:h=>{try{if(h)release(h)}catch(e){}},
