@@ -19,6 +19,13 @@ import android.os.Build;
 import android.os.Environment;
 import android.provider.Settings;
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
+import java.util.Enumeration;
 import java.io.RandomAccessFile;
 import java.io.FileInputStream;
 import java.io.InputStream;
@@ -190,6 +197,119 @@ public class FolderPickPlugin extends Plugin {
         } catch (Exception e) { /* skip */ }
       }
     }
+  }
+
+  /* ---------- zip streaming: list a zip, then read one sound at a time, so a 2 GB zip never sits in memory ---------- */
+  private final Map<String, ZipFile> zips = new HashMap<>();
+  private final Map<String, Boolean> temps = new HashMap<>();
+
+  private synchronized ZipFile zf(String path) throws Exception {
+    ZipFile z = zips.get(path);
+    if (z == null) { z = new ZipFile(new File(path)); zips.put(path, z); }
+    return z;
+  }
+
+  private File materialize(String uri) throws Exception {
+    if (uri.startsWith("file:")) return new File(Uri.parse(uri).getPath());
+    File out = File.createTempFile("unpack", ".zip", getContext().getCacheDir());
+    try (InputStream in = getContext().getContentResolver().openInputStream(Uri.parse(uri)); OutputStream os = new FileOutputStream(out)) {
+      if (in == null) throw new Exception("cannot open");
+      byte[] buf = new byte[1 << 20];
+      int k;
+      while ((k = in.read(buf)) > 0) os.write(buf, 0, k);
+    }
+    temps.put(out.getAbsolutePath(), true);
+    return out;
+  }
+
+  @PluginMethod
+  public void zipList(PluginCall call) {
+    final String uri = call.getString("uri");
+    if (uri == null) { call.reject("no uri"); return; }
+    new Thread(() -> {
+      try {
+        File f = materialize(uri);
+        ZipFile z = zf(f.getAbsolutePath());
+        JSArray arr = new JSArray();
+        Enumeration<? extends ZipEntry> en = z.entries();
+        while (en.hasMoreElements() && arr.length() < MAX_FILES) {
+          ZipEntry e = en.nextElement();
+          if (e.isDirectory()) continue;
+          String nm = e.getName();
+          String low = nm.toLowerCase(Locale.ROOT);
+          String base = low.substring(low.lastIndexOf('/') + 1);
+          if (low.startsWith("__macosx") || base.startsWith("._") || base.startsWith(".")) continue;
+          if (!(low.endsWith(".zip") || soundName(low))) continue;
+          JSObject o = new JSObject();
+          o.put("name", nm);
+          o.put("size", e.getSize());
+          arr.put(o);
+        }
+        JSObject r = new JSObject();
+        r.put("id", f.getAbsolutePath());
+        r.put("entries", arr);
+        call.resolve(r);
+      } catch (Exception e) { call.reject("Could not open that zip: " + e.getMessage()); }
+    }).start();
+  }
+
+  @PluginMethod
+  public void zipRead(PluginCall call) {
+    final String id = call.getString("id"), name = call.getString("name");
+    final long max = call.getLong("max", 40L * 1024 * 1024);
+    if (id == null || name == null) { call.reject("missing"); return; }
+    new Thread(() -> {
+      try {
+        ZipFile z = zf(id);
+        ZipEntry e = z.getEntry(name);
+        if (e == null) { call.reject("no such entry"); return; }
+        if (e.getSize() > max) { call.reject("too big"); return; }
+        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream((int) Math.max(1024, e.getSize()));
+        try (InputStream in = z.getInputStream(e)) {
+          byte[] buf = new byte[1 << 16];
+          int k;
+          while ((k = in.read(buf)) > 0) bo.write(buf, 0, k);
+        }
+        JSObject o = new JSObject();
+        o.put("data", Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP));
+        call.resolve(o);
+      } catch (Exception e) { call.reject("read failed: " + e.getMessage()); }
+    }).start();
+  }
+
+  @PluginMethod
+  public void zipExtract(PluginCall call) {
+    final String id = call.getString("id"), name = call.getString("name");
+    if (id == null || name == null) { call.reject("missing"); return; }
+    new Thread(() -> {
+      try {
+        ZipFile z = zf(id);
+        ZipEntry e = z.getEntry(name);
+        if (e == null) { call.reject("no such entry"); return; }
+        File out = File.createTempFile("nested", ".zip", getContext().getCacheDir());
+        try (InputStream in = z.getInputStream(e); OutputStream os = new FileOutputStream(out)) {
+          byte[] buf = new byte[1 << 20];
+          int k;
+          while ((k = in.read(buf)) > 0) os.write(buf, 0, k);
+        }
+        temps.put(out.getAbsolutePath(), true);
+        JSObject o = new JSObject();
+        o.put("uri", Uri.fromFile(out).toString());
+        call.resolve(o);
+      } catch (Exception e) { call.reject("extract failed: " + e.getMessage()); }
+    }).start();
+  }
+
+  @PluginMethod
+  public void zipDone(PluginCall call) {
+    final String id = call.getString("id");
+    if (id != null) {
+      synchronized (this) {
+        try { ZipFile z = zips.remove(id); if (z != null) z.close(); } catch (Exception e) { /* ignore */ }
+      }
+      if (temps.remove(id) != null) { try { new File(id).delete(); } catch (Exception e) { /* ignore */ } }
+    }
+    call.resolve();
   }
 
   @PluginMethod

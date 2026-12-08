@@ -9,8 +9,8 @@ FAILS=[]
 def ok(c,m):
     print(('  ok   ' if c else '  FAIL ')+m)
     if not c: FAILS.append(m)
-MOCK="""(()=>{const Z=window.__Z;const st=window.__st=window.__st||{picks:0,scans:0,reads:0,files:[{name:'Kit One.zip',path:'Downloads/Kit One.zip',size:Z.length,uri:'u1'}]};
- const api={pick:async()=>{st.picks++;return{root:'Download',tree:'tree://dl',files:st.files}},scan:async()=>{st.scans++;return{root:'Download',tree:'tree://dl',files:st.files}},
+MOCK="""(()=>{window.__ents=async()=>{if(!window.__E){const f=[];await BC16_import._readZip(window.__Z.buffer.slice(0),'',f,0);window.__E=f}return window.__E};const Z=window.__Z;const st=window.__st=window.__st||{picks:0,scans:0,reads:0,files:[{name:'Kit One.zip',path:'Downloads/Kit One.zip',size:Z.length,uri:'u1'}]};
+ const api={zipList:async()=>({id:'z',n:(window.__st.lists=(window.__st.lists||0)+1),entries:(await window.__ents()).map(e=>({name:e.path,size:e.bytes.length}))}),zipRead:async({name})=>{const e=(await window.__ents()).find(x=>x.path===name);let s='';for(let i=0;i<e.bytes.length;i+=8192)s+=String.fromCharCode.apply(null,e.bytes.subarray(i,i+8192));return{data:btoa(s)}},zipDone:async()=>{},pick:async()=>{st.picks++;return{root:'Download',tree:'tree://dl',files:st.files}},scan:async()=>{st.scans++;return{root:'Download',tree:'tree://dl',files:st.files}},
  read:async({uri,offset,length})=>{st.reads++;const f=uri==='u1'?Z:window.__Z2;const part=f.slice(offset,offset+length);let s='';for(let i=0;i<part.length;i+=8192)s+=String.fromCharCode.apply(null,part.subarray(i,i+8192));return{data:btoa(s),n:part.length}}};
  window.Capacitor={isNativePlatform:()=>true,registerPlugin:()=>api,Plugins:{},getPlatform:()=>'android'}})()"""
 async def boot(b,zb,keep=None):
@@ -31,13 +31,13 @@ async def main():
     ok(await pg.evaluate("document.querySelector('[data-a=rescan]')!==null"),'RESCAN DOWNLOADS button appears')
     n1=await pg.evaluate("BC16_kits.state().packs.length")
     # nothing new -> nothing loaded
-    r0=await pg.evaluate("window.__st.reads");await pg.evaluate("BC16_kits.rescan()");await pg.wait_for_timeout(1500)
-    ok(await pg.evaluate("window.__st.scans")>=1 and await pg.evaluate("window.__st.reads")==r0,'rescan with nothing new reads no files again')
+    r0=await pg.evaluate("window.__st.lists");await pg.evaluate("BC16_kits.rescan()");await pg.wait_for_timeout(1500)
+    ok(await pg.evaluate("window.__st.scans")>=1 and await pg.evaluate("window.__st.lists")==r0,'rescan with nothing new reads no files again')
     ok(await pg.evaluate("BC16_kits.state().packs.length")==n1,'no duplicate packs')
     # new zip appears in Downloads
     await pg.evaluate("window.__st.files.push({name:'Kit Two.zip',path:'Downloads/Kit Two.zip',size:window.__Z.length,uri:'u2'})")
     await pg.evaluate("BC16_kits.rescan()");await pg.wait_for_timeout(3500)
-    ok(await pg.evaluate("window.__st.reads")>r0,'rescan read only the new zip')
+    ok(await pg.evaluate("window.__st.lists")>r0,'rescan read only the new zip')
     ok(await pg.evaluate("JSON.parse(localStorage.getItem('bc16:kl:done')).length")==2,'both files are marked as done')
     st=await ctx.storage_state();idb=None
     bad=[e for e in errs if 'favicon' not in e];ok(not bad,f'no page errors {bad[:2]}')

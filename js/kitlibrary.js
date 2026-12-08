@@ -18,9 +18,13 @@ function group(list){const m=new Map();list.forEach(k=>{const i=String(k.name).l
 async function refresh(){S.packs=group(await all());if(S.sel&&!S.packs.find(p=>p.name===S.sel))S.sel=null;if(!S.sel&&S.packs.length)S.sel=S.packs[0].name}
 /* ---------- audio (own context, only for hearing) ---------- */
 function actx(){if(!S.aud){try{S.aud=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(S.aud&&S.aud.state==='suspended')S.aud.resume();return S.aud}
+const FL=[];let flB=0;
+async function fill(q){if(!q||q.chs||!q.sid||!window.BC16_unpack)return q;const r=await BC16_unpack.getSnd(q.sid);if(!r||!r.ch||!r.ch[0])return q;q.chs=r.ch.map(BC16_unpack.fromI16);q.sr=q.sr||r.sr;q._b=q.chs.reduce((n,c)=>n+c.length*4,0);FL.push(q);flB+=q._b;
+ while(flB>120e6&&FL.length>1){const o=FL.shift();flB-=o._b||0;if(o.sid)delete o.chs}return q}
 function hear(q,when){const c=actx();if(!c||!q.chs||!q.chs[0])return 0;const b=c.createBuffer(q.chs.length>1?2:1,q.chs[0].length,q.sr||44100);b.copyToChannel(q.chs[0],0);if(q.chs[1])b.copyToChannel(q.chs[1],1);const s=c.createBufferSource();s.buffer=b;const g=c.createGain();g.gain.value=.85;s.connect(g);g.connect(c.destination);const t=when==null?c.currentTime:when;s.start(t);if(b.duration>3){g.gain.setTargetAtTime(0,t+2.4,.2)}return b.duration}
-function preview(pack){const c=actx();if(!c)return;const pads=pack.banks.flatMap(b=>b.pads),by=r=>pads.find(p=>p.role===r&&(!p.bpm)),k=by('kick'),sn=by('snare'),h=by('hat')||by('open'),b8=pads.find(p=>/808|bass|sub/i.test(p.name)&&!p.bpm);
- const seq=[[0,k],[0,b8],[.25,h],[.5,sn],[.5,h],[.75,h],[1,k],[1.25,h],[1.5,sn],[1.75,h]];if(!k&&!sn&&!h){const any=pads.filter(p=>!p.bpm).slice(0,4);any.forEach((p,i)=>hear(p,c.currentTime+i*.5));msg('Playing the first sounds.');return}
+async function preview(pack){const c0=actx();if(!c0)return;const pads=pack.banks.flatMap(b=>b.pads),by=r=>pads.find(p=>p.role===r&&(!p.bpm)),k=by('kick'),sn=by('snare'),h=by('hat')||by('open'),b8=pads.find(p=>/808|bass|sub/i.test(p.name)&&!p.bpm);
+ await Promise.all([k,sn,h,b8].filter(Boolean).map(fill));const c=actx();
+ const seq=[[0,k],[0,b8],[.25,h],[.5,sn],[.5,h],[.75,h],[1,k],[1.25,h],[1.5,sn],[1.75,h]];if(!k&&!sn&&!h){const any=pads.filter(p=>!p.bpm).slice(0,4);await Promise.all(any.map(fill));any.forEach((p,i)=>hear(p,c.currentTime+i*.5));msg('Playing the first sounds.');return}
  const t0=c.currentTime+.05;for(let bar=0;bar<2;bar++)seq.forEach(([t,p])=>{if(p)hear(p,t0+bar*2*.667+t*1.334)});msg('Playing a short groove from '+pack.name+'.')}
 /* ---------- project (kit-first start) ---------- */
 function clickWav(){const sr=44100,bpm=90,bars=8,beat=60/bpm,n=Math.floor(sr*beat*4*bars),d=new Int16Array(n);for(let b=0;b<bars*4;b++){const t0=Math.floor(b*beat*sr),len=Math.floor(sr*.12);for(let i=0;i<len&&t0+i<n;i++){const e=Math.exp(-i/(sr*.03)),v=Math.sin(2*Math.PI*(55+60*Math.exp(-i/(sr*.01)))*i/sr)*e*.55;d[t0+i]+=v*32767}
@@ -31,13 +35,13 @@ async function ensureProject(){const a=A();if(a&&a.ready())return true;if(typeof
  const sc=document.getElementById('smartCard');if(sc)sc.remove();try{for(let b=0;b<8;b++)a.clearBank(b)}catch(e){}return true}
 /* ---------- loading ---------- */
 function resample(chs,from,to){if(!from||from===to)return chs;const r=to/from;return chs.map(d=>{const n=Math.max(1,Math.round(d.length*r)),o=new Float32Array(n);for(let i=0;i<n;i++){const x=i/r,a=Math.floor(x),f=x-a;o[i]=(d[a]||0)*(1-f)+(d[Math.min(d.length-1,a+1)]||0)*f}return o})}
-const toA=(q,rate)=>({name:q.name,role:q.role,col:q.col,mode:q.mode,choke:q.choke,midi:q.midi,bpm:q.bpm,lb:q.lb,chs:resample(q.chs,q.sr,rate),sr:rate});
+const toA=async(q,rate)=>{await fill(q);return{name:q.name,role:q.role,col:q.col,mode:q.mode,choke:q.choke,midi:q.midi,bpm:q.bpm,lb:q.lb,chs:resample(q.chs,q.sr,rate),sr:rate}};
 async function loadBank(bank,b,mode){if(!(await ensureProject()))return 0;const a=A(),rate=a.rate();
- if(mode==='add'){let n=0;for(const q of bank.pads){const j=a.kit(b).findIndex(x=>!x);if(j<0)break;if(a.putAudio(toA(q,rate),b,j))n++}return n}
- return a.putAudioMany(bank.pads.map(q=>({j:q.j,a:toA(q,rate)})),b)}
+ if(mode==='add'){let n=0;for(const q of bank.pads){const j=a.kit(b).findIndex(x=>!x);if(j<0)break;if(a.putAudio(await toA(q,rate),b,j))n++}return n}
+ const lst=[];for(const q of bank.pads){lst.push({j:q.j,a:await toA(q,rate)})}return a.putAudioMany(lst,b)}
 async function loadPack(pack){if(S.busy)return;S.busy=true;view();let n=0,b=S.mode==='add'?S.dest:0;try{for(const bank of pack.banks){if(b>7)break;n+=await loadBank(bank,b,S.mode);b++}
   msg('Loaded '+n+' sounds from '+pack.name+' onto banks '+(S.mode==='add'?BL[S.dest]:'A–'+BL[Math.max(0,b-1)])+'. UNDO brings the old ones back.');if(A())A().setBankTo(S.mode==='add'?S.dest:0)}catch(e){msg('Could not load: '+(e.message||e))}S.busy=false;view()}
-async function borrow(q){if(!(await ensureProject()))return msg('Could not start a project.');const a=A(),b=S.dest;let j=a.kit(b).findIndex(x=>!x);if(j<0)return msg('Bank '+BL[b]+' is full. Pick another bank or clear a pad.');a.putAudio(toA(q,a.rate()),b,j);a.setBankTo(b);msg('Put “'+q.name+'” on pad '+(j+1)+' of bank '+BL[b]+'.');view()}
+async function borrow(q){if(!(await ensureProject()))return msg('Could not start a project.');const a=A(),b=S.dest;let j=a.kit(b).findIndex(x=>!x);if(j<0)return msg('Bank '+BL[b]+' is full. Pick another bank or clear a pad.');a.putAudio(await toA(q,a.rate()),b,j);a.setBankTo(b);msg('Put “'+q.name+'” on pad '+(j+1)+' of bank '+BL[b]+'.');view()}
 /* Android: the WebView cannot pick folders, so the native FolderPick plugin opens the system folder chooser (starts in Downloads) */
 const NFP=(()=>{try{return window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.registerPlugin('FolderPick')}catch(e){return null}})();
 const b64=s=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
@@ -56,18 +60,23 @@ async function nativeFolder(mode){const auto=mode===true||mode==='auto';if(S.bus
  try{if(r.tree)localStorage.setItem('bc16:kl:tree',r.tree)}catch(e){}
  const seen=DONE(),L=(r.files||[]).filter(f=>!seen.has(fkey(f))),total=L.reduce((n,f)=>n+(f.size||0),0);
  if(!L.length){msg(auto?'Checked “'+r.root+'”: no new kits since last time.':'No zips or sound files were found in that folder.');view();return 0}
- /* Memory-safe loading: one zip at a time, loose sounds in batches of about 250 MB, each batch saved before the next starts. */
- const MAXZ=400e6,BATCH=250e6,batches=[];let cur=[],cb=0,skipped=[];
- for(const f of L){if(/\.zip$/i.test(f.name)){if(f.size>MAXZ){skipped.push(f);continue}batches.push([f]);continue}if(cb+(f.size||0)>BATCH&&cur.length){batches.push(cur);cur=[];cb=0}cur.push(f);cb+=f.size||0}
- if(cur.length)batches.push(cur);
- S.busy=true;msg('Found '+L.length+' new file'+(L.length===1?'':'s')+' ('+Math.round(total/1e6)+' MB) in “'+r.root+'”. Loading '+batches.length+' batch'+(batches.length===1?'':'es')+'…');view();let did=0,ok=0;
- for(const batch of batches){const files=[];
-  try{for(const f of batch){const parts=[];let off=0;const CH=3*1024*1024;for(;;){const c=await NFP.read({uri:f.uri,offset:off,length:CH});const u=b64(c.data);if(u.length)parts.push(u);off+=u.length;if(u.length<CH)break}
-   const file=new File(parts,f.name,{type:/\.zip$/i.test(f.name)?'application/zip':''});Object.defineProperty(file,'webkitRelativePath',{value:f.path});files.push(file)}}
-  catch(e){msg('Stopped while reading: '+(e.message||e));continue}
-  S.busy=false;try{await add(files);ok+=batch.length;const d=DONE();batch.forEach(f=>d.add(fkey(f)));localStorage.setItem('bc16:kl:done',JSON.stringify([...d]))}catch(e){msg('A batch could not be added: '+(e.message||e))}S.busy=true;did++;msg('Loaded '+did+' of '+batches.length+' batches ('+ok+' files)…')}
- S.busy=false;
- if(skipped.length){msg('Loaded '+ok+' files. '+skipped.length+' zip'+(skipped.length===1?' is':'s are')+' over 400 MB and was skipped: '+skipped.slice(0,3).map(f=>f.name).join(', ')+'. Unzip big ones into a folder inside Downloads and scan again.')}
+ /* Smart unpacking: each zip is listed natively and read ONE SOUND AT A TIME; loose files are read one by one. Nothing big sits in memory. */
+ const zips=L.filter(f=>/\.zip$/i.test(f.name)),loose=L.filter(f=>!/\.zip$/i.test(f.name));
+ async function readWhole(f){const parts=[];let off=0;const CH=3*1024*1024;for(;;){const c=await NFP.read({uri:f.uri,offset:off,length:CH});const u=b64(c.data);if(u.length)parts.push(u);off+=u.length;if(u.length<CH)break}
+  const n=parts.reduce((x,p)=>x+p.length,0),o=new Uint8Array(n);let k=0;parts.forEach(p=>{o.set(p,k);k+=p.length});return o}
+ async function zipItems(f,base,depth,ids){const z=await NFP.zipList({uri:f.uri});ids.push(z.id);const out=[];
+  for(const e of z.entries){if(/\.zip$/i.test(e.name)){if(depth<1){try{const x=await NFP.zipExtract({id:z.id,name:e.name});out.push(...await zipItems({uri:x.uri},base+'/'+e.name.replace(/\.zip$/i,''),depth+1,ids))}catch(x){}}continue}
+   out.push({path:base+'/'+e.name,size:e.size||0,read:async()=>b64((await NFP.zipRead({id:z.id,name:e.name})).data)})}
+  return out}
+ S.busy=true;view();const tot={kits:0,sounds:0,dups:0,skipped:0,guessed:0,bad:0};let ok=0,fails=[];const mark=files=>{try{const d=DONE();files.forEach(f=>d.add(fkey(f)));localStorage.setItem('bc16:kl:done',JSON.stringify([...d]))}catch(e){}};
+ const addR=x=>{for(const k in tot)tot[k]+=x[k]||0};
+ msg('Found '+L.length+' new file'+(L.length===1?'':'s')+' ('+Math.round(total/1e6)+' MB) in “'+r.root+'”. Unpacking one sound at a time…');view();
+ for(const f of zips){const ids=[];try{const base=f.name.replace(/\.zip$/i,'');const items=await zipItems(f,base,0,ids);
+   addR(await BC16_unpack.run(items,{root:base,prog:t=>msg(f.name+': '+t)}));ok++;mark([f])}catch(e){fails.push(f.name+' ('+(e.message||e)+')')}
+  for(const id of ids){try{await NFP.zipDone({id})}catch(x){}}await refresh();view()}
+ if(loose.length){try{const items=loose.map(f=>({path:f.path,size:f.size||0,read:()=>readWhole(f)}));addR(await BC16_unpack.run(items,{root:r.root,prog:t=>msg(t)}));ok+=loose.length;mark(loose)}catch(e){fails.push('loose files ('+(e.message||e)+')')}}
+ S.busy=false;await refresh();
+ msg('Unpacked '+tot.sounds+' sounds into '+tot.kits+' pack'+(tot.kits===1?'':'s')+' from '+ok+' file'+(ok===1?'':'s')+'. '+(tot.dups?tot.dups+' duplicates skipped. ':'')+(tot.skipped?tot.skipped+' silent or very long sounds skipped. ':'')+(tot.guessed?tot.guessed+' sounds had no clue in their names and were labeled by listening (best guess). ':'')+(fails.length?'Problems: '+fails.slice(0,3).join('; ')+'.':''));
  view();return ok}
 async function rescan(){const n=await nativeFolder(true);if(n&&!S.open)open()}
 document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest('label.klb');if(l&&NFP&&l.querySelector('[data-in=dir]')){e.preventDefault();e.stopPropagation();folderHelp()}},true);
@@ -91,7 +100,7 @@ function view(keepScroll){const d=$('klBox');if(!d)return;const keep=keepScroll&
     (open?'<div class="klSnd">'+bk.pads.map((q,qi)=>'<div class="klS"><i style="background:'+(RC[q.role]||q.col||'#555')+'"></i><span>'+esc(q.name)+'</span><small>'+esc(q.role||'')+(q.bpm?' · '+q.bpm+' bpm':'')+'</small><button class="klb sm" data-a="snd" data-b="'+bi+'" data-q="'+qi+'" aria-label="Hear">▶</button><button class="klb sm" data-a="brw" data-b="'+bi+'" data-q="'+qi+'">+ '+BL[S.dest]+'</button></div>').join('')+'</div>':'')+'</div>'}).join('')+'</div></div>'}}
  h+='<div class="klFoot" id="klMsg" role="status">'+esc(S.msg)+'</div>';d.innerHTML=h;if(keep&&$('klCar'))$('klCar').scrollLeft=keep;
  const on=d.querySelector('.klCard.on');if(on&&!keepScroll&&on.scrollIntoView)try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
-async function add(files){if(S.busy)return;S.busy=true;msg('Reading files…');view();try{const r=await BC16_import.ingest(files,t=>msg(t));await refresh();msg('Added '+r.kits+' pack'+(r.kits===1?'':'s')+' ('+r.sounds+' sounds, sorted and labeled)'+(r.bad?'. '+r.bad+' files could not be decoded':'')+'. Tap a pack, then LOAD.');if(r.names[0])S.sel=r.names[0].toUpperCase()}catch(e){msg('Could not add: '+(e.message||e))}S.busy=false;view()}
+async function add(files){if(S.busy)return;S.busy=true;msg('Reading files…');view();try{const r=await BC16_unpack.fromFiles(files,t=>msg(t));await refresh();msg('Unpacked '+r.sounds+' sounds into '+r.kits+' pack'+(r.kits===1?'':'s')+'. '+(r.dups?r.dups+' duplicates skipped. ':'')+(r.skipped?r.skipped+' silent or very long sounds skipped. ':'')+(r.guessed?r.guessed+' labeled by listening (best guess). ':'')+(r.bad?r.bad+' files could not be read. ':'')+(r.big?'Over 400 MB, skipped (use SCAN DOWNLOADS on the phone): '+r.big.join(', ')+'. ':'')+'Tap a pack, then LOAD.');if(r.names[0])S.sel=r.names[0].toUpperCase()}catch(e){msg('Could not add: '+(e.message||e))}S.busy=false;view()}
 async function onChange(e){const i=e.target;if(i.type==='file'&&i.dataset.in){const f=[...i.files];i.value='';if(f.length)add(f)}}
 async function onClick(e){const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,sel=S.packs.find(p=>p.name===S.sel);if(a==='rescan')return rescan();if(a==='scandl')return nativeFolder('dl');
  if(b.dataset.pack){S.sel=b.dataset.pack;S.exp=null;return view(true)}if(b.dataset.d!=null){S.dest=+b.dataset.d;return view(true)}
@@ -99,9 +108,9 @@ async function onClick(e){const b=e.target.closest('button');if(!b)return;const 
  if(!sel)return;if(a==='prev')return preview(sel);if(a==='pack')return loadPack(sel);
  if(a==='lb'){if(S.busy)return;S.busy=true;view(true);try{const n=await loadBank(sel.banks[+b.dataset.b],S.dest,S.mode);msg((S.mode==='add'?'Added ':'Loaded ')+n+' sounds '+(S.mode==='add'?'to':'onto')+' bank '+BL[S.dest]+' from '+sel.banks[+b.dataset.b].label+'. UNDO brings the old ones back.');A().setBankTo(S.dest)}catch(x){msg('Could not load: '+(x.message||x))}S.busy=false;return view(true)}
  if(a==='exp'){S.exp=S.exp===b.dataset.id?null:b.dataset.id;return view(true)}
- if(a==='snd'){const q=sel.banks[+b.dataset.b].pads[+b.dataset.q];if(q)hear(q);return}
+ if(a==='snd'){const q=sel.banks[+b.dataset.b].pads[+b.dataset.q];if(q){await fill(q);hear(q)}return}
  if(a==='brw'){const q=sel.banks[+b.dataset.b].pads[+b.dataset.q];if(q)await borrow(q);return}
- if(a==='del'){if(!confirm('Delete the pack “'+sel.name+'” from your library? Your projects keep what is already loaded.'))return;for(const bk of sel.banks)await del(bk.id);await refresh();msg('Deleted '+sel.name+'.');return view()}}
+ if(a==='del'){if(!confirm('Delete the pack “'+sel.name+'” from your library? Your projects keep what is already loaded.'))return;for(const bk of sel.banks)await del(bk.id);await refresh();try{await BC16_unpack.gc(S.packs.flatMap(p=>p.banks.flatMap(b=>b.pads.map(q=>q.sid).filter(Boolean))))}catch(e){}msg('Deleted '+sel.name+'.');return view()}}
 async function open(){mount();await refresh();S.open=true;S.dest=A()&&A().ready()?A().bank():0;$('klBox').hidden=false;document.body.classList.add('klOpen');view();try{localStorage.setItem('bc16:kl:seen','1')}catch(e){}return true}
 function close(){const d=$('klBox');if(d)d.hidden=true;S.open=false;document.body.classList.remove('klOpen')}
 addEventListener('keydown',e=>{if(S.open&&e.key==='Escape')close()});
@@ -115,14 +124,15 @@ async function list(){await refresh();return S.packs}
 async function loadInto(name,bi,dest){const pk=S.packs.find(p=>p.name===name);if(!pk||!pk.banks[bi])return 0;S.busy=true;let n=0;try{n=await loadBank(pk.banks[bi],dest,'replace');if(A())A().setBankTo(dest)}catch(e){}S.busy=false;return n}
 async function loadAll(name){const pk=S.packs.find(p=>p.name===name);if(!pk)return 0;const m=S.mode;S.mode='replace';const b0=S.busy;S.busy=false;await loadPack(pk);S.mode=m;return pk.count}
 async function saveCustom(name){const a=A();if(!a||!a.ready())return 0;name=String(name||'My Kit').trim().slice(0,40)||'My Kit';let total=0;const at=Date.now();
- for(let b=0;b<8;b++){const pads=[];a.kit(b).forEach((q,j)=>{if(!q)return;const x=a.padAudio(b,j);if(x){x.j=j;pads.push(x)}});if(pads.length){total+=pads.length;await putKit({id:'custom:'+at+':'+b,name:name+' · BANK '+BL[b],at,pads})}}
+ for(let b=0;b<8;b++){const pads=[];const K=a.kit(b);for(let j=0;j<K.length;j++){if(!K[j])continue;const x=a.padAudio(b,j);if(!x)continue;const sid='c'+at+'_'+b+'_'+j;await BC16_unpack.putSnd(sid,x.chs.map(BC16_unpack.toI16),x.sr,null);pads.push({j,name:x.name,role:x.role,col:x.col,mode:x.mode,choke:x.choke,midi:x.midi,bpm:x.bpm,lb:x.lb,sr:x.sr,sid})}
+  if(pads.length){total+=pads.length;await putKit({id:'custom:'+at+':'+b,name:name+' · BANK '+BL[b],at,pads})}}
  await refresh();return total}
 setTimeout(()=>{try{if(NFP&&savedTree()&&!sessionStorage.getItem('bc16:kl:scan')){sessionStorage.setItem('bc16:kl:scan','1');rescan()}}catch(e){}},3000);
 const RK=['kick','kick','snare','snare','hat','hat','open','perc','perc','bass','bass','tone','stab','perc','fx','hat'];
 function rnd(a){return a[Math.floor(Math.random()*a.length)]}
 async function randomKit(bank){await refresh();if(!S.packs.length)return 0;if(!(await ensureProject()))return 0;const a=A(),rate=a.rate(),dest=bank==null?a.bank():bank;
- const pool=S.packs.map(p=>({p,pads:p.banks.flatMap(b=>b.pads).filter(q=>q&&q.chs&&q.chs[0]&&!q.bpm)}));const all=pool.flatMap(x=>x.pads),home=rnd(pool.filter(x=>x.pads.length>3).length?pool.filter(x=>x.pads.length>3):pool);
- const used=new Set(),list=[];let j=0;for(const role of RK){if(j>15)break;const mine=home.pads.filter(q=>q.role===role&&!used.has(q)),any=all.filter(q=>q.role===role&&!used.has(q));const c=(mine.length&&Math.random()<.75)?mine:any;if(!c.length)continue;const q=rnd(c);used.add(q);list.push({j:j++,a:toA(q,rate)})}
+ const pool=S.packs.map(p=>({p,pads:p.banks.flatMap(b=>b.pads).filter(q=>q&&(q.chs||q.sid)&&!q.bpm)}));const all=pool.flatMap(x=>x.pads),home=rnd(pool.filter(x=>x.pads.length>3).length?pool.filter(x=>x.pads.length>3):pool);
+ const used=new Set(),list=[];let j=0;for(const role of RK){if(j>15)break;const mine=home.pads.filter(q=>q.role===role&&!used.has(q)),any=all.filter(q=>q.role===role&&!used.has(q));const c=(mine.length&&Math.random()<.75)?mine:any;if(!c.length)continue;const q=rnd(c);used.add(q);list.push({j:j++,a:await toA(q,rate)})}
  if(!list.length)return 0;const n=a.putAudioMany(list,dest);a.setBankTo(dest);msg('Built a random kit from “'+home.p.name+'” and your other packs: '+n+' sounds on bank '+BL[dest]+'. Press again for a new one. UNDO brings the old sounds back.');return n}
 window.BC16_kits={randomKit,rescan,list,loadInto,loadAll,saveCustom,open,close,state:()=>({open:S.open,packs:S.packs.map(p=>({name:p.name,count:p.count,banks:p.banks.map(b=>b.label)})),sel:S.sel,dest:S.dest,mode:S.mode}),_add:add,_refresh:refresh,_ensure:ensureProject,_group:group};
 })();

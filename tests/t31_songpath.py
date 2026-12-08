@@ -41,7 +41,7 @@ async def main():
     zb=base64.b64encode(open(make(),'rb').read()).decode()
     ctx=await b.new_context(viewport={'width':1180,'height':820})
     await ctx.add_init_script("window.BC16_TEST_AUTOKITS=0;window.__Z=Uint8Array.from(atob('%s'),c=>c.charCodeAt(0));"%zb)
-    await ctx.add_init_script("""(()=>{const Z=window.__Z,st=window.__st={granted:false,asked:0,scanned:0,picks:0};const api={hasAllFiles:async()=>({supported:true,granted:st.granted}),askAllFiles:async()=>{st.asked++},
+    await ctx.add_init_script("""(()=>{window.__ents=async()=>{if(!window.__E){const f=[];await BC16_import._readZip(window.__Z.buffer.slice(0),'',f,0);window.__E=f}return window.__E};const Z=window.__Z,st=window.__st={granted:false,asked:0,scanned:0,picks:0};const api={zipList:async()=>({id:'z',entries:(await window.__ents()).map(e=>({name:e.path,size:e.bytes.length}))}),zipRead:async({name})=>{const e=(await window.__ents()).find(x=>x.path===name);let s='';for(let i=0;i<e.bytes.length;i+=8192)s+=String.fromCharCode.apply(null,e.bytes.subarray(i,i+8192));return{data:btoa(s)}},zipDone:async()=>{},hasAllFiles:async()=>({supported:true,granted:st.granted}),askAllFiles:async()=>{st.asked++},
      scanPath:async()=>{st.scanned++;return{root:'Download',tree:'path:/x',files:[{name:'K.zip',path:'Download/K.zip',size:Z.length,uri:'file:///k'}]}},pick:async()=>{st.picks++;return{root:'x',tree:'tree',files:[]}},
      read:async({offset,length})=>{const part=Z.slice(offset,offset+length);let s='';for(let i=0;i<part.length;i+=8192)s+=String.fromCharCode.apply(null,part.subarray(i,i+8192));return{data:btoa(s),n:part.length}}};
      window.Capacitor={isNativePlatform:()=>true,registerPlugin:()=>api,Plugins:{},getPlatform:()=>'android'}})()""")

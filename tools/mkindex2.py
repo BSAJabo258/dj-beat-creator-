@@ -109,6 +109,7 @@ html=f'''<!DOCTYPE html>
 <script src="js/instruments.js"></script>
 <script src="js/harmony.js"></script>
 <script src="js/texture.js"></script>
+<script src="js/unpacker.js"></script>
 <script src="js/kitlibrary.js"></script>
 <script src="js/mixer.js"></script>
 <script src="js/songpath.js"></script>
