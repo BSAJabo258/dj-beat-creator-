@@ -842,3 +842,25 @@ body.wsOpen{overflow:hidden}
 .wsKbk{display:flex;flex-wrap:wrap;gap:4px;max-width:210px}.wsKbk button{min-height:44px;min-width:44px;padding:0 8px;border-radius:8px;border:1px solid #000;background:linear-gradient(180deg,#3a3e46,#262a30);color:#e9eaec;font:800 10px system-ui}.wsKbk button[data-all]{background:linear-gradient(180deg,#1ec8e0,#0a7f91);color:#00181c}
 .wsKe{color:#8d939d;font:500 12px system-ui;padding:10px}
 @media (max-height:430px){.wsKs{display:none}}
+/* kit library folder help */
+#klHelp{position:fixed;inset:0;z-index:100010;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}
+.klHc{max-width:460px;background:linear-gradient(180deg,#2a2d33,#15171a);border:1px solid #000;border-radius:14px;padding:16px;color:#e9eaec;font:500 14px/1.45 system-ui}.klHc h3{margin:0 0 8px;font:800 16px system-ui;color:#29e3ff}.klHc ol{padding-left:20px;margin:6px 0}.klHc p{color:#b5bac3}
+.klHb{display:flex;flex-direction:column;gap:8px;margin-top:10px}.klHb .klb{min-height:48px}
+/* ===== SONG PATH ===== */
+#spBox{position:fixed;inset:0;z-index:100006;background:#000c;display:flex;align-items:center;justify-content:center;padding:8px}#spBox[hidden]{display:none}
+.spCard{width:min(560px,100%);max-height:98vh;overflow:auto;background:linear-gradient(180deg,#2a2d33,#14161a);border:1px solid #000;border-radius:14px;padding:12px;color:#e9eaec;font:500 14px/1.45 system-ui;box-shadow:0 20px 60px #000}
+.spCard header{display:flex;align-items:center;margin-bottom:8px}.spCard header b{font:800 15px system-ui;color:#29e3ff;letter-spacing:.08em}.spSp{flex:1}
+.spb{min-height:44px;min-width:44px;padding:0 14px;border-radius:9px;border:1px solid #000;background:linear-gradient(180deg,#3a3e46,#262a30);color:#e9eaec;font:800 12px system-ui;letter-spacing:.03em}.spb.pri{background:linear-gradient(180deg,#1ec8e0,#0a7f91);color:#00181c}
+.spNav{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.spN{width:100%;min-height:48px;display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:9px;border:1px solid #000;background:#0f1114;color:#b5bac3;font:700 10px system-ui;text-align:left;letter-spacing:.03em}
+.spN i{flex:0 0 24px;height:24px;border-radius:50%;background:#262a30;display:flex;align-items:center;justify-content:center;font:800 12px system-ui;font-style:normal;color:#e9eaec}.spN.dn i{background:#12b886;color:#00130d}.spN.on{border-color:#29e3ff;color:#fff}.spN.here:not(.dn) i{background:#f5c542;color:#2a1a00}
+.spStep h3{margin:4px 0;font:800 17px system-ui}.spStep h3 em{font:800 10px system-ui;font-style:normal;color:#2a1a00;background:#f5c542;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:middle}.spStep p{margin:4px 0 10px;color:#c5c9d1}
+.spActs{display:flex;flex-wrap:wrap;gap:8px}.spNx{display:flex;justify-content:space-between;margin-top:10px}
+.spMap{margin-top:12px;border-top:1px solid #000;padding-top:8px}.spMap summary{min-height:44px;display:flex;align-items:center;font:800 12px system-ui;color:#29e3ff;cursor:pointer}.spGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.spGrid .spb{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:6px 10px;text-align:left;font-weight:700}.spGrid small{color:#8d939d;font-size:9px}
+.spFix{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;border-top:1px solid #000;padding-top:10px}.spFix small{flex:1 1 100%;color:#8d939d}
+@keyframes spPulse{0%,100%{box-shadow:0 0 0 0 #29e3ff}50%{box-shadow:0 0 0 8px #29e3ff55}}.spPulse{animation:spPulse 1s ease-in-out 5;outline:2px solid #29e3ff;outline-offset:2px;position:relative;z-index:5}
+@media (max-width:520px){.spNav{grid-template-columns:repeat(2,1fr)}}
+/* dropdown menus: light list with dark text so they stay readable on every phone */
+select{color-scheme:light !important}
+select option,select optgroup{background:#fff !important;color:#14161a !important}
+select option:checked{background:#cfe8ff !important;color:#000 !important}
+.spHow{margin-top:10px;border-top:1px solid #000;padding-top:6px}.spHow summary{min-height:44px;display:flex;align-items:center;font:800 12px system-ui;color:#29e3ff;cursor:pointer}.spHow ol{margin:4px 0 6px;padding-left:20px;color:#c5c9d1}.spHow li{margin:4px 0}

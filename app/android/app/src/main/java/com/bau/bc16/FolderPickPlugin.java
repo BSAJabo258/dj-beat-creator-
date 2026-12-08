@@ -15,6 +15,11 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.Settings;
+import java.io.File;
+import java.io.RandomAccessFile;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.util.Locale;
@@ -55,6 +60,7 @@ public class FolderPickPlugin extends Plugin {
   public void scan(PluginCall call) {
     String t = call.getString("tree");
     if (t == null) { call.reject("no saved folder"); return; }
+    if (t.startsWith("path:")) { scanPathCall(call, t.substring(5)); return; }
     scanTree(call, Uri.parse(t));
   }
 
@@ -107,12 +113,111 @@ public class FolderPickPlugin extends Plugin {
     }
   }
 
+
+  /* "All files access": lets a sideloaded app read the Downloads folder directly, with no folder chooser. */
+  @PluginMethod
+  public void hasAllFiles(PluginCall call) {
+    JSObject o = new JSObject();
+    boolean sup = Build.VERSION.SDK_INT >= 30;
+    o.put("supported", sup);
+    o.put("granted", sup && Environment.isExternalStorageManager());
+    call.resolve(o);
+  }
+
+  @PluginMethod
+  public void askAllFiles(PluginCall call) {
+    try {
+      Intent i = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + getContext().getPackageName()));
+      i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+      getContext().startActivity(i);
+      call.resolve();
+    } catch (Exception e) {
+      try {
+        Intent i = new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        getContext().startActivity(i);
+        call.resolve();
+      } catch (Exception e2) { call.reject("Could not open the settings screen: " + e2.getMessage()); }
+    }
+  }
+
+  @PluginMethod
+  public void scanPath(PluginCall call) {
+    String p = call.getString("path");
+    scanPathCall(call, p == null ? Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).getAbsolutePath() : p);
+  }
+
+  private void scanPathCall(PluginCall call, final String path) {
+    new Thread(() -> {
+      try {
+        File root = new File(path);
+        if (!root.isDirectory()) { call.reject("That folder does not exist: " + path); return; }
+        File[] probe = root.listFiles();
+        if (probe == null) { call.reject("Android blocked reading that folder. Allow All files access first."); return; }
+        JSArray out = new JSArray();
+        walkFile(root, root.getName(), out);
+        JSObject o = new JSObject();
+        o.put("files", out);
+        o.put("root", root.getName());
+        o.put("tree", "path:" + path);
+        call.resolve(o);
+      } catch (Exception e) { call.reject("Could not read that folder: " + e.getMessage()); }
+    }).start();
+  }
+
+  private static boolean soundName(String n) {
+    return n.endsWith(".zip") || n.endsWith(".wav") || n.endsWith(".mp3") || n.endsWith(".aif") || n.endsWith(".aiff")
+        || n.endsWith(".flac") || n.endsWith(".ogg") || n.endsWith(".m4a");
+  }
+
+  private void walkFile(File dir, String path, JSArray out) {
+    if (out.length() >= MAX_FILES) return;
+    File[] kids = dir.listFiles();
+    if (kids == null) return;
+    for (File f : kids) {
+      if (out.length() >= MAX_FILES) return;
+      String nm = f.getName();
+      if (nm.startsWith(".")) continue;
+      if (f.isDirectory()) { walkFile(f, path + "/" + nm, out); continue; }
+      if (soundName(nm.toLowerCase(Locale.ROOT)) && !nm.startsWith("._")) {
+        try {
+          JSObject o = new JSObject();
+          o.put("name", nm);
+          o.put("path", path + "/" + nm);
+          o.put("size", f.length());
+          o.put("uri", Uri.fromFile(f).toString());
+          out.put(o);
+        } catch (Exception e) { /* skip */ }
+      }
+    }
+  }
+
   @PluginMethod
   public void read(PluginCall call) {
     final String uri = call.getString("uri");
     final long offset = call.getLong("offset", 0L);
     final int length = call.getInt("length", 3 * 1024 * 1024);
     if (uri == null) { call.reject("no uri"); return; }
+    if (uri.startsWith("file:")) {
+      new Thread(() -> {
+        try (RandomAccessFile raf = new RandomAccessFile(new File(Uri.parse(uri).getPath()), "r")) {
+          raf.seek(offset);
+          byte[] buf = new byte[length];
+          int n = 0;
+          while (n < length) {
+            int k = raf.read(buf, n, length - n);
+            if (k < 0) break;
+            n += k;
+          }
+          byte[] used = n == length ? buf : java.util.Arrays.copyOf(buf, n);
+          JSObject o = new JSObject();
+          o.put("data", Base64.encodeToString(used, Base64.NO_WRAP));
+          o.put("n", n);
+          call.resolve(o);
+        } catch (Exception e) { call.reject("read failed: " + e.getMessage()); }
+      }).start();
+      return;
+    }
     new Thread(() -> {
       try (ParcelFileDescriptor pfd = getContext().getContentResolver().openFileDescriptor(Uri.parse(uri), "r")) {
         if (pfd == null) { call.reject("cannot open"); return; }

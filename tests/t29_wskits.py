@@ -34,6 +34,9 @@ async def main():
     await pg.click('#wsKc [data-load="1"]');await pg.wait_for_function("DBC_OS.kit(1).filter(x=>x).length>0",timeout=30000)
     n=await pg.evaluate("DBC_OS.kit(1).filter(x=>x).length");ok(n>0,f'tapping a bank chip loaded {n} sounds onto the CURRENT bank (B)')
     ok(await pg.evaluate("DBC_OS.bank()")==1,'stayed on bank B')
+    # random kit
+    await pg.evaluate("DBC_OS.clearBank(4);DBC_OS.setBankTo(4)");await pg.click('#wsKrnd');await pg.wait_for_function("DBC_OS.kit(4).filter(x=>x).length>0",timeout=30000)
+    rk=await pg.evaluate("DBC_OS.kit(4).filter(x=>x).map(p=>p.role)");ok(len(rk)>=4 and len(set(rk))>=3,f'RANDOM KIT filled bank E with a mix of roles {rk}')
     # save my kit
     await pg.click('#wsKsave');await pg.wait_for_function("document.querySelectorAll('#wsKc .wsKit').length>=2",timeout=20000)
     ok(await pg.evaluate("[...document.querySelectorAll('#wsKc .wsKit')].some(k=>/My Kit/.test(k.dataset.k))"),'SAVE MY KIT adds a new kit to the carousel')

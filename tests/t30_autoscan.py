@@ -24,7 +24,7 @@ async def main():
     b=await p.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required'])
     ctx,pg,errs=await boot(b,zb)
     await pg.evaluate("BC16_kits.open()");await pg.wait_for_timeout(500)
-    await pg.evaluate("document.querySelector('label.klb [data-in=dir]').parentElement.click()")
+    await pg.evaluate("document.querySelector('label.klb [data-in=dir]').parentElement.click()");await pg.click('#klHelp [data-h=go]')
     await pg.wait_for_function("BC16_kits.state().packs.length>0",timeout=60000)
     ok(await pg.evaluate("window.__st.picks")==1,'+ FOLDER used the Android folder chooser once')
     ok(await pg.evaluate("localStorage.getItem('bc16:kl:tree')")=='tree://dl','chosen folder is remembered')

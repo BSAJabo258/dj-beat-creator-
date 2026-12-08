@@ -26,7 +26,7 @@ function mount(){if($('wsFull'))return;const d=document.createElement('div');d.i
  '<div class="wsCell wsLeds"><i id="wsLp" title="Playing">PLAY</i><i id="wsLr" title="Recording">REC</i></div>'+
  '<div class="wsMeter" aria-label="Master level"><canvas id="wsMt" width="320" height="44"></canvas><span id="wsDb">−∞</span><i id="wsClip" title="Clipped"></i></div>'+
  '<label class="wsMast"><small>MASTER</small><input id="wsMv" type="range" min="0" max="120" value="100" aria-label="Master volume"></label></header>'+
- '<main class="wsMain"><section class="wsPads" aria-label="Pad surface"><div class="wsGrid" id="wsGrid"></div><div class="wsBanks" id="wsBanks"></div><div class="wsKs" id="wsKs"><div class="wsKh"><b>KITS</b><span id="wsKm">Tap a kit, then a bank to load it onto the current bank.</span><button class="wsb" id="wsKsave">SAVE MY KIT</button></div><div class="wsKc" id="wsKc" role="listbox" aria-label="Kit carousel"></div></div></section>'+
+ '<main class="wsMain"><section class="wsPads" aria-label="Pad surface"><div class="wsGrid" id="wsGrid"></div><div class="wsBanks" id="wsBanks"></div><div class="wsKs" id="wsKs"><div class="wsKh"><b>KITS</b><span id="wsKm">Tap a kit, then a bank to load it onto the current bank.</span><button class="wsb" id="wsKrnd" title="Fill this bank with a random mix of sounds from all your kits">RANDOM KIT</button><button class="wsb" id="wsKsave">SAVE MY KIT</button></div><div class="wsKc" id="wsKc" role="listbox" aria-label="Kit carousel"></div></div></section>'+
  '<aside class="wsBay" aria-label="Control bay"><div class="wsTabs" id="wsTabs"><button data-l="ess">ESSENTIAL</button><button data-l="adv">ADVANCED</button><button data-l="int">INTELLIGENCE</button></div>'+
  '<div class="wsPadHd" id="wsPadHd"></div><div class="wsBayBody"><div class="wsParams" id="wsParams"></div><div class="wsEnc" id="wsEncBox"><svg id="wsEnc" viewBox="0 0 120 120" aria-label="Rotary encoder"><circle cx="60" cy="60" r="56" class="ro"/><circle cx="60" cy="60" r="44" class="ri"/><line id="wsNd" x1="60" y1="60" x2="60" y2="22"/></svg><div class="wsLcd" id="wsLcd"></div><small class="wsHint">Turn to change · press = next · hold = reset · double-press = fine</small></div></div></aside></main>'+
  '<footer class="wsTr"><button class="wsb" id="wsPlay">▶ PLAY</button><button class="wsb" id="wsStop">■ STOP</button><button class="wsb rec" id="wsRec">● REC</button><button class="wsb" id="wsUndo">↶ UNDO</button><div class="wsPats" id="wsPats"></div><span id="wsMsg" role="status"></span></footer>';
@@ -45,6 +45,7 @@ async function kitClick(e){const b=e.target.closest('button');if(!b||K.busy)retu
  if(b.dataset.pick){K.sel=b.dataset.pick;kits();return}
  if(b.dataset.load!=null||b.dataset.all){K.busy=true;const a=A(),dest=a.bank();kmsg('Loading…');let n=0;try{n=b.dataset.all?await BC16_kits.loadAll(K.sel):await BC16_kits.loadInto(K.sel,+b.dataset.load,dest)}catch(x){}
   K.busy=false;kmsg(n?'Loaded '+n+' sounds. UNDO brings the old ones back.':'Nothing loaded.');W.sig='';renderGrid();return}}
+async function kitRandom(){if(K.busy||!window.BC16_kits)return;K.busy=true;kmsg('Picking sounds…');let n=0;try{n=await BC16_kits.randomKit()}catch(e){}K.busy=false;kmsg(n?'Random kit: '+n+' sounds on this bank. Press again for another, UNDO to go back.':'No kits to pick from yet. Press KITS to add some.');W.sig='';renderGrid()}
 async function kitSave(){if(K.busy)return;const dt=new Date(),nm='My Kit '+(dt.getMonth()+1)+'-'+dt.getDate()+' '+String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0');K.busy=true;const n=await BC16_kits.saveCustom(nm||'My Kit');K.busy=false;kmsg(n?'Saved '+n+' pads as a kit. It is in the carousel.':'No pads to save yet.');if(n)K.sel=String(nm||'My Kit').trim().slice(0,40);kits()}
 /* ---------- pad surface ---------- */
 function padSig(){const a=A(),b=a.bank();return b+'|'+a.kit(b).map(p=>p?p.name+p.role+p.col:'-').join(',')+'|'+(W.sel?W.sel.b+':'+W.sel.j:'')}
@@ -136,7 +137,7 @@ function assign(b,j){if(!window.BC16_pack){say('The Pack Bar is not loaded.');re
 /* ---------- wiring ---------- */
 function wire(d){
  d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(W.ctx&&!e.target.closest('#wsCtx'))closeCtx();return}const a=A();
-  if(b.id==='wsKsave')return kitSave();if(b.closest('#wsKc'))return kitClick(e);
+  if(b.id==='wsKsave')return kitSave();if(b.id==='wsKrnd')return kitRandom();if(b.closest('#wsKc'))return kitClick(e);
   if(b.id==='wsExit')return close();
   if(b.id==='wsKits'){if(window.BC16_kits)BC16_kits.open();return}
   if(b.id==='wsPlay'){if(!a.playing())document.getElementById('psPlay').click();return setTimeout(renderTr,60)}
