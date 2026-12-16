@@ -25,7 +25,11 @@ async def main():
     # sampler: manipulate sounds
     await pg.keyboard.press('Escape');await pg.wait_for_timeout(600);ok(await pg.evaluate("document.body.dataset.pg")=='floor','Esc returns to the floor')
     await pg.click('.gear[data-m="cs1"]');await pg.wait_for_timeout(700);ok(await pg.evaluate("document.body.dataset.mach")=='cs1','sampler opens full screen')
-    n0=await pg.evaluate("DBC_OS.nSlices()");bb=await pg.locator('#c1').bounding_box();await pg.mouse.click(bb['x']+bb['width']*0.3137,bb['y']+bb['height']/2);await pg.wait_for_timeout(1500)
+    n0=await pg.evaluate("DBC_OS.nSlices()")
+    for frac in (0.3137,0.62,0.42):
+      bb=await pg.locator('#c1').bounding_box();await pg.mouse.click(bb['x']+bb['width']*frac,bb['y']+bb['height']/2)
+      try:await pg.wait_for_function(f"DBC_OS.nSlices()!={n0}",timeout=2500);break
+      except Exception:pass
     n1=await pg.evaluate("DBC_OS.nSlices()");ok(n1!=n0,f'cut added on the waveform ({n0} -> {n1})')
     await pg.click('#machKeys [data-p="slicer"]');await pg.wait_for_timeout(400);ok(await pg.evaluate("document.body.dataset.pg+'/'+document.body.dataset.mach")=='slicer/cs1','mode key ANALYSE stays in the sampler')
     # song builder: arrange

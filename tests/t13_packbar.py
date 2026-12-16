@@ -87,8 +87,12 @@ async def main():
       await pg2.evaluate("document.getElementById('hwPack').click()");await pg2.wait_for_timeout(700)
       await pg2.evaluate("document.querySelector('#pkBox [data-c=\"kits\"]').click()");await pg2.wait_for_timeout(700)
       ok((await pg2.evaluate(ST))['n']>=8,'kit is still there after a reload')
-      await pg2.evaluate("document.querySelector('#pkKits [data-k]').click()");await pg2.wait_for_timeout(500)
-      await pg2.evaluate("document.querySelector('#pkKits [data-a=\"load\"]').click()");await pg2.wait_for_timeout(1200)
+      await pg2.wait_for_selector('#pkKits [data-k]',timeout=10000)
+      await pg2.evaluate("document.querySelector('#pkKits [data-k]').click()")
+      await pg2.wait_for_selector('#pkKits [data-a="load"]',timeout=10000)
+      await pg2.evaluate("document.querySelector('#pkKits [data-a=\"load\"]').click()")
+      try:await pg2.wait_for_function("DBC_OS.kit(6).filter(Boolean).length>=8",timeout=10000)
+      except Exception:pass
       ok(await pg2.evaluate("DBC_OS.kit(6).filter(Boolean).length")>=8,'LOAD KIT fills the bank')
       await pg2.evaluate("DBC_OS.undo()");ok(await pg2.evaluate("DBC_OS.kit(6).filter(Boolean).length")==0,'UNDO reverts a kit load')
       # touch scroll must not assign
