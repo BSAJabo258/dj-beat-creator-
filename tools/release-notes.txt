@@ -1,1 +1,1 @@
-Studio floor, full-screen Drum Machine / Sampler / Song Builder, loop-tight slicing, self-update.
+2.15.0-beta: Drum Lab replaces the remote Pack Factory API (no key or credits); full studio floor, full-screen Drum Machine / Sampler / Song Builder, smart unpacker, MX-16 mixer, 8 instruments and harmony.

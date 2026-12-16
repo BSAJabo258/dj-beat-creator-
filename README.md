@@ -21,7 +21,7 @@ Every page is its own piece of studio gear, switched from the **rail** on the le
 | LIVE | Launch Console LC-8, DJ Mixer | All 8 patterns to launch (F1–F8), cues, loops, rolls |
 | LAB | Browser, Stem Splitter, Sorter | Dig, split, group |
 | BRAIN | Beat Brain | Presets, variations, smart kits |
-| LIBRARY | Pack Factory, Pack Store | AI sample packs in 34 genres (your own sunoapi.org-compatible key), library saved on the device, free starter packs, PRO / STUDIO memberships (Lemon Squeezy or Gumroad license keys) |
+| LIBRARY | Drum Lab, Pack Store | Drum Lab (drum patterns made on this device, no account or key; the generator is being built, Beat Brain writes patterns today), sound library saved on the device, free starter packs, PRO / STUDIO memberships (Lemon Squeezy or Gumroad license keys) |
 | GUIDE | Studio Manual | Lessons, studio map, button book, self-playing demo |
 
 Always on screen: the **meter bridge** (song display, VU meter, LOAD, SAVE, MASTER, TAKE REC, EXPLAIN) and the

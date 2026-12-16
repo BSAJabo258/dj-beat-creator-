@@ -35,6 +35,7 @@ Baseline: `main` @ `40d945c`, v2.6.0. Evidence for "working" comes from browser 
 | D10 | Dock layout covers only pad pages and only phone portrait. Tablet sizes 1024–1180 fall across two breakpoint systems (900 and 1099) | machines.css, os.css | Medium |
 | D11 | MP3 export needs `lamejs` from a CDN; fails offline | studio.js L611, L750 | Low |
 | D12 | Soundboard viral bank is synthesized stand-ins, not real clips. Not a defect, but must not be described as the real sounds | soundboard.js | Note |
+| D13 | **Fixed in 2.6.4-beta.** Pack Factory sent requests to a third-party sunoapi.org-compatible service (`apibox.erweima.ai`) with the person's own key, kept in localStorage when "remember" was ticked, and spent their credits. Removed: no remote generation, polling or key; the old key, jobs and choices are cleared from localStorage on start; tracks already in the device library stay. The page is now DRUM LAB (local pattern generation planned; Beat Brain button meanwhile). Test `t12_drum_lab.py` | os.js | High |
 
 ## 3. Missing features (vs the redesign brief)
 
