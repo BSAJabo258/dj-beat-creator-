@@ -46,6 +46,7 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
           name: BC-16 BETA ${{ github.run_number }}
           prerelease: true
           files: out/BC16.apk

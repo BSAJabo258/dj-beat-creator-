@@ -22,7 +22,7 @@ async def run(b,n,w,h,mob):
     await pg.evaluate("document.getElementById('bldName').value='My Flint Kit'");await pg.evaluate("BC16_build.save()")
     print('kits',await pg.evaluate("DBC_OS.kits()"))
     await pg.evaluate("document.getElementById('bldUndo').click()");print('after undo',await pg.evaluate("DBC_OS.kit(BC16_build.state().cust).filter(Boolean).length"))
-  await pg.screenshot(path=f'bd_{n}.png')
+  await pg.screenshot(path=out(f'bd_{n}.png'))
   await pg.evaluate("BC16_build.close()");await pg.wait_for_timeout(300)
   if n=='d':
     for pgn in ['chop','build','sequence','dj','pads']:

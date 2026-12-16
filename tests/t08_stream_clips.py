@@ -19,7 +19,7 @@ async def main():
     await pg.evaluate("document.querySelector('#sbd .sbdP').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))");await pg.wait_for_timeout(200)
     print('live',await pg.evaluate("document.querySelector('#sbd .sbdP').classList.contains('live')"))
     await pg.evaluate("document.querySelector('#sbdStrm').click()");await pg.wait_for_timeout(300)
-    await pg.screenshot(path='st1.png')
+    await pg.screenshot(path=out('st1.png'))
     await pg.evaluate("document.querySelector('#sbdEdit').click();document.querySelector('#sbd .sbdP').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))");await pg.wait_for_timeout(300)
     print('editor',await pg.evaluate("!!document.getElementById('sbdEd')"))
     await pg.evaluate("document.querySelector('#sbdKill').click()")

@@ -1,5 +1,7 @@
 # Flagship Workstation: plan and status
 
+> **Status note (2.15.0-beta):** Phases 1-4 were implemented in the workstation build after 2.7.2-beta. The table below still records the original six-stage plan; later features (Smart Chop/Render, synth instruments and harmony, texture, Kit Library, MX-16 mixer, Song Path, smart unpacker, Drum Lab) are tracked in `docs/IMPLEMENTATION-STATUS.md` §12. Rows marked NOT STARTED for phases 5-9 have not been re-scoped against that later work.
+
 Governing rule: inspect the real repo, do not invent, do not replace working systems, do not claim untested results.
 
 ## Audit (what exists, what the flagship may use)

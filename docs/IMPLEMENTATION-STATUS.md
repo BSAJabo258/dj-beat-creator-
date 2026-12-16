@@ -134,3 +134,18 @@ Not done yet in Task 2:
 - Older editing tools (Song order chips, SMART/NEXT PART, Build) still work: the arrangement is resynced from the song list, keeping sections and other tracks. A part that repeats is shown as separate parts afterwards (plays identically).
 - Model additions: `setPat`, `barOfChain`, `resync` (51 Node checks). Tests: tests/t15_songws.py (both a desktop and a phone size, with real touch swipes).
 - Known limits: the track header M/S buttons are 25×22 px on a phone, under the 44 px target (the lane is 44 px tall); the timeline sits inside the existing SONG ARRANGER frame, which is narrow in phone portrait; there is only one pattern track in the UI (the model supports more, and audio tracks are not playable yet); clips cannot be dragged (tap controls only, by design for now); the playhead is at pattern-part resolution, not sample accurate; not tested on a real phone.
+
+## 12. Later builds — 2.7.0 to 2.15.0-beta
+
+Verified in browser tests under `tests/`; still not run on a physical device.
+
+- **2.7.0-2.7.1-beta Kit Importer and song types**: ZIP/folder kits sorted into banks (drums, 808, chops, loops, vocals, FX), duplicate/overwrite protection, what-it-uses readout and 808 role from name/pitch (`t18_kitimport.py`, `t19_songtype.py`).
+- **2.7.2-beta Smart Chop and Smart Render**: classic/musical/performance chop recipes; render loop, pattern, section or whole song (`t20_smartchop.py`, `t21_smartrender.py`).
+- **Full-screen KEYS and workstation phases 1-4**: role-sorted keys layers, drum rack, recording and pattern chain (`t17_keysplay.py`); workstation shell, real master meter, 16-pad surface and touch encoder (`t22_workstation.py`, see `docs/FLAGSHIP-PLAN.md`).
+- **2.8.0-2.9.0-beta instruments and harmony**: 8 built-in synth instruments and chord/bass/melody writer in key (`t23_instruments.py`, `t24_harmony.py`); texture sounds and whole-song harmony by section (`t25_texture.py`, `t26_songall.py`).
+- **2.10.0-2.10.1-beta Kit Library**: pack carousel works with no song; load pack/bank/sound, merge, add-once; removed Detroit and Flint from user-facing names (`t27_kitlibrary.py`).
+- **2.11.0-beta MX-16 mixer**: bus faders, mute/solo, EQ, glue, true limiter ceiling and meters; export uses the live chain (`t28_mixer.py`).
+- **2.12.0-beta workstation kits and remembered folder**: save/load kits in the workstation; Downloads folder remembered and rescanned automatically (`t29_wskits.py`, `t30_autoscan.py`).
+- **2.13.0-beta Song Path and folder help**: native folder picker, all-files access, Downloads scan, Song Path guide, random kit, memory-safe batch loading and lighter dropdown menus (`t31_songpath.py`).
+- **2.14.0-beta smart unpacker**: native ZIP streaming, listening-based labels, dedupe, compact index and lazy audio (`t32_unpacker.py`).
+- **2.15.0-beta Drum Lab replaces Pack Factory** (merged from `claude/drum-lab-phase1`): no remote music API, polling or stored key; the old key and job list are cleared on start while the on-device sound library is kept. Drum Lab's own local pattern generator is still pending; its Beat Brain button writes patterns meanwhile (`t12_drum_lab.py`).

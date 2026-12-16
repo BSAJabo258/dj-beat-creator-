@@ -19,7 +19,7 @@ async def main():
       if n=='d':print('peaks',[(x[0],x[1]) for x in r if x[1]>.95][:20]); print('quiet',[(x[0],x[1]) for x in r if x[1]<.2])
       await pg.keyboard.press('1');await pg.keyboard.press('w');await pg.wait_for_timeout(300)
       print(await pg.evaluate("BC16_board.state()"))
-      await pg.screenshot(path=f'sb_{n}.png')
+      await pg.screenshot(path=out(f'sb_{n}.png'))
       # send to bin
       await pg.evaluate("document.getElementById('sbdAll').click()");await pg.wait_for_timeout(3000)
       pass
