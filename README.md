@@ -13,6 +13,7 @@ Every page is its own piece of studio gear, switched from the **rail** on the le
 |---|---|---|
 | DECK | Tape Deck TD-1 | Load a song; tempo, key and hits are found |
 | CHOP | Sampler CS-1, Slice Brain SX-1 | Chop recipes, recommended chop, every cut scored (grid, punch, clean), cut clean-up, best-of kit |
+| PADS ⚡ | AUTO MPC | One button: beat-locked chop, this song's drum hits in MPC layout and its chops in song order placed on free banks, then every pad cleaned up (front trimmed, drum tails cut, levels matched, EQ by role, hats choked, kick and 808 mono, tonal sounds in key). Smart Start's banks and yours are kept; one UNDO takes it back. Each pad's EQ shows in EDIT, with ⚡ AUTO EDIT and EQ ON/OFF |
 | KITS | Kit Forge KF-2 | Light a slot, hold a cut, it lands; save kits by name |
 | PADS | Drum Machine PM-16 | Play / program pads, CHOP or KIT program |
 | SEQ | Step Sequencer SQ-8 | Draw hits on the grid |

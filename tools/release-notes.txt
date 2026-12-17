@@ -1,1 +1,1 @@
-Studio floor, full-screen Drum Machine / Sampler / Song Builder, loop-tight slicing, self-update.
+AUTO MPC: one button chops the song, places drum hits and chops on pads, and cleans up every pad (trim, level, EQ, choke, tune).
