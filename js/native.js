@@ -13,9 +13,14 @@ const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>re
 async function saveAndShare(href,name){
  name=(name||'bc16-export').replace(/[\\/:*?"<>|]+/g,'_');
  if(!FS){say('This app build cannot save files.');return}
- try{say('Saving '+name+'…');const blob=await (await fetch(href)).blob();const data=await b64(blob);
-  const w=await FS.writeFile({path:'BC16/'+name,data,directory:'DATA',recursive:true});
-  if(SH){try{await SH.share({title:name,text:'Made on BC-16',url:w.uri,dialogTitle:'Save or send '+name})}catch(e){/* closed */}}
+ try{say('Saving '+name+'…');const blob=await (await fetch(href)).blob();
+  /* written in 3 MB pieces: one base64 string of a whole song (100 MB+) runs the Java side out of memory and kills the app */
+  const CH=3*1024*1024,path='BC16/'+name;let w=null;
+  for(let o=0;o<Math.max(1,blob.size);o+=CH){const data=await b64(blob.slice(o,o+CH));
+   if(o===0)w=await FS.writeFile({path,data,directory:'DATA',recursive:true});else await FS.appendFile({path,data,directory:'DATA'});
+   if(blob.size>CH*4)say('Saving '+name+'… '+Math.min(100,Math.round((o+CH)/blob.size*100))+'%')}
+  /* the file itself goes to the share sheet (with text alongside, Android offered only the text) */
+  if(SH){try{await SH.share({title:name,files:[w.uri],dialogTitle:'Save or send '+name})}catch(e){if(!/cancel/i.test(String(e&&e.message||e)))try{await SH.share({title:name,url:w.uri,dialogTitle:'Save or send '+name})}catch(e2){}}}
   say('Saved '+name+'. Use the share sheet to keep it in Files or Drive, or send it.')}
  catch(e){say('Could not save '+name+': '+(e&&e.message||e))}}
 const click=HTMLAnchorElement.prototype.click;
