@@ -256,7 +256,8 @@ public class FolderPickPlugin extends Plugin {
   @PluginMethod
   public void zipRead(PluginCall call) {
     final String id = call.getString("id"), name = call.getString("name");
-    final long max = call.getLong("max", 40L * 1024 * 1024);
+    /* the size in the zip header can be missing (-1) or false, so the cap is enforced on the bytes actually read */
+    final long max = Math.min(call.getLong("max", 40L * 1024 * 1024), 200L * 1024 * 1024);
     if (id == null || name == null) { call.reject("missing"); return; }
     new Thread(() -> {
       try {
@@ -264,11 +265,16 @@ public class FolderPickPlugin extends Plugin {
         ZipEntry e = z.getEntry(name);
         if (e == null) { call.reject("no such entry"); return; }
         if (e.getSize() > max) { call.reject("too big"); return; }
-        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream((int) Math.max(1024, e.getSize()));
+        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream((int) Math.max(1024, Math.min(e.getSize(), max)));
         try (InputStream in = z.getInputStream(e)) {
           byte[] buf = new byte[1 << 16];
           int k;
-          while ((k = in.read(buf)) > 0) bo.write(buf, 0, k);
+          long total = 0;
+          while ((k = in.read(buf)) > 0) {
+            total += k;
+            if (total > max) { call.reject("too big"); return; }
+            bo.write(buf, 0, k);
+          }
         }
         JSObject o = new JSObject();
         o.put("data", Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP));
@@ -286,11 +292,24 @@ public class FolderPickPlugin extends Plugin {
         ZipFile z = zf(id);
         ZipEntry e = z.getEntry(name);
         if (e == null) { call.reject("no such entry"); return; }
-        File out = File.createTempFile("nested", ".zip", getContext().getCacheDir());
+        File cache = getContext().getCacheDir();
+        /* a nested zip is written to the cache: stop at 2 GB, or before the disk is nearly full */
+        final long cap = Math.max(0, Math.min(2L * 1024 * 1024 * 1024, cache.getUsableSpace() - 256L * 1024 * 1024));
+        if (e.getSize() > cap) { call.reject("too big for the free space"); return; }
+        File out = File.createTempFile("nested", ".zip", cache);
+        boolean okWrite = false;
         try (InputStream in = z.getInputStream(e); OutputStream os = new FileOutputStream(out)) {
           byte[] buf = new byte[1 << 20];
           int k;
-          while ((k = in.read(buf)) > 0) os.write(buf, 0, k);
+          long total = 0;
+          while ((k = in.read(buf)) > 0) {
+            total += k;
+            if (total > cap) throw new Exception("too big for the free space");
+            os.write(buf, 0, k);
+          }
+          okWrite = true;
+        } finally {
+          if (!okWrite) out.delete();
         }
         temps.put(out.getAbsolutePath(), true);
         JSObject o = new JSObject();

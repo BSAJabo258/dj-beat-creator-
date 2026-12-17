@@ -1,0 +1,31 @@
+/* BC-16 pipeline: six numbered stages on the rail, joined by a signal line; AUTO on top. */
+#rail .rb.pst{position:relative}
+#rail .rb.pst .pn{position:absolute;right:6px;top:5px;font:800 10px var(--mono,monospace);font-style:normal;color:#5b6170}
+#rail .rb.pst+.rb.pst::before{content:'';position:absolute;left:50%;top:-8px;width:2px;height:8px;background:#2a2d35;transform:translateX(-50%)}
+#rail .rb.pst.done .rled{background:#00ffa3;box-shadow:0 0 8px #00ffa3}
+#rail .rb.pst.done .pn{color:#00ffa3}
+#rail .rb.pst.done+.rb.pst::before{background:#00ffa3;box-shadow:0 0 6px #00ffa3}
+#rail .rb.pst.next:not(.on){color:#fff;box-shadow:inset 0 0 0 1px #29e3ff88}
+#rail .rb.pst.next:not(.on) .rled{background:#29e3ff;animation:pnext 1.4s ease-in-out infinite}
+@keyframes pnext{50%{box-shadow:0 0 10px #29e3ff;opacity:.4}}
+#rail .rb.pauto{margin-bottom:10px;color:#05060a!important;background:linear-gradient(135deg,#29e3ff,#7a5cff)!important;box-shadow:0 0 18px #29e3ff55,0 2px 0 #000}
+#rail .rb.pauto b{font-size:18px;line-height:1}
+#rail .rb.pauto span{color:#05060a;font-weight:900}
+#rail .rb.pauto.busy{animation:pbusy 1s linear infinite}
+@keyframes pbusy{50%{filter:brightness(1.35)}}
+/* stage tools: one menu instead of a tab bar */
+#subTabs:has(.ptools){display:flex!important;overflow:visible;position:relative}
+.stab.ptools{min-height:40px}
+.ptmenu{position:absolute;top:calc(100% + 6px);left:0;z-index:9500;min-width:300px;max-width:min(440px,90vw);max-height:70vh;overflow:auto;padding:6px;border-radius:12px;background:#1b1e26;border:1px solid #3a3f4c;box-shadow:0 18px 40px -10px #000}
+.ptmenu[hidden]{display:none}
+.ptitem{display:block;width:100%;min-height:48px;text-align:left;padding:9px 12px;border-radius:8px;border:0;background:transparent;color:#eef1f6;cursor:pointer}
+.ptitem b{display:block;font:800 12px var(--mono,monospace);letter-spacing:.08em}
+.ptitem small{display:block;margin-top:2px;color:#a9b0bd;font:500 12px/1.35 system-ui,sans-serif}
+.ptitem:hover,.ptitem:focus-visible{background:#272b36}
+.ptitem.on{background:#12303a;box-shadow:inset 0 0 0 1px #29e3ff88}
+.ptitem.act b::before{content:'＋ ';color:#29e3ff}
+/* narrow screens: the rail runs left to right, so the signal line joins stages sideways */
+@media (max-width:900px){
+ #rail .rb.pst+.rb.pst::before{left:-6px;top:50%;width:6px;height:2px;transform:translateY(-50%)}
+ #rail .rb.pauto{margin-bottom:0;margin-right:6px}
+}

@@ -13,7 +13,7 @@ async def boot(b,w,h,ctx=None):
     ctx=ctx or await b.new_context(viewport={'width':w,'height':h},is_mobile=w<700,has_touch=True);pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)+' @ '+str(getattr(e,'stack',''))[:400]))
     await pg.goto(URL);await pg.wait_for_timeout(600);await pg.evaluate("BC16_splash.end()");await pg.wait_for_timeout(1200)
     await pg.evaluate("[...document.querySelectorAll('#welcome button')].find(b=>/LET ME IN/i.test(b.textContent))?.click()")
-    await pg.evaluate("document.querySelector('.gear[data-m=\"td1\"] [data-act=\"demo\"]').click()");
+    await pg.evaluate("document.getElementById('demo').click()");
     try:await pg.wait_for_selector('#smartCard',timeout=300000 if not again else 60000)
     except Exception:pass
     await pg.evaluate("document.querySelector('#smartCard .scX')?.click()")

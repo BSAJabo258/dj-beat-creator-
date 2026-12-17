@@ -15,7 +15,7 @@ const STEPS=[
  {n:'MAKE A BEAT',why:'Play the pads and record a drum loop. The workstation shows all 16 pads, the meters and the transport together, and its KITS row swaps kits without leaving.',
   done:()=>hasHits(),sel:'#hwWs',acts:[['OPEN THE WORKSTATION',()=>BC16_ws.open()],['STEP SEQUENCER',()=>OS.go('sequence')]]},
  {n:'ADD CHORDS AND MELODY',why:'Let the app write chords, bass and a melody that fit your key, or play them yourself on the full-screen keys. Real instruments come built in.',
-  done:()=>has(()=>BC16_inst.state().added.length>0),sel:'#rail .rb[data-grp="keys"]',acts:[['WRITE IT FOR ME',()=>BC16_harm.ui()],['PLAY IT MYSELF',()=>BC16_keys.open()],['ADD INSTRUMENTS',()=>BC16_inst.open()]]},
+  done:()=>has(()=>BC16_inst.state().added.length>0),sel:'#rail .rb[data-grp="pads"]',acts:[['WRITE IT FOR ME',()=>BC16_harm.ui()],['PLAY IT MYSELF',()=>BC16_keys.open()],['ADD INSTRUMENTS',()=>BC16_inst.open()]]},
  {n:'BUILD THE SONG',why:'Turn your loops into a full song: intro, verse, hook, outro. Let the song writer lay it out, or arrange the parts by hand.',
   done:()=>has(()=>A().song().list.length>0),sel:'#rail .rb[data-grp="song"]',acts:[['WRITE THE WHOLE SONG',()=>BC16_harm.ui()],['ARRANGE BY HAND',()=>OS.go('build')]]},
  {n:'MIX IT',why:'Set the drum and music levels, shape the tone, and keep the peaks under control. What you set here is what the exported file uses too.',

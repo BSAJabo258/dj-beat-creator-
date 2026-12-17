@@ -115,10 +115,11 @@ async function open(){mount();await refresh();S.open=true;S.dest=A()&&A().ready(
 function close(){const d=$('klBox');if(d)d.hidden=true;S.open=false;document.body.classList.remove('klOpen')}
 addEventListener('keydown',e=>{if(S.open&&e.key==='Escape')close()});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#hwKits'))open()});
-/* first run: when there is no song and the welcome screen is gone, open the library once per session */
+/* first run: the library no longer pops over the instrument. With saved kits and no song, the pipeline
+   opens on SOURCE, where MY KITS sits in the stage tools. */
 let tries=0;const iv=setInterval(async()=>{if(++tries>60){clearInterval(iv);return}const w=document.getElementById('welcome');if(w&&w.getClientRects().length)return;const sp=document.getElementById('splash');if(sp&&sp.getClientRects().length)return;
  clearInterval(iv);try{if(navigator.webdriver&&!window.BC16_TEST_AUTOKITS)return;if(A()&&A().ready())return;if(sessionStorage.getItem('bc16:kl:auto'))return;sessionStorage.setItem('bc16:kl:auto','1')}catch(e){}
- const n=(await all()).length;if(n||!localStorage.getItem('bc16:kl:seen'))open()},1500);
+ const n=(await all()).length;if(n&&window.OS)OS.go('start')},1500);
 async function putKit(rec){const d=await db();await new Promise(res=>{const t=d.transaction('k','readwrite');t.objectStore('k').put(rec);t.oncomplete=res;t.onerror=res})}
 async function list(){await refresh();return S.packs}
 async function loadInto(name,bi,dest){const pk=S.packs.find(p=>p.name===name);if(!pk||!pk.banks[bi])return 0;S.busy=true;let n=0;try{n=await loadBank(pk.banks[bi],dest,'replace');if(A())A().setBankTo(dest)}catch(e){}S.busy=false;return n}

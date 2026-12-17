@@ -9,7 +9,7 @@ async def main():
     await pg.goto(URL);await pg.wait_for_timeout(800)
     await pg.evaluate("BC16_splash.end()");await pg.wait_for_timeout(1100)
     await pg.evaluate("document.querySelector('[data-w=\"skip\"]')&&document.querySelector('[data-w=\"skip\"]').click()")
-    await pg.evaluate("document.querySelector('.gear[data-m=\"td1\"] [data-act=\"demo\"]').click()");await pg.wait_for_selector('#smartCard',timeout=300000)
+    await pg.evaluate("document.getElementById('demo').click()");await pg.wait_for_selector('#smartCard',timeout=300000)
     await pg.evaluate("document.querySelector('#smartCard .scX').click()");await pg.evaluate("goPage('pads')");await pg.wait_for_timeout(500)
     # record: start, play pads, stop
     await pg.evaluate("document.getElementById('gRec').click()")

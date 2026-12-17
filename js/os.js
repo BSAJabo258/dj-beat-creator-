@@ -30,13 +30,17 @@ const I={
  lib:'<path d="M4 4v16M8 4v16M12 5l4 15M17 4h3v16h-3z"/>',
  proj:'<path d="M4 4h12l4 4v12H4z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
  guide:'<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/>'};
-const GROUPS=[
- {id:'home',l:'DECK',st:'01 SOURCE',pages:['start']},{id:'lib',l:'LIBRARY',pages:['factory','store']},
- {id:'chop',l:'CHOP',st:'02 SAMPLE',pages:['chop','slicer']},{id:'lab',l:'LAB',pages:['sounds','parts','groups']},
- {id:'kit',l:'KITS',st:'03 INSTRUMENTS',pages:['kit']},{id:'pads',l:'PADS',pages:['pads']},{id:'seq',l:'SEQ',pages:['sequence']},{id:'keys',l:'KEYS',pages:['tower','keys','live']},
- {id:'live',l:'LIVE',st:'04 PERFORM',pages:['launch','dj']},
- {id:'song',l:'SONG',st:'05 ARRANGE',pages:['build','song','arrange']},{id:'brain',l:'BRAIN',pages:['brain']},
- {id:'proj',l:'PROJECT',st:'06 FINISH',pages:['project']},{id:'guide',l:'GUIDE',pages:['guide']}];
+const GROUPS=[ /* the production pipeline: six stages of one process. Every machine page is a tool of one stage. */
+ {id:'home',l:'SOURCE',n:1,say:'Bring sound in',pages:['start','factory','store']},
+ {id:'chop',l:'PREPARE',n:2,say:'Cut, clean, stretch',pages:['chop','slicer','sounds','parts','groups']},
+ {id:'kit',l:'PADS',n:3,say:'Sounds onto pads',pages:['kit']},
+ {id:'pads',l:'MAKE',n:4,say:'Play and record',pages:['pads','sequence','brain','tower','keys','live','launch','dj']},
+ {id:'song',l:'ARRANGE',n:5,say:'Parts into a song',pages:['build','arrange']},
+ {id:'proj',l:'FINISH',n:6,say:'Mix and export',pages:['song','project']},
+ {id:'guide',l:'GUIDE',pages:['guide'],small:1}];
+const STAGES=GROUPS.filter(g=>g.n);
+/* actions that are not pages but belong to a stage's tools */
+const STAGE_ACTS={home:[['MY KITS & PACKS','Your saved kits and sound packs: add a folder or zip once, load a kit onto the pads.',()=>window.BC16_kits&&BC16_kits.open()]]};
 const UNITS={
  start:{g:'home',n:'TAPE DECK',m:'TD-1',c:'#29e3ff',c2:'#7a5cff',d:'Load a song. Tempo, key and every hit are found for you.'},
  chop:{g:'chop',n:'SAMPLER',m:'CS-1',c:'#29e3ff',c2:'#00ffa3',d:'Set how the song is cut. The PAD MATRIX plays the cuts in order.'},
@@ -61,7 +65,7 @@ const UNITS={
  project:{g:'proj',n:'PROJECT MANAGER',m:'PM-1',c:'#7dd3fc',c2:'#ffd23e',d:'Reopen projects, versions, project files with audio, duplicate.'},
  floor:{g:'floor',n:'STUDIO FLOOR',m:'BC-16',c:'#29e3ff',c2:'#ff3df2',d:'Every machine in its place. Tap one to walk up to it.'},
  guide:{g:'guide',n:'STUDIO MANUAL',m:'OS',c:'#5effc8',c2:'#29e3ff',d:'Lessons, the button book and a demo that plays itself.'}};
-const WITH_DECK=new Set(['chop','pads','sequence','launch','dj','sounds','build','kit','tower','keys','live','song','arrange']);
+const WITH_DECK=new Set(['start','chop','pads','sequence','launch','dj','sounds','build','kit','tower','keys','live','song','arrange']);
 
 /* ================= build the rack ================= */
 function plate(name,model,id,extra){return '<div class="plate"'+(id?' data-panel="'+id+'"':'')+'><i class="pled"></i><b class="pn">'+name+'</b><span class="pm">'+model+'</span>'+(extra||'')+'<span class="vent"></span><span class="zm"><button class="zb" data-z="-1" title="Zoom out" aria-label="Zoom out">−</button><button class="zb" data-z="0" title="Fill the stage with this unit" aria-label="Focus this unit">⤢</button><button class="zb" data-z="1" title="Zoom in" aria-label="Zoom in">+</button></span></div>'}
@@ -70,7 +74,7 @@ function build(){
  const dev=$('device'),top=$('hwTop');
  /* rail */
  const rail=el('nav',{id:'rail','aria-label':'Studio units'});
- rail.innerHTML='<div class="brand" aria-hidden="true"><b>BC</b><span>16</span></div>'+GROUPS.map((g,i)=>(g.st?'<span class="rst">'+g.st+'</span>':'')+'<button class="rb" data-grp="'+g.id+'" data-help="rail-'+g.id+'" title="'+g.l+(i<10?' (Alt+'+((i+1)%10)+')':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+I[g.id]+'</svg><span>'+g.l+'</span><i class="rled"></i></button>').join('')+'<div class="rsp"></div><button class="rb sm" id="osCoach" data-help="osCoach" title="Coach on/off"><b>☰</b><span>COACH</span><i class="rled"></i></button><button class="rb sm" id="osExplain" data-help="osExplain" title="Explain mode (?)"><b>?</b><span>EXPLAIN</span><i class="rled"></i></button>';
+ rail.innerHTML='<div class="brand" aria-hidden="true"><b>BC</b><span>16</span></div><button class="rb pauto" id="pAuto" data-help="pAuto" title="Run the whole pipeline for me"><b>⚡</b><span>AUTO</span><i class="rled"></i></button>'+GROUPS.map((g,i)=>'<button class="rb'+(g.n?' pst':' sm')+'" data-grp="'+g.id+'" data-help="rail-'+g.id+'" title="'+g.l+(g.say?': '+g.say:'')+(i<10?' (Alt+'+((i+1)%10)+')':'')+'">'+(g.n?'<em class="pn">'+g.n+'</em>':'')+'<svg viewBox="0 0 24 24" aria-hidden="true">'+I[g.id]+'</svg><span>'+g.l+'</span><i class="rled"></i></button>').join('')+'<div class="rsp"></div><button class="rb sm" id="osCoach" data-help="osCoach" title="Coach on/off"><b>☰</b><span>COACH</span><i class="rled"></i></button><button class="rb sm" id="osExplain" data-help="osExplain" title="Explain mode (?)"><b>?</b><span>EXPLAIN</span><i class="rled"></i></button>';
  dev.prepend(rail);
  rail.addEventListener('click',e=>{const b=e.target.closest('.rb[data-grp]');if(!b)return;const g=GROUPS.find(x=>x.id===b.dataset.grp);const last=LSg('bc16:last:'+g.id,g.pages[0]);go(g.pages.includes(last)?last:g.pages[0])});
  /* meter bridge */
@@ -129,18 +133,18 @@ function applyZoom(u){const z=LSg(zoomKey(u),1),b=u.querySelector(':scope > :not
 
 /* ================= pages ================= */
 let curP='start',hist=[];
-function page(p,prev){curP=p;const U=UNITS[p]||UNITS.start;const g=GROUPS.find(x=>x.pages.includes(p))||{id:'floor',pages:['floor']};
+function page(p,prev){if(p==='floor'){const st=STAGES.find(g=>g.id===LSg('bc16:stage','home'))||STAGES[0];p=LSg('bc16:last:'+st.id,st.pages[0]);if(!UNITS[p])p=st.pages[0];setTimeout(()=>go(p),0);return}curP=p;const U=UNITS[p]||UNITS.start;const g=GROUPS.find(x=>x.pages.includes(p))||{id:'floor',pages:['floor']};
  if(prev&&prev!==p)leave(prev,p);if(p!=='kit')pickFrom=null;if(prev&&prev!==p&&!backing){hist.push(prev);if(hist.length>30)hist.shift()}backing=false;
- LSs('bc16:last:'+g.id,p);
+ LSs('bc16:last:'+g.id,p);if(g.n)LSs('bc16:stage',g.id);
  const B=document.body;B.dataset.pg=p;B.dataset.grp=g.id;B.style.setProperty('--acc',U.c);B.style.setProperty('--acc2',U.c2);B.classList.toggle('deck',WITH_DECK.has(p));
  $$('#rail .rb[data-grp]').forEach(b=>b.classList.toggle('on',b.dataset.grp===g.id));{const h=$('osHome');if(h)h.classList.toggle('on',p==='floor')}
  $('unitName').textContent=U.n;$('unitModel').textContent=U.m;$('unitDesc').textContent=U.d;
- const tabs=$('subTabs');tabs.textContent='';if(g.pages.length>1)g.pages.forEach(q=>{const b=el('button',{class:'stab'+(q===p?' on':''),role:'tab'},'<i></i>'+UNITS[q].n);b.onclick=()=>go(q);tabs.append(b)});
+ const tabs=$('subTabs');tabs.textContent='';if(g.pages.length>1){const tb=el('button',{class:'stab ptools',id:'pTools','aria-haspopup':'true','aria-expanded':'false'},'<i></i>'+(g.l||'')+' TOOLS ▾');const mn=el('div',{class:'ptmenu',id:'pToolsMenu',role:'menu'});mn.hidden=true;g.pages.forEach(q=>{const b=el('button',{class:'ptitem'+(q===p?' on':''),role:'menuitem'},'<b>'+UNITS[q].n+'</b><small>'+UNITS[q].d+'</small>');b.onclick=()=>{mn.hidden=true;go(q)};mn.append(b)});(STAGE_ACTS[g.id]||[]).forEach(([l,d,f])=>{const b=el('button',{class:'ptitem act',role:'menuitem'},'<b>'+l+'</b><small>'+d+'</small>');b.onclick=()=>{mn.hidden=true;f()};mn.append(b)});tb.onclick=e=>{e.stopPropagation();mn.hidden=!mn.hidden;tb.setAttribute('aria-expanded',String(!mn.hidden))};tabs.append(tb,mn)}
  const sp=$('screenWrap').querySelector('.plate');sp.querySelector('.pn').textContent=U.n;sp.querySelector('.pm').textContent=U.m;
  $$('#stage .unit').forEach(u=>{u.classList.remove('focus');applyZoom(u)});$('stage').classList.remove('focusing');$('focusExit').hidden=true;
  if((p==='sequence'||p==='launch'||p==='build')&&ready()&&API().song().follow&&!API().playing())API().followCur();if(p==='kit'){kitRender();if(window.BC16_PACK&&$('kfGen')&&BC16_PACK.g&&$('kfGen').querySelector('option[value="'+BC16_PACK.g+'"]'))$('kfGen').value=BC16_PACK.g;genWhy()}if(p==='build')buildRender();if(p==='factory')pfRender();if(p==='store')storeRender();if(p==='slicer')slicerRender();if(p==='project')projRender();if(p==='start')resumeOffer();if(p==='tower')towerRender();if(p==='launch')launchRender();if(p==='guide')guideRender();
- {const fi=FLOW.findIndex(f=>f[0]===p),nx=FLOW[fi+1],sn=$('subNext');sn.hidden=fi<0||!nx;if(nx){sn.innerHTML='<small>STEP '+(fi+1)+' OF '+FLOW.length+'</small> NEXT: '+UNITS[nx[0]].n+' ▶';sn.onclick=()=>go(nx[0])}}
- $('osBack').disabled=!hist.length;const pb=hist[hist.length-1];$('subBack').hidden=!pb;if(pb)$('subBack').querySelector('span').textContent=(UNITS[pb]||{n:'BACK'}).n;
+ {const fi=FLOW.findIndex(f=>f[0]===p),nx=FLOW[fi+1],sn=$('subNext');sn.hidden=fi<0||!nx;if(nx){sn.innerHTML='<small>STEP '+(fi+1)+' OF '+FLOW.length+'</small> NEXT: '+nx[1].split(':')[0]+' ▶';sn.onclick=()=>go(nx[0])}}
+ $('osBack').disabled=!hist.length;const pb=hist[hist.length-1];$('subBack').hidden=!pb||pb==='floor';if(pb)$('subBack').querySelector('span').textContent=(UNITS[pb]||{n:'BACK'}).n;
  if(coach&&coach.mode==='tour')setTimeout(coachPlace,80);CO.last=null;CO.sig='';coachRender()}
 let backing=false;
 function back(){const p=hist.pop();if(!p){say('Nothing to go back to yet.');return}backing=true;go(p)}
@@ -899,17 +903,17 @@ function ask(text,ok,cancel){return new Promise(res=>{const d=el('div',{id:'askD
 /* ================= HELP: every control explains itself ================= */
 const H={
  /* rail */
- 'rail-home':['TAPE DECK','Where a session starts: load a song (or the demo beat) and see its tempo, key, slice count and bars.','Rail'],
- 'rail-chop':['SAMPLER','Sets how the song is cut. SHORTEST and LONGEST decide slice length; the PAD MATRIX plays the cuts in order (CHOP program).','Rail'],
- 'rail-kit':['KIT FORGE','Build your own kits by hand: light a slot on the left, find a cut on the right, hold it. Save kits by name.','Rail'],
- 'rail-pads':['DRUM MACHINE','The pads, full size, with the pad editor: play, arrange, edit, tune and clear pads.','Rail'],
+ 'rail-home':['1 · SOURCE','Bring sound in: a song, files, a folder or a pack. Tempo, key and every hit are found for you. Tools: tape deck, Drum Lab, pack store.','Pipeline'],
+ 'rail-chop':['2 · PREPARE','Cut and clean the sound: chops are found for you; reverse, trim, stretch and tune live here. Tools: sampler, slice brain, browser, stems, sorter.','Pipeline'],
+ 'rail-kit':['3 · PADS','Sounds onto the 16 pads. AUTO lays out a kit for you; hold a cut on a slot to change it. Save layouts as kits.','Pipeline'],
+ 'rail-pads':['4 · MAKE','Play, record and program. REC records what you play; OVERDUB adds to it. Tools: step sequencer, beat brain, keyboards, launch console, DJ.','Pipeline'],
  'rail-seq':['STEP SEQUENCER','Draw or erase hits on the grid of the current pattern.','Rail'],
  'rail-keys':['KEYS','KEY TOWER (three stacked keyboards), PIANO and LAYER RIG. Every keyboard can record into the pattern.','Rail'],
- 'rail-song':['SONG','SONG ARRANGER puts patterns in order and exports; AUTO PRODUCER builds a new arrangement of the song.','Rail'],
+ 'rail-song':['5 · ARRANGE','Patterns into a song: intro, verse, hook, break, outro. Loop a part, NEXT PART adds the next one. Tools: song builder, auto producer.','Pipeline'],
  'rail-live':['LIVE','LAUNCH CONSOLE shows all 8 patterns to launch, DJ MIXER has cues, loops, rolls and kills.','Rail'],
  'rail-lab':['LAB','SOUND BROWSER, STEM SPLITTER and SOUND SORTER: dig through every slice, split stems, group similar sounds.','Rail'],
  'rail-brain':['BEAT BRAIN','Presets, numbered variations, full-song writing and smart sound packs built from your own slices.','Rail'],
- 'rail-guide':['STUDIO MANUAL','Lessons, the studio map, the button book and a demo that plays itself.','Rail'],
+ 'rail-proj':['6 · FINISH','Mix, preview and export the song as WAV, MP3 or MIDI. Your projects and versions live here too.','Pipeline'],pAuto:['⚡ AUTO','Runs the whole pipeline for you: analyses the sound, chops it, lays out the pads, writes the parts and arranges the song, then plays it. Everything stays editable and UNDO takes it back.','Pipeline'],'rail-guide':['STUDIO MANUAL','Lessons, the studio map, the button book and a demo that plays itself.','Rail'],
  subNext:['NEXT UNIT','The next unit in the beat-making chain: load, chop, build kits, play, program, keys, perform, build the song, export. ◀ BACK on the left goes the other way.','Unit'],
  osCoach:['COACH','Turns the coach panel on or off. With it on, every unit shows its steps (ticked off as you do them), what the button you just pressed did and what to do next, and pro tips. It stays on while you work.','Rail'],
  osExplain:['EXPLAIN','Turns explain mode on and off. While it is on, pressing any control tells you what it does instead of doing it. Keyboard: ?','Rail'],
@@ -1019,7 +1023,7 @@ function showBub([t,d,g,elx]){const b=$('xbub');b.querySelector('b').textContent
  let x=Math.min(innerWidth-bw-10,Math.max(10,r.left+r.width/2-bw/2)),y=r.bottom+10;if(y+150>innerHeight)y=Math.max(10,r.top-160);b.style.left=x+'px';b.style.top=y+'px'}
 
 /* ================= STUDIO MANUAL: map, lessons, button book, demo ================= */
-const FLOW=[['start','Load'],['chop','Cut'],['kit','Build kits'],['pads','Play'],['sequence','Program'],['tower','Add keys'],['launch','Perform'],['build','Build the song'],['song','Export'],['project','Keep it']];
+const FLOW=[['start','SOURCE: bring sound in'],['chop','PREPARE: cut and clean'],['kit','PADS: sounds onto pads'],['pads','MAKE: play and record'],['build','ARRANGE: parts into a song'],['song','FINISH: mix and export']];
 const LESSONS=[
  {id:'tour',t:'Tour of the studio',d:'Two minutes: the rail, the meter bridge, the transport bar and how the units connect.',steps:[
   {p:'floor',s:'#osFloor',t:'The studio floor',x:'Every machine in its place, with what it holds right now. Tap one to walk up to it; STUDIO on the rail, Esc or Home brings you back.'},
@@ -1219,7 +1223,7 @@ const CH=[
   ['pads','#osUndo','Fix mistakes','Did not like that take? Press undo and the whole take is gone. Only one sound was wrong? Light erase, then press that pad, and only that sound is removed from the pattern.',{z:2.4,need:1}],
   ['pads','#hwOvd','Overdub','Overdub starts playing and recording at once, on top of what is already there. Use it to add layers, one sound at a time: kick first, then snare, then hats.',{z:2.4,need:1}]]],
  ['Patterns and the step grid',[
-  ['sequence','#rail .rb[data-grp="seq"]','Open the step sequencer','Press Seq on the rail. This is the step sequencer: a grid view of the current pattern.',{z:2.4,need:1,act:async(t,tok)=>railTo('seq',tok)}],
+  ['sequence','#rail .rb[data-grp="pads"]','Open the step sequencer','Press Seq on the rail. This is the step sequencer: a grid view of the current pattern.',{z:2.4,need:1,act:async(t,tok)=>railTo('seq',tok)}],
   ['sequence','#psSeqCard','Draw hits','Each row is a pad. Each column is a sixteenth note. Click a cell to add a hit. Click it again to remove it. Click a name on the left to hear that pad.',{z:1.4,need:1}],
   ['sequence','#psBars','Pattern length','Set how many bars the pattern lasts: one, two, four or eight.',{z:2.4,need:1}],
   ['sequence','#psGen','Smart beat','Smart beat writes a pattern for you, from your own sounds, into the current pattern. Use it as a starting point, then change it.',{z:2.4,need:1}],
@@ -1229,7 +1233,7 @@ const CH=[
   ['pads','.autoBar','Automation','This works like automation in a D A W. Set it to write, press play, and move the filter, pump or swing knob. The moves record into the pattern. Set it to read and the pattern plays your moves back every loop.',{z:2.2,need:1,act:async(t,tok)=>{go('pads');await cw(400,tok)}}],
   ['sequence','#osPatClr','Clear','Clear empties the current pattern. It asks first, and undo brings it back.',{z:2.4,need:1}]]],
  ['Keys and melodies',[
-  ['tower','#rail .rb[data-grp="keys"]','Open the key tower','Press Keys on the rail. This is the key tower: three keyboards stacked on top of each other, each with its own sound and its own octave.',{z:2.4,need:1,act:async(t,tok)=>railTo('keys',tok)}],
+  ['tower','#rail .rb[data-grp="pads"]','Open the key tower','Press Keys on the rail. This is the key tower: three keyboards stacked on top of each other, each with its own sound and its own octave.',{z:2.4,need:1,act:async(t,tok)=>railTo('keys',tok)}],
   ['tower','#twTiers .tier:last-child .twl','Choose a sound and octave','On the left of each keyboard, the arrows choose the sound. Tonal slices from your song come first, then your kit pads, then every cut. Minus and plus move the keyboard down or up an octave. A common setup is bass on tier one, chords on tier two, and a lead on tier three.',{z:2,need:1}],
   ['tower','#twTiers .tier:nth-child(2) .twkb','Play','Click, tap, or slide across the keys. Pressing lower on a key plays louder. On your computer keyboard, the Z row plays tier one and the Q row plays tier two.',{z:1.5,need:1,act:async(t,tok)=>{const tier=$$('#twTiers .tier')[1];if(!tier)return;const ins=$$('.tww.ins:not(.off)',tier).slice(2,10);for(const k of[0,2,4,5,4,2,1,0])if(ins[k]){tOn('course',ins[k],.8);await cw(330,tok);tOff('course')}}}],
   ['tower','#twLock','Scale lock','With scale lock on, only the notes in the song’s key will play, so every note fits. Turn it off for passing notes.',{z:2.4,need:1}],
@@ -1237,7 +1241,7 @@ const CH=[
   ['tower','#psRec','Record your keys','To record a melody, press record, then play, and play the keys. The notes go into the current pattern with their pitch and length. Then copy the pattern to build the next part.',{z:2.4,need:1}],
   ['tower','#machKeys','Piano and layer rig','The keyboard has two more modes on these keys. The piano plays one sound across a full keyboard. The layer rig puts drum pads beside lead, chord and bass layers.',{z:2.2,need:1}]]],
  ['Let the Brain help',[
-  ['brain','#rail .rb[data-grp="brain"]','Open Beat Brain','Press Brain on the rail. Beat Brain builds and writes from your own sounds.',{z:2.4,need:1,act:async(t,tok)=>railTo('brain',tok)}],
+  ['brain','#rail .rb[data-grp="pads"]','Open Beat Brain','Press Brain on the rail. Beat Brain builds and writes from your own sounds.',{z:2.4,need:1,act:async(t,tok)=>railTo('brain',tok)}],
   ['brain','#psMagic','Build everything','Choose a style, like bounce, street, trap, drill or boom bap, and an energy level. Build it makes a smart kit, chains, loops, melodic sounds and hot cues, then writes four beats and chains them into a song.',{z:1.5,need:1}],
   ['brain','#psBrain','Write and pack','Analyze reads what each sound in your kits is. Write full song writes intro, verse, hook and outro patterns. You can also write just one section into the current pattern, and save any bank as a sound pack to reuse.',{z:1.5,need:1}]]],
  ['Build the song, part by part',[
@@ -1258,17 +1262,17 @@ const CH=[
   ['song','#psSongCard','Export','When it sounds right, export it. W A V for the best quality, M P 3 to share, or MIDI to open the parts in another program. You can also export a bank as a kit, in a zip file.',{z:1.5,need:1}],
   ['song','#machKeys','Auto producer','The auto producer mode key builds a whole new arrangement of the original song for you, which you can play and export too.',{z:2.2,need:1}]]],
  ['Perform live',[
-  ['launch','#rail .rb[data-grp="live"]','Open the launch console','Press Live on the rail. The launch console shows all eight patterns at once, with the pads right beside them.',{z:2.4,need:1,act:async(t,tok)=>railTo('live',tok)}],
+  ['launch','#rail .rb[data-grp="pads"]','Open the launch console','Press Live on the rail. The launch console shows all eight patterns at once, with the pads right beside them.',{z:2.4,need:1,act:async(t,tok)=>railTo('live',tok)}],
   ['launch','#lcClips','Launch patterns','Tap a pattern to play it. While one is playing, tap the next one. It blinks while it waits, then starts exactly when the current one finishes. The F one to F eight keys launch them too. This way you never have to step through patterns while performing.',{z:1.4,need:1,act:async(t,tok)=>{launch(0);await cw(3500,tok);launch(1);await cw(4500,tok);$('psStop').click()}}],
   ['launch','#knobs','Effects on the knobs','Use the filter knob for sweeps and the pump knob for that ducking bounce. Play the pads on top.',{z:2,need:1}],
   ['dj','#unitTag','DJ mixer','Next to it is the D X two D J mixer. It has hot cues, loops, rolls, echo, gate, kills for the low, mid and high, and print, which records a performance as a new sound.',{z:2.2,need:1}],
   ['launch','#hwRecSlot','Take record','Take record, on the top bar, records everything you hear as audio, from any unit. Use it to capture a live performance. Your takes show up on the song page for export.',{z:2.4,need:1}]]],
  ['The lab',[
-  ['sounds','#rail .rb[data-grp="lab"]','Open the lab','Press Lab on the rail. These are the sampler’s deeper modes: library, stems and sort.',{z:2.4,need:1,act:async(t,tok)=>railTo('lab',tok)}],
+  ['sounds','#rail .rb[data-grp="chop"]','Open the lab','Press Lab on the rail. These are the sampler’s deeper modes: library, stems and sort.',{z:2.4,need:1,act:async(t,tok)=>railTo('lab',tok)}],
   ['sounds','#psBinCard','Sound browser','The sound browser shows every slice, take and added file. Filter them, tap to hear, and drop them onto pads. Chain lets you pick several slices that play back to back from one pad. Add file brings in your own sounds.',{z:1.4,need:1}],
   ['sounds','#machKeys','Stems and sorter','On the mode keys, the stem splitter separates a stretch of the song into drums, bass, vocals and melody. The sound sorter gathers slices that sound alike into groups.',{z:2.2,need:1}]]],
  ['Your sound library',[
-  ['factory','#rail .rb[data-grp="lib"]','The library','Press Library on the rail. The drum lab makes drum patterns on this device, with no account or key, and your sound library keeps every track you saved.',{z:2.4,act:async(t,tok)=>{await railTo('lib',tok);go('factory');await cw(400,tok)}}],
+  ['factory','#rail .rb[data-grp="home"]','The library','Press Library on the rail. The drum lab makes drum patterns on this device, with no account or key, and your sound library keeps every track you saved.',{z:2.4,act:async(t,tok)=>{await railTo('lib',tok);go('factory');await cw(400,tok)}}],
   ['factory','#pfItems','Load, chop and pack','For any track, load and chop puts it in the machine and cuts it. Pro pack also saves its kits under my kits, ready to play.',{z:1.6}],
   ['store','#machKeys','The pack store','The pack store mode key has free starter packs, and the premium plans if you want ready made packs every month.',{z:2.2,act:async(t,tok)=>{go('store');await cw(400,tok)}}]]],
  ['Save and come back',[
@@ -1308,11 +1312,10 @@ function demoStop(){courseEnd()}
 
 /* ================= first run ================= */
 function welcome(){if(LSg('bc16:welcomed',0))return;const w=el('div',{id:'welcome',role:'dialog','aria-label':'Welcome'});
- w.innerHTML='<div class="wcard"><div class="plate"><i class="pled"></i><b class="pn">BC-16 STUDIO</b><span class="pm">FIRST POWER-ON</span><span class="vent"></span></div><div class="wbody"><h2>Welcome to the studio</h2><p>Every machine is its own piece of gear. Tap one on the studio floor, or jump between them on the rail. A song moves through them left to right:</p><div class="gmap">'+FLOW.map(([p,v],i)=>'<span class="gnode" style="--c:'+UNITS[p].c+'"><b>'+UNITS[p].n+'</b><span>'+v+'</span></span>'+(i<FLOW.length-1?'<i class="garr">→</i>':'')).join('')+'</div><p>Record, play, stop, patterns, undo and back are always on the bottom bar. Pick how you want to start:</p><div class="gbtns"><button class="hwb big" data-w="tour"><i class="led"></i>TAKE THE TOUR</button><button class="hwb big" data-w="demo"><i class="led"></i>▶ FULL NARRATED COURSE</button><button class="hwb big" data-w="coach"><i class="led"></i>COACH ME AS I GO</button><button class="hwb big" data-w="skip"><i class="led"></i>JUST LET ME IN</button></div><small>Hold any button for ½ second to learn what it does. Everything here is on GUIDE and COACH on the rail, any time.</small></div></div>';
- document.body.append(w);w.onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;LSs('bc16:welcomed',1);w.remove();if(b.dataset.w==='tour')coachStart('tour');else if(b.dataset.w==='demo')demoStart();else if(b.dataset.w==='coach')coachToggle(true)}}
-
+ w.innerHTML='<div class="wcard"><div class="plate"><i class="pled"></i><b class="pn">BC-16</b><span class="pm">FIRST POWER-ON</span><span class="vent"></span></div><div class="wbody"><h2>One instrument. Six steps.</h2><p>Bring a sound in and BC-16 does the production math: tempo, key, chops, pads, drums and the song. Change anything you like; UNDO always takes it back.</p><div class="gmap">'+FLOW.map(([p,v],i)=>'<span class="gnode" style="--c:'+UNITS[p].c+'"><b>'+(i+1)+' · '+v.split(':')[0]+'</b><span>'+v.split(': ')[1]+'</span></span>'+(i<FLOW.length-1?'<i class="garr">→</i>':'')).join('')+'</div><div class="gbtns"><button class="hwb big" data-w="demo2"><i class="led"></i>▶ HEAR IT ON THE DEMO</button><label for="f" class="hwb big" data-w="load"><i class="led"></i>LOAD MY SOUND</label><button class="hwb big" data-w="skip"><i class="led"></i>JUST LET ME IN</button></div><small>⚡ AUTO on the left runs all six steps for you. The tour and lessons are under GUIDE.</small></div></div>';
+ document.body.append(w);w.onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;LSs('bc16:welcomed',1);if(b.dataset.w==='load'){if(window.BC16_pipe)BC16_pipe.autoNext();setTimeout(()=>w.remove(),0);return}w.remove();if(b.dataset.w==='demo2'&&window.BC16_pipe)BC16_pipe.demo()}}
 /* ================= keys ================= */
-function keys(){addEventListener('keydown',e=>{const tg=e.target;if(/INPUT|SELECT|TEXTAREA/.test(tg.tagName)||e.metaKey||e.ctrlKey)return;
+function keys(){addEventListener('pointerdown',e=>{const m=$('pToolsMenu');if(m&&!m.hidden&&!e.target.closest('#pToolsMenu,#pTools'))m.hidden=true},true);addEventListener('keydown',e=>{const tg=e.target;if(/INPUT|SELECT|TEXTAREA/.test(tg.tagName)||e.metaKey||e.ctrlKey)return;
  if(e.altKey&&/^Digit\d$/.test(e.code)){const i=(+e.code.slice(5)+9)%10;const g=GROUPS[i];if(g){e.preventDefault();$('rail').querySelector('[data-grp="'+g.id+'"]').click()}return}
  if(e.altKey)return;
  if(e.key==='?'){e.preventDefault();explain(!document.body.classList.contains('explain'));return}

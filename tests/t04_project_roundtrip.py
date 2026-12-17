@@ -10,7 +10,7 @@ async def main():
     b=await p.chromium.launch(executable_path=CHROME)
     ctx=await b.new_context(viewport={'width':1280,'height':800});pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:250]))
     await boot(pg)
-    await pg.evaluate("document.querySelector('.gear[data-m=\"td1\"] [data-act=\"demo\"]').click()");await pg.wait_for_selector('#smartCard',timeout=300000)
+    await pg.evaluate("document.getElementById('demo').click()");await pg.wait_for_selector('#smartCard',timeout=300000)
     await pg.evaluate("document.querySelector('#smartCard .scX').click()");await pg.evaluate("goPage('pads')");await pg.wait_for_timeout(500)
     await pg.evaluate("BC16_build.open()");await pg.wait_for_timeout(300)
     await pg.evaluate("const s=BC16_build.state().cust;BC16_build.tapSrc(2);BC16_build.tapCust(3);BC16_build.tapSrc(5);BC16_build.tapCust(9);document.getElementById('bldName').value='RT Kit'")
