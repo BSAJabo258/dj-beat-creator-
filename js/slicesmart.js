@@ -33,7 +33,8 @@ window.grid=function(){let beat=G0();if(!S.on)return beat;
 /* ---- 2–4. after the engine cuts: dead ends, cuts on the hit, loop check ---- */
 const R0=window.rebuild;
 window.rebuild=function(){
- if(!S.on){R0();info();return}
+ /* the engine has no beat-locked modes: with LOOP-TIGHT off they cut on the hits / the 16th grid, never fall back to whole bars */
+ if(!S.on){const md=$('mode'),v=md&&md.value;if(v==='lock'||v==='lockg'){md.value=v==='lock'?'smart':'grid';try{R0()}finally{md.value=v}}else R0();info();return}
  const real={draw:window.draw,pads:window.pads,reconf:window.reconf};
  window.draw=()=>{};window.pads=()=>{};window.reconf=()=>{};
  try{R0()}finally{Object.assign(window,real)}
