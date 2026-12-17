@@ -833,7 +833,8 @@ const flipStyle=g=>FLIPSTY[g]||({club:'club',afro:'afro',band:'band',sample:'sam
    Tempo locked, cuts loop-tight, genre detected, genre drum kit in bank A, exact 1- and 2-bar loops in bank C.
    Lands on the drum machine in the KIT program, ready to play. Nothing plays until you touch a pad or PLAY.
    One strip of next moves; no menu to answer. */
-async function smartStart(){if(!ready()||Date.now()<(PJ.quietUntil||0))return;const touring=document.body.classList.contains('coach');
+let SMB=0;async function smartStart(){SMB=Date.now();try{return await smartStart0()}finally{SMB=0}}
+async function smartStart0(){if(!ready()||Date.now()<(PJ.quietUntil||0))return;const touring=document.body.classList.contains('coach');
  const A=API();let fn='';try{fn=fname}catch(e){}const pk=window.BC16_PACK,fromPack=pk&&(pk.title||'').replace(/[^\w\- ]+/g,'').trim().replace(/[^\w\-]+/g,'_')===fn;
  const q=genreGuess(),g=fromPack&&pk.g?pk.g:q.g;let r=null;const S=+$('bpm').value||120,PT=producerTempo(g,S);try{A.setFeel(PT.K);A.setTempo(PT.T)}catch(e){console.warn(e)}
  try{r=await genreKit(g,{banks:[2,0],save:false,quiet:true,t:fromPack?pk.t:null})}catch(e){console.warn(e)}
@@ -1327,7 +1328,7 @@ function keys(){addEventListener('keydown',e=>{const tg=e.target;if(/INPUT|SELEC
 function init(){build();coachWire2();soundWire();projWire();courseWire();kitWire();builderWire();factoryWire();storeWire();slicerWire();projWire2();towerWire();launchWire();explainWire();coachWire();guideWire();keys();
  for(const k of Object.keys(H)){const x=document.getElementById(k);if(x&&!x.dataset.help)x.dataset.help=k}
  const sp=$('seqSlot');if(sp)sp.dataset.help='psPats';
- window.OS={saveVersion,projBlob,projOpen,smartStart,producerTempo,flipStyle,go,say,need,ready,back,units:UNITS,groups:GROUPS,lastOf:m=>{const g=GROUPS.find(x=>x.pages.includes(m.pages[0][0]));return g?LSg('bc16:last:'+g.id,null):null},sessionStart,focus,allStop,_texts:()=>[...new Set([...STEPS.map(s=>s.x),...LESSONS.flatMap(L=>L.steps.map(z=>z.x))])],page,pick,_si:()=>sliceIntel(),_rc:j=>roleCands(j,new Set())};
+ window.OS={smartBusy:()=>!!SMB&&Date.now()-SMB<20000,genreGuess,saveVersion,projBlob,projOpen,smartStart,producerTempo,flipStyle,go,say,need,ready,back,units:UNITS,groups:GROUPS,lastOf:m=>{const g=GROUPS.find(x=>x.pages.includes(m.pages[0][0]));return g?LSg('bc16:last:'+g.id,null):null},sessionStart,focus,allStop,_texts:()=>[...new Set([...STEPS.map(s=>s.x),...LESSONS.flatMap(L=>L.steps.map(z=>z.x))])],page,pick,_si:()=>sliceIntel(),_rc:j=>roleCands(j,new Set())};
  const relab=(id,t)=>{const x=$(id);if(!x)return;[...x.childNodes].forEach(n=>{if(n.nodeType===3)n.remove()});x.append(t)};relab('hwPst','START');relab('psTap','TAP');
  page(window.curPage?curPage():'start');halfSync();
  setInterval(()=>{coachRender();patSync();const p=$('scrProg');if(p)$('deckProg').textContent=p.textContent;if(curP==='kit'&&ready()&&KF.key.split('|')[0]!==String(API().nSlices()))kitRender()},120);

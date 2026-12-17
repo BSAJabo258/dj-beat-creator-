@@ -2227,9 +2227,59 @@ select option:checked{background:#cfe8ff !important;color:#000 !important}
 .spHow{margin-top:10px;border-top:1px solid #000;padding-top:6px}.spHow summary{min-height:44px;display:flex;align-items:center;font:800 12px system-ui;color:#29e3ff;cursor:pointer}.spHow ol{margin:4px 0 6px;padding-left:20px;color:#c5c9d1}.spHow li{margin:4px 0}
 
 </style>
+<style>
+/* MAKE: one-screen beat maker. Big targets, three steps, nothing else on screen. */
+#qk{position:fixed;inset:0;z-index:9400;overflow:auto;background:radial-gradient(1200px 700px at 20% -10%,#18304a 0%,transparent 60%),radial-gradient(900px 600px at 110% 110%,#2a1b4d 0%,transparent 55%),#07080d;color:#e9edf5;font:16px/1.45 Archivo,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#qk[hidden]{display:none}
+.qk-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;padding:14px max(18px,env(safe-area-inset-left));background:rgba(7,8,13,.82);backdrop-filter:blur(8px);border-bottom:1px solid #1d2230}
+.qk-brand{display:flex;align-items:baseline;gap:10px}.qk-brand b{font-size:22px;letter-spacing:.04em;color:#29e3ff}.qk-brand span{font-size:13px;letter-spacing:.18em;color:#b8bfcc;font-weight:700}
+.qk-chip{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 14px/1 ui-monospace,Menlo,monospace;color:#8fa0b8;text-align:center}
+#qk.has-src .qk-chip{color:#29e3ff}
+.qk-link{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #2b3245;background:#121622;color:#e9edf5;font:700 14px Archivo,sans-serif;cursor:pointer}
+.qk-link:hover{border-color:#29e3ff}
+.qk-body{max-width:880px;margin:0 auto;padding:22px 18px 60px;display:grid;gap:16px}
+.qk-step{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:20px;border-radius:20px;background:linear-gradient(180deg,#121621,#0d1018);border:1px solid #1f2536;transition:opacity .2s,border-color .2s}
+.qk-n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;background:#1a2030;color:#7f8aa3}
+.qk-c h2{margin:4px 0 4px;font-size:24px;font-weight:800}
+.qk-sub{margin:0 0 14px;color:#9aa5ba;font-size:15px}.qk-sub a{color:#29e3ff}
+.qk-row{display:flex;flex-wrap:wrap;gap:12px}
+.qk-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;border:1px solid #2b3245;background:#161b28;color:#e9edf5;font:700 16px Archivo,sans-serif;cursor:pointer;user-select:none;transition:transform .08s,border-color .15s,background .15s}
+.qk-btn:active{transform:scale(.97)}.qk-btn:hover{border-color:#3d4862}.qk-btn:disabled{opacity:.45;cursor:default}
+.qk-big{min-height:64px;padding:0 26px;font-size:19px;flex:1 1 220px;background:linear-gradient(135deg,#29e3ff,#7a5cff);color:#05060a;border:0}
+.qk-big.qk-alt{background:#161b28;color:#e9edf5;border:1px solid #2b3245}
+/* steps light up in order: what to do next is always the bright one */
+#qk:not(.has-src) #qkS2,#qk:not(.has-src) #qkS3{opacity:.4;pointer-events:none}
+#qk.has-src #qkS1 .qk-n{background:#29e3ff;color:#05060a}
+#qk.has-src #qkS1 .qk-big{flex:0 1 auto;min-height:48px;font-size:16px;background:#161b28;color:#e9edf5;border:1px solid #2b3245}
+#qk.has-src #qkS2 .qk-n,#qk.has-beat #qkS3 .qk-n{background:#29e3ff;color:#05060a}
+#qk.has-src:not(.has-beat) #qkS3{border-color:#29e3ff66}
+.qk-vibes{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.qk-vibe{position:relative;min-height:72px;padding:12px 14px;text-align:left;border-radius:14px;border:1px solid #2b3245;background:#141925;color:#e9edf5;cursor:pointer;font-family:Archivo,sans-serif}
+.qk-vibe b{display:block;font-size:17px}.qk-vibe small{color:#8f9ab0;font-size:13px}
+.qk-vibe.on{border-color:#29e3ff;background:#12303a;box-shadow:0 0 0 2px #29e3ff55 inset}
+.qk-vibe.star::after{content:'★';position:absolute;top:8px;right:10px;color:#ffd166}
+.qk-en{display:flex;align-items:center;gap:12px;margin-top:16px;color:#9aa5ba;font-weight:700;font-size:14px}
+.qk-en input{flex:1;height:44px;accent-color:#29e3ff}
+.qk-make{width:100%;min-height:76px;font-size:24px;border:0;background:linear-gradient(135deg,#29e3ff,#7a5cff);color:#05060a;box-shadow:0 10px 40px -12px #29e3ff88}
+#qk.has-beat .qk-make{min-height:52px;font-size:17px;background:#161b28;color:#e9edf5;border:1px solid #2b3245;box-shadow:none}
+.qk-say{min-height:24px;margin:12px 0 4px;color:#cfe9ff;font-size:15px}
+.qk-player{margin-top:10px;display:grid;gap:16px}
+.qk-play{width:96px;height:96px;border-radius:50%;border:0;justify-self:center;font-size:38px;cursor:pointer;background:linear-gradient(135deg,#29e3ff,#7a5cff);color:#05060a;box-shadow:0 10px 40px -10px #29e3ffaa}
+.qk-play.on{background:#ff4d6d;color:#fff;box-shadow:0 10px 40px -10px #ff4d6daa}
+.qk-parts{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.qk-parts span{padding:10px 2px;border-radius:10px;background:#141925;border:1px solid #232a3b;text-align:center;font-size:12px;font-weight:700;color:#8f9ab0;letter-spacing:.03em}
+.qk-parts span.on{background:#29e3ff;color:#05060a;border-color:#29e3ff}
+.qk-tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.qk-tog{color:#6b7283}.qk-tog.on{color:#e9edf5;border-color:#29e3ff}
+.qk-save{border-color:#29e3ff}
+#rail .qk-rb{background:linear-gradient(135deg,#29e3ff,#7a5cff)!important;color:#05060a!important}#rail .qk-rb b{font-size:18px}#rail .qk-rb span{color:#05060a!important;font-weight:800}
+@media (max-width:560px){.qk-step{grid-template-columns:1fr;padding:16px}.qk-n{display:none}.qk-parts{grid-template-columns:repeat(4,1fr)}.qk-c h2{font-size:21px}}
+#qk.has-beat .qk-vibe{min-height:54px;padding:8px 12px}#qk.has-beat .qk-vibe small{display:none}#qk.has-beat .qk-step{padding:14px 18px}
+
+</style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#09090a">
-<script>window.BC16_VERSION="50b5e2fb1c"</script>
+<script>window.BC16_VERSION="b6c0766493"</script>
 </head><body class="splash-on">
 <div id="bauSplash" class="play" role="img" aria-label="BAU ENT LLC, DJ/BEATZ MPC"><div class="glow"></div><div class="stage"><h1 class="mark" data-t="BAU"><span>BAU</span></h1><div class="row"><span class="rule l"></span><span class="name">ENT LLC</span><span class="rule r"></span></div><p class="prod">DJ/BEATZ MPC</p><p class="beta">BETA · IN TESTING</p></div></div>
 <script>
@@ -3814,10 +3864,11 @@ function smartBeat(pi,o){o=o||{};const sty=STY[o.style||$('psSty').value]||STY.d
  if(loops){const lp=LP[Math.floor(R()*Math.min(LP.length,4))],lb=lp.p.lb||4;for(let t=0;t<bars*4;t+=lb)add(lp,t,.85,0,Math.min(lb,bars*4-t))}
  pushUndo();P.ev=ev;if(sty.sw&&!o.keepSwing){PS.swing=sty.sw;$('psSw').value=PS.swing;$('psSwv').textContent=PS.swing}return ev.length}
 function adoptKey(){if(!PS.keySet&&PL.sl===slices){PS.root=PL.root;PS.scale=PL.scale;$('psRoot').value=PS.root;$('psScale').value=PS.scale}}
+let QSEED=null;
 async function magic(){const btn=$('psMagicGo');btn.disabled=true;try{msg('🪄 Building… sorting and tuning your sounds');await tick0();mainFresh();PS.cur=PS.main;await prep();regMain();adoptKey();
  const steps=[['kit',0,'smart kit'],['chains',1,'chains'],['loops',2,'loops'],['keys',3,'melodic sounds'],['groups',4,'groups'],['cues',5,'hot cues']],made=[];
  for(const[k,b,n]of steps){PS.bank=b;msg('🪄 Bank '+BL[b]+': '+n+'…');await tick0();try{const c=await fill(k,1);if(c)made.push(BL[b]+' '+n)}catch(e){}}
- PS.bpm=+songBpm().toFixed(1);$('psBpm').value=PS.bpm;const sd=VS().seed,sty=$('psSty').value;
+ PS.bpm=+songBpm().toFixed(1);$('psBpm').value=PS.bpm;const sd=QSEED!=null?QSEED:VS().seed,sty=$('psSty').value;
  if(!AUTO){[0,1,2,3].forEach(i=>PS.pats[i].bars=4);
  smartBeat(0,{bank:0,chainBank:1,seed:sd,style:sty});
  smartBeat(1,{bank:0,chainBank:1,loopBank:2,seed:sd+3,loops:true,style:sty,energy:Math.min(100,+$('psEn').value+15)});
@@ -4537,6 +4588,15 @@ window.DBC_HW={prog:p=>setProg(p),page:d=>chopPage(d),overdub:hwOverdub,playStar
 function osPad(src){if(!src)return null;ensurePS();if(src.k==='slice')return chopPad(src.ci);return PS.banks[src.b]&&PS.banks[src.b][src.j]||null}
 const KITKEY=()=>'bcrps:kits:'+(PS.main||'');
 window.DBC_OS={
+ /* Quick (MAKE) screen: one call builds the whole beat, one call plays the song chain. */
+ quick:{
+  state:()=>{let ok=false;try{ok=!!(slices&&slices.length)}catch(e){}ensurePS();return{ready:ok,playing:!!TR.playing,bpm:ok?+(PS.bpm||songBpm()).toFixed(1):0,songBpm:ok?+songBpm().toFixed(1):0,key:ok?keyText():'',cam:ok&&PL&&PL.sl?camelot(PL.root,PL.scale):'',built:PS.song.length>0&&PS.pats.some(p=>p.ev.length),name:(typeof fname==='string'&&fname)||'',songPos:TR.songPos|0,songLen:PS.song.length,busy:$('psMagicGo').disabled||AUTO||!!(window.OS&&OS.smartBusy&&OS.smartBusy())}},
+  build:async o=>{ensurePS();o=o||{};/* let the after-load setup (auto kits + producer plan) finish first, so it can't overwrite this build */for(let i=0;i<300&&(AUTO||$('psMagicGo').disabled||(window.OS&&OS.smartBusy&&OS.smartBusy()));i++)await new Promise(r=>setTimeout(r,100));const was=!!TR.playing;if(was)stopT();if(o.style)$('psSty').value=o.style;if(o.energy!=null)$('psEn').value=o.energy;QSEED=o.seed==null?null:o.seed;try{await magic()}finally{QSEED=null}PS.songMode=true;TR.songFrom=0;syncCtl();renderAll();if(was||o.play)startT();return{bpm:PS.bpm,parts:PS.song.length}},
+  play:()=>{ensurePS();if(!PS.song.length)return false;PS.songMode=true;syncCtl();if(!TR.playing){TR.songFrom=0;startT()}return true},
+  stop:()=>{ensurePS();if(TR.playing)stopT()},
+  undo:()=>{ensurePS();undo()},
+  midi:()=>{ensurePS();PS.songMode=true;$('psXw').value='song';$('psXmid').click()}
+ },
  ready:()=>{try{return!!(slices&&slices.length)}catch(e){return false}},
  nSlices:()=>{try{return slices.length}catch(e){return 0}},
  slice:ci=>{try{const s=slices[ci];if(!s)return null;return{ci,kind:s.kind||'',name:'#'+(ci+1)+(s.kind?' '+s.kind.toUpperCase():''),s:s.s,e:s.e,dur:(s.e-s.s)/sr,tonal:s.clar>.6,midi:s.clar>.6?s.midi:null,col:KCOL[s.kind]||'#7d8b98'}}catch(e){return null}},
@@ -5711,7 +5771,8 @@ const flipStyle=g=>FLIPSTY[g]||({club:'club',afro:'afro',band:'band',sample:'sam
    Tempo locked, cuts loop-tight, genre detected, genre drum kit in bank A, exact 1- and 2-bar loops in bank C.
    Lands on the drum machine in the KIT program, ready to play. Nothing plays until you touch a pad or PLAY.
    One strip of next moves; no menu to answer. */
-async function smartStart(){if(!ready()||Date.now()<(PJ.quietUntil||0))return;const touring=document.body.classList.contains('coach');
+let SMB=0;async function smartStart(){SMB=Date.now();try{return await smartStart0()}finally{SMB=0}}
+async function smartStart0(){if(!ready()||Date.now()<(PJ.quietUntil||0))return;const touring=document.body.classList.contains('coach');
  const A=API();let fn='';try{fn=fname}catch(e){}const pk=window.BC16_PACK,fromPack=pk&&(pk.title||'').replace(/[^\w\- ]+/g,'').trim().replace(/[^\w\-]+/g,'_')===fn;
  const q=genreGuess(),g=fromPack&&pk.g?pk.g:q.g;let r=null;const S=+$('bpm').value||120,PT=producerTempo(g,S);try{A.setFeel(PT.K);A.setTempo(PT.T)}catch(e){console.warn(e)}
  try{r=await genreKit(g,{banks:[2,0],save:false,quiet:true,t:fromPack?pk.t:null})}catch(e){console.warn(e)}
@@ -6205,7 +6266,7 @@ function keys(){addEventListener('keydown',e=>{const tg=e.target;if(/INPUT|SELEC
 function init(){build();coachWire2();soundWire();projWire();courseWire();kitWire();builderWire();factoryWire();storeWire();slicerWire();projWire2();towerWire();launchWire();explainWire();coachWire();guideWire();keys();
  for(const k of Object.keys(H)){const x=document.getElementById(k);if(x&&!x.dataset.help)x.dataset.help=k}
  const sp=$('seqSlot');if(sp)sp.dataset.help='psPats';
- window.OS={saveVersion,projBlob,projOpen,smartStart,producerTempo,flipStyle,go,say,need,ready,back,units:UNITS,groups:GROUPS,lastOf:m=>{const g=GROUPS.find(x=>x.pages.includes(m.pages[0][0]));return g?LSg('bc16:last:'+g.id,null):null},sessionStart,focus,allStop,_texts:()=>[...new Set([...STEPS.map(s=>s.x),...LESSONS.flatMap(L=>L.steps.map(z=>z.x))])],page,pick,_si:()=>sliceIntel(),_rc:j=>roleCands(j,new Set())};
+ window.OS={smartBusy:()=>!!SMB&&Date.now()-SMB<20000,genreGuess,saveVersion,projBlob,projOpen,smartStart,producerTempo,flipStyle,go,say,need,ready,back,units:UNITS,groups:GROUPS,lastOf:m=>{const g=GROUPS.find(x=>x.pages.includes(m.pages[0][0]));return g?LSg('bc16:last:'+g.id,null):null},sessionStart,focus,allStop,_texts:()=>[...new Set([...STEPS.map(s=>s.x),...LESSONS.flatMap(L=>L.steps.map(z=>z.x))])],page,pick,_si:()=>sliceIntel(),_rc:j=>roleCands(j,new Set())};
  const relab=(id,t)=>{const x=$(id);if(!x)return;[...x.childNodes].forEach(n=>{if(n.nodeType===3)n.remove()});x.append(t)};relab('hwPst','START');relab('psTap','TAP');
  page(window.curPage?curPage():'start');halfSync();
  setInterval(()=>{coachRender();patSync();const p=$('scrProg');if(p)$('deckProg').textContent=p.textContent;if(curP==='kit'&&ready()&&KF.key.split('|')[0]!==String(API().nSlices()))kitRender()},120);
@@ -8263,6 +8324,124 @@ window.BC16_build={open:openB,close,isOpen:()=>open,state:()=>({...B}),tapSrc,ta
  function play(k){try{var c=ac();render(c,c.destination,k)}catch(e){var s=document.getElementById('cbStatus');if(s)s.textContent=e.message}}
  function download(){var s=document.getElementById('cbStatus');try{var C=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!C)throw Error('Offline WAV export is unsupported.');s.textContent='Rendering effect…';var c=new C(1,Math.ceil(2.2*44100),44100);render(c,c.destination,last);c.startRendering().then(function(b){var data=b.getChannelData(0),ab=new ArrayBuffer(44+data.length*2),v=new DataView(ab),p=0;function str(x){for(var i=0;i<x.length;i++)v.setUint8(p++,x.charCodeAt(i))}function u16(x){v.setUint16(p,x,true);p+=2}function u32(x){v.setUint32(p,x,true);p+=4}str('RIFF');u32(ab.byteLength-8);str('WAVE');str('fmt ');u32(16);u16(1);u16(1);u32(44100);u32(88200);u16(2);u16(16);str('data');u32(data.length*2);for(var i=0;i<data.length;i++){var x=Math.max(-1,Math.min(1,data[i]));v.setInt16(p,x<0?x*32768:x*32767,true);p+=2}var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ab],{type:'audio/wav'}));a.download='bc16-'+last+'-fx.wav';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1500);s.textContent='Downloaded bc16-'+last+'-fx.wav'}).catch(function(e){s.textContent='WAV export failed: '+e.message})}catch(e){s.textContent=e.message}}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();setTimeout(mount,0);setTimeout(mount,500);
+})();
+
+</script>
+<script>
+/* MAKE: the one-screen way to make a beat.
+   Song in -> vibe -> one button -> a finished, arranged beat you can play, reroll and export.
+   It drives the real engine (DBC_OS.quick); the full studio stays one tap away. */
+(()=>{
+const $=id=>document.getElementById(id);
+const Q=()=>window.DBC_OS&&DBC_OS.quick;
+const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const VIBES=[
+ {id:'det',name:'Bounce',say:'head-nod groove'},
+ {id:'trap',name:'Trap',say:'808s, rolling hats'},
+ {id:'drill',name:'Drill',say:'sliding, dark'},
+ {id:'boom',name:'Boom bap',say:'classic, dusty'},
+ {id:'flip',name:'Sample flip',say:'chops lead the beat'}];
+/* the song chain the engine writes: P1 beat, P2 beat+loop, P3 breakdown, P4 hook */
+const PART=['Intro','Verse','Lift','Verse','Break','Hook','Hook','Outro'];
+const S={vibe:null,energy:LS.get('bc16:qen',60),seed:LS.get('bc16:qseed',1),
+ drums:true,music:true,building:false,lastKey:'',want:false,suggested:null};
+
+/* a vibe that fits the song: picked from its tempo, so the first try already sounds right */
+const GMAP={trap:'trap',drill:'drill',boombap:'boom',lofi:'boom',gfunk:'det',detroit:'det',phonk:'trap'};
+/* ask the engine what it hears (drum pattern + tempo); fall back to tempo alone */
+function hear(bpm){try{const g=window.OS&&OS.genreGuess&&OS.genreGuess();if(g&&GMAP[g.g])return{v:GMAP[g.g],why:g.why}}catch(e){}return{v:suggest(bpm),why:Math.round(bpm)+' BPM'}}
+function suggest(bpm){if(!bpm)return'det';if(bpm>=136&&bpm<=150)return'drill';if(bpm>=130||bpm<72)return'trap';if(bpm>=84&&bpm<=98)return'boom';return'det'}
+
+function el(t,a,h){const e=document.createElement(t);if(a)for(const k in a)e.setAttribute(k,a[k]);if(h!=null)e.innerHTML=h;return e}
+function build(){
+ const w=el('div',{id:'qk',role:'dialog','aria-label':'Make a beat'});
+ w.innerHTML=`
+ <header class="qk-top"><div class="qk-brand"><b>BC-16</b><span>MAKE A BEAT</span></div>
+  <div class="qk-chip" id="qkInfo">No song yet</div>
+  <button class="qk-link" id="qkStudio" title="Every machine: chop, pads, sequencer, keys, mixer">Full studio →</button></header>
+ <main class="qk-body">
+  <section class="qk-step" id="qkS1"><div class="qk-n">1</div><div class="qk-c">
+   <h2>Pick a sound</h2><p class="qk-sub" id="qkSrcSay">Any song or sample. Tempo, key and every hit are found for you.</p>
+   <div class="qk-row"><label for="f" class="qk-btn qk-big" id="qkLoad">Use my song</label>
+   <button class="qk-btn qk-big qk-alt" id="qkDemo">▶ Try the demo</button></div></div></section>
+  <section class="qk-step" id="qkS2"><div class="qk-n">2</div><div class="qk-c">
+   <h2>Pick a vibe</h2><p class="qk-sub" id="qkVibeSay">The ★ one fits your song's tempo.</p>
+   <div class="qk-vibes" id="qkVibes">${VIBES.map(v=>`<button class="qk-vibe" data-v="${v.id}"><b>${v.name}</b><small>${v.say}</small></button>`).join('')}</div>
+   <div class="qk-en"><span>Chill</span><input type="range" id="qkEn" min="0" max="100" value="${S.energy}" aria-label="Energy"><span>Hype</span></div></div></section>
+  <section class="qk-step" id="qkS3"><div class="qk-n">3</div><div class="qk-c">
+   <button class="qk-btn qk-make" id="qkMake">Make the beat</button>
+   <div class="qk-say" id="qkSay" aria-live="polite"></div>
+   <div class="qk-player" id="qkPlayer" hidden>
+    <button class="qk-play" id="qkPlay" aria-label="Play">▶</button>
+    <div class="qk-parts" id="qkParts">${PART.map((p,i)=>`<span data-i="${i}">${p}</span>`).join('')}</div>
+    <div class="qk-tools">
+     <button class="qk-btn" id="qkNew" title="Same vibe, a different take">↻ New take</button>
+     <button class="qk-btn qk-tog on" id="qkDrums">Drums</button>
+     <button class="qk-btn qk-tog on" id="qkMusic">Music</button>
+     <button class="qk-btn" id="qkUndo">↩ Undo</button>
+     <button class="qk-btn qk-save" id="qkWav">⬇ Save WAV</button>
+     <button class="qk-btn" id="qkMidi">⬇ MIDI</button>
+    </div>
+    <p class="qk-sub">Want to change one drum or record over it? Open the <a href="#" id="qkStudio2">full studio</a>: everything you made is already there.</p>
+   </div></div></section>
+ </main>`;
+ document.body.append(w);
+ $('qkDemo').onclick=()=>{S.want=true;say('Loading the demo…');$('demo').click()};
+ $('qkLoad').addEventListener('click',()=>{S.want=true});
+ $('qkVibes').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.vibe=b.dataset.v;LS.set('bc16:qvibe',S.vibe);paint();if(built())make()};
+ let enT=0;$('qkEn').oninput=e=>{S.energy=+e.target.value;LS.set('bc16:qen',S.energy);clearTimeout(enT);if(built())enT=setTimeout(make,450)};
+ $('qkMake').onclick=()=>make();
+ $('qkNew').onclick=()=>{S.seed=(S.seed%997)+1;LS.set('bc16:qseed',S.seed);make()};
+ $('qkPlay').onclick=()=>{const q=Q();if(!q)return;if(q.state().playing)q.stop();else q.play();paint()};
+ $('qkDrums').onclick=()=>mute('drums');$('qkMusic').onclick=()=>mute('music');
+ $('qkUndo').onclick=()=>{Q().undo();say('Undone.')};
+ $('qkWav').onclick=wavOut;$('qkMidi').onclick=()=>{try{Q().midi();say('MIDI saved: one track per sound, ready for any DAW.')}catch(e){say('Could not save MIDI: '+(e.message||e))}};
+ const toStudio=e=>{if(e)e.preventDefault();hide();LS.set('bc16:home','studio');/* they already made a beat: skip the 10-machine welcome */const wl=$('welcome');if(wl){LS.set('bc16:welcomed',1);wl.remove()}};
+ $('qkStudio').onclick=toStudio;$('qkStudio2').onclick=toStudio;
+ return w}
+
+function built(){const q=Q();return!!(q&&q.state().built)}
+function say(t){const s=$('qkSay');if(s)s.textContent=t}
+function mute(which){S[which]=!S[which];const H=window.DBC_OS;try{if(H&&H.mixSet)H.mixSet(which==='drums'?'dM':'mM',!S[which])}catch(e){}paint();say(S[which]?(which==='drums'?'Drums back in.':'Music back in.'):(which==='drums'?'Drums muted: hear the music on its own.':'Music muted: drums only.'))}
+
+async function make(){const q=Q();if(!q||S.building)return;const st=q.state();if(!st.ready){say('Pick a sound first: your song or the demo.');return}
+ S.building=true;paint();const v=VIBES.find(x=>x.id===(S.vibe||S.suggested))||VIBES[0];
+ say('Building a '+v.name.toLowerCase()+' beat: sorting your sounds, writing drums, arranging the song…');
+ try{await q.build({style:v.id,energy:S.energy,seed:S.seed,play:true});
+  if(!S.shown){S.shown=true;const pl=$('qkPlayer');setTimeout(()=>pl&&pl.scrollIntoView({behavior:'smooth',block:'center'}),120)}
+  say(v.name+' beat ready at '+q.state().bpm+' BPM. It plays the whole song: intro, verses, hook. Change the vibe or energy and it rebuilds itself.')}
+ catch(e){say('Could not build: '+(e.message||e))}
+ S.building=false;paint()}
+
+async function wavOut(){const H=window.DBC_OS,b=$('qkWav');if(!H||!H.renderScope)return;b.disabled=true;say('Rendering the full song to WAV…');
+ try{const r=await H.renderScope('song');H.renderDownload?H.renderDownload(r,(Q().state().name||'beat').replace(/\.[^.]+$/,'')+'_'+((S.vibe||S.suggested)||'beat')):null;
+  say('Saved: '+r.dur.toFixed(0)+' s WAV of the whole song.')}catch(e){say('Could not render: '+(e.message||e))}b.disabled=false}
+
+function paint(){const q=Q(),w=$('qk');if(!w||!q)return;const st=q.state();
+ if(st.ready){const k=st.name+'|'+st.songBpm;if(k!==S.lastKey){S.lastKey=k;S.vibe=null;/* new song: start from what fits it */const h=hear(st.songBpm);S.suggested=h.v;const vn=(VIBES.find(x=>x.id===h.v)||{}).name;$('qkVibeSay').textContent='★ '+vn+' fits your song: '+h.why+'. Pick any vibe you like.';
+   if(S.want){S.want=false;setTimeout(()=>{if(!built())make()},150)}}
+  $('qkInfo').textContent=(st.name?st.name.replace(/\.[^.]+$/,'').slice(0,28)+' · ':'')+st.songBpm+' BPM'+(st.key?' · '+st.key:'')+(st.cam?' ('+st.cam+')':'');
+  $('qkSrcSay').textContent='Loaded. Load another song any time: everything rebuilds around it.'}
+ w.classList.toggle('has-src',st.ready);w.classList.toggle('has-beat',st.built);
+ document.querySelectorAll('#qkVibes [data-v]').forEach(b=>{b.classList.toggle('on',b.dataset.v===(S.vibe||S.suggested));b.classList.toggle('star',b.dataset.v===S.suggested)});
+ $('qkMake').disabled=S.building||!st.ready;$('qkMake').textContent=S.building?'Building…':st.built?'↻ Rebuild':'Make the beat';
+ $('qkPlayer').hidden=!st.built;$('qkPlay').textContent=st.playing?'■':'▶';$('qkPlay').classList.toggle('on',st.playing);
+ $('qkDrums').classList.toggle('on',S.drums);$('qkMusic').classList.toggle('on',S.music);
+ ['qkNew','qkUndo','qkWav','qkMidi'].forEach(id=>$(id).disabled=S.building);
+ const pi=st.playing?st.songPos:-1;document.querySelectorAll('#qkParts span').forEach(s=>s.classList.toggle('on',+s.dataset.i===pi))}
+
+let timer=0;
+function show(){const w=$('qk')||build();try{const m=DBC_OS.mixGet();S.drums=!m.dM;S.music=!m.mM}catch(e){}w.hidden=false;document.body.classList.add('qk-open');clearInterval(timer);timer=setInterval(paint,250);paint()}
+function hide(){const w=$('qk');if(w)w.hidden=true;document.body.classList.remove('qk-open');clearInterval(timer)}
+
+/* a way back from the studio: MAKE sits at the top of the rail */
+function pin(n){if($('qkPin'))return;const rail=$('rail');if(!rail){if((n|0)<40)setTimeout(()=>pin((n|0)+1),250);return}
+ const b=el('button',{id:'qkPin',class:'rb qk-rb',title:'Make a beat on one screen','aria-label':'Make a beat'},'<b>⚡</b><span>MAKE</span><i class="rled"></i>');
+ b.onclick=()=>{LS.set('bc16:home','make');show()};const br=rail.querySelector('.brand');if(br)br.after(b);else rail.prepend(b)}
+
+window.BC16_quick={show,hide,suggest,state:()=>({...S})};
+function boot(){pin();const home=new URLSearchParams(location.search).get('home');if(home==='studio')return;if(home==='make'||LS.get('bc16:home','make')!=='studio')show()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 
 </script>

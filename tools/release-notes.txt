@@ -1,1 +1,2 @@
+2.16.0-beta: MAKE, a one-screen beat maker that opens first: pick a sound, pick a vibe (the one that fits your song is starred), one tap builds a whole arranged song; new take, mutes, WAV/MIDI; the full studio is one tap away on the rail.
 2.15.0-beta: Drum Lab replaces the remote Pack Factory API (no key or credits); full studio floor, full-screen Drum Machine / Sampler / Song Builder, smart unpacker, MX-16 mixer, 8 instruments and harmony.

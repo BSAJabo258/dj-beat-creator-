@@ -434,10 +434,11 @@ function smartBeat(pi,o){o=o||{};const sty=STY[o.style||$('psSty').value]||STY.d
  if(loops){const lp=LP[Math.floor(R()*Math.min(LP.length,4))],lb=lp.p.lb||4;for(let t=0;t<bars*4;t+=lb)add(lp,t,.85,0,Math.min(lb,bars*4-t))}
  pushUndo();P.ev=ev;if(sty.sw&&!o.keepSwing){PS.swing=sty.sw;$('psSw').value=PS.swing;$('psSwv').textContent=PS.swing}return ev.length}
 function adoptKey(){if(!PS.keySet&&PL.sl===slices){PS.root=PL.root;PS.scale=PL.scale;$('psRoot').value=PS.root;$('psScale').value=PS.scale}}
+let QSEED=null;
 async function magic(){const btn=$('psMagicGo');btn.disabled=true;try{msg('🪄 Building… sorting and tuning your sounds');await tick0();mainFresh();PS.cur=PS.main;await prep();regMain();adoptKey();
  const steps=[['kit',0,'smart kit'],['chains',1,'chains'],['loops',2,'loops'],['keys',3,'melodic sounds'],['groups',4,'groups'],['cues',5,'hot cues']],made=[];
  for(const[k,b,n]of steps){PS.bank=b;msg('🪄 Bank '+BL[b]+': '+n+'…');await tick0();try{const c=await fill(k,1);if(c)made.push(BL[b]+' '+n)}catch(e){}}
- PS.bpm=+songBpm().toFixed(1);$('psBpm').value=PS.bpm;const sd=VS().seed,sty=$('psSty').value;
+ PS.bpm=+songBpm().toFixed(1);$('psBpm').value=PS.bpm;const sd=QSEED!=null?QSEED:VS().seed,sty=$('psSty').value;
  if(!AUTO){[0,1,2,3].forEach(i=>PS.pats[i].bars=4);
  smartBeat(0,{bank:0,chainBank:1,seed:sd,style:sty});
  smartBeat(1,{bank:0,chainBank:1,loopBank:2,seed:sd+3,loops:true,style:sty,energy:Math.min(100,+$('psEn').value+15)});
@@ -1157,6 +1158,15 @@ window.DBC_HW={prog:p=>setProg(p),page:d=>chopPage(d),overdub:hwOverdub,playStar
 function osPad(src){if(!src)return null;ensurePS();if(src.k==='slice')return chopPad(src.ci);return PS.banks[src.b]&&PS.banks[src.b][src.j]||null}
 const KITKEY=()=>'bcrps:kits:'+(PS.main||'');
 window.DBC_OS={
+ /* Quick (MAKE) screen: one call builds the whole beat, one call plays the song chain. */
+ quick:{
+  state:()=>{let ok=false;try{ok=!!(slices&&slices.length)}catch(e){}ensurePS();return{ready:ok,playing:!!TR.playing,bpm:ok?+(PS.bpm||songBpm()).toFixed(1):0,songBpm:ok?+songBpm().toFixed(1):0,key:ok?keyText():'',cam:ok&&PL&&PL.sl?camelot(PL.root,PL.scale):'',built:PS.song.length>0&&PS.pats.some(p=>p.ev.length),name:(typeof fname==='string'&&fname)||'',songPos:TR.songPos|0,songLen:PS.song.length,busy:$('psMagicGo').disabled||AUTO||!!(window.OS&&OS.smartBusy&&OS.smartBusy())}},
+  build:async o=>{ensurePS();o=o||{};/* let the after-load setup (auto kits + producer plan) finish first, so it can't overwrite this build */for(let i=0;i<300&&(AUTO||$('psMagicGo').disabled||(window.OS&&OS.smartBusy&&OS.smartBusy()));i++)await new Promise(r=>setTimeout(r,100));const was=!!TR.playing;if(was)stopT();if(o.style)$('psSty').value=o.style;if(o.energy!=null)$('psEn').value=o.energy;QSEED=o.seed==null?null:o.seed;try{await magic()}finally{QSEED=null}PS.songMode=true;TR.songFrom=0;syncCtl();renderAll();if(was||o.play)startT();return{bpm:PS.bpm,parts:PS.song.length}},
+  play:()=>{ensurePS();if(!PS.song.length)return false;PS.songMode=true;syncCtl();if(!TR.playing){TR.songFrom=0;startT()}return true},
+  stop:()=>{ensurePS();if(TR.playing)stopT()},
+  undo:()=>{ensurePS();undo()},
+  midi:()=>{ensurePS();PS.songMode=true;$('psXw').value='song';$('psXmid').click()}
+ },
  ready:()=>{try{return!!(slices&&slices.length)}catch(e){return false}},
  nSlices:()=>{try{return slices.length}catch(e){return 0}},
  slice:ci=>{try{const s=slices[ci];if(!s)return null;return{ci,kind:s.kind||'',name:'#'+(ci+1)+(s.kind?' '+s.kind.toUpperCase():''),s:s.s,e:s.e,dur:(s.e-s.s)/sr,tonal:s.clar>.6,midi:s.clar>.6?s.midi:null,col:KCOL[s.kind]||'#7d8b98'}}catch(e){return null}},

@@ -2,8 +2,9 @@
 import os, shutil, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-URL = (ROOT / 'index.html').as_uri()
-DIST_URL = (ROOT / 'dist' / 'DJ_Beat_Creator.html').as_uri()
+# ?home=studio: older tests drive the full studio directly; t33_make covers the MAKE screen that opens first
+URL = (ROOT / 'index.html').as_uri() + '?home=studio'
+DIST_URL = (ROOT / 'dist' / 'DJ_Beat_Creator.html').as_uri() + '?home=studio'
 OUT = Path(os.environ.get('BC16_TEST_OUT') or tempfile.mkdtemp(prefix='bc16test_'))
 OUT.mkdir(parents=True, exist_ok=True)
 CHROME = os.environ.get('BC16_CHROME') or next((p for p in ('/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser') if os.path.exists(p)), None) or shutil.which('google-chrome') or shutil.which('chromium')
