@@ -12,7 +12,8 @@
     <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
-        <item name="android:background">@color/bc16_ink</item>
+        <!-- No android:background here: a theme background paints every view, including the
+             WebView's native dropdown list, which made menus black text on black. -->
         <item name="android:windowBackground">@color/bc16_ink</item>
         <item name="android:statusBarColor">@color/bc16_ink</item>
         <item name="android:navigationBarColor">@color/bc16_ink</item>
@@ -24,7 +25,6 @@
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
         <item name="android:windowBackground">@color/bc16_ink</item>
-        <item name="android:background">@color/bc16_ink</item>
         <item name="android:statusBarColor">@color/bc16_ink</item>
         <item name="android:navigationBarColor">@color/bc16_ink</item>
     </style>
