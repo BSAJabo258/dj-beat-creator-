@@ -1,1 +1,1 @@
-AUTO MPC: one button chops the song, places drum hits and chops on pads, and cleans up every pad (trim, level, EQ, choke, tune).
+Dropdown lists readable: light text on dark in the APK and in browsers.
