@@ -36,17 +36,24 @@ jobs:
           if [ -n "$BC16_KEYSTORE_B64" ]; then
             echo "$BC16_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/bc16.jks"
             export BC16_KEYSTORE_FILE="$RUNNER_TEMP/bc16.jks"
-            ./gradlew assembleRelease --no-daemon
+            ./gradlew assembleRelease assembleDebug --no-daemon
           else
             ./gradlew assembleDebug --no-daemon
           fi
       - name: Collect APK
         run: |
-          mkdir out; cp app/android/app/build/outputs/apk/*/*.apk out/BC16.apk
+          mkdir out
+          # BC16.apk: release build when the key is set (else debug). BC16-debug.apk: debuggable test build, same key.
+          if ls app/android/app/build/outputs/apk/release/*.apk >/dev/null 2>&1; then
+            cp app/android/app/build/outputs/apk/release/*.apk out/BC16.apk
+            cp app/android/app/build/outputs/apk/debug/*.apk out/BC16-debug.apk
+          else
+            cp app/android/app/build/outputs/apk/debug/*.apk out/BC16.apk
+          fi
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
           target_commitish: ${{ github.sha }}
           name: BC-16 BETA ${{ github.run_number }}
           prerelease: true
-          files: out/BC16.apk
+          files: out/*.apk
