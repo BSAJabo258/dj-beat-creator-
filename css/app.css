@@ -355,3 +355,9 @@ body:has(#gPick:not([hidden])) #pads button,body:has(#gPick:not([hidden])) #psBi
   #oled{grid-column:1/-1;order:0}
   #scrHead .sh1{gap:7px}#scrHead #scrInfo{font-size:9.5px}
 }
+
+/* dropdown lists: some phones and WebViews draw the open list with the option's own colours, not the box's (2.7.1) */
+select{color-scheme:dark}
+select option,select optgroup{background-color:#0b0d12;color:#e8fff9}
+select option:checked{background-color:#1d3b46;color:#fff}
+select option:disabled{color:#6b7380}

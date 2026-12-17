@@ -121,11 +121,14 @@ function rateOf(p,st){let r=Math.pow(2,((p.tune||0)+(st||0))/12);if(synced(p)&&!
 function voice(ctx,dest,p,when,vel,st,dur,ck){const cue=p.mode==='cue',b=cue?srcBuf(p.src):padBuf(p);if(!b)return null;const off=cue?Math.min(b.duration-.05,p.seg[0][0]/sr):0;const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=b;src.playbackRate.value=rateOf(p,st);
  const looping=p.mode==='loop'||p.mode==='latch';if(looping)src.loop=true;
  const lv=(p.gain??1)*Math.pow(clamp(vel,0,1),1.2),att=Math.max(.003,(p.att||0)/1000);g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(lv,when+att);
- let head=src;if(p.flt){const f=ctx.createBiquadFilter(),x=p.flt/100;f.type=x<0?'lowpass':'highpass';f.frequency.value=x<0?20000*Math.pow(150/20000,-x):20*Math.pow(4000/20,x);f.Q.value=.9;src.connect(f);head=f}head.connect(g);
+ let head=src;if(p.flt){const f=ctx.createBiquadFilter(),x=p.flt/100;f.type=x<0?'lowpass':'highpass';f.frequency.value=x<0?20000*Math.pow(150/20000,-x):20*Math.pow(4000/20,x);f.Q.value=.9;src.connect(f);head=f}if(p.eq&&!p.eq.off)head=eqChain(ctx,head,p.eq);head.connect(g);
  let last=g;if(ctx.createStereoPanner&&p.pan){const pn=ctx.createStereoPanner();pn.pan.value=p.pan;g.connect(pn);last=pn}last.connect(dest);src.start(when,off);
  const v={src,g,ctx,when,rel:(p.rel||0)/1000,end:when+(looping?1e9:(b.duration-off)/src.playbackRate.value)};if(ck&&p.mono){const o=ck.get(p);if(o&&o!==v)vStop(o,when,.01);ck.set(p,v)}if(ctx===ac&&FX&&p.role==='kick'&&dest===FX.drum)duck(FX.pump.gain,when);if(ctx===ac){ALLV.add(v);src.onended=()=>ALLV.delete(v)}
  if(ck&&p.choke){const S=ck.get(p.choke)||new Set();for(const o of S)if(o!==v)vStop(o,when,.012);S.clear();S.add(v);ck.set(p.choke,S)}
  if(dur>0&&(looping||cue||p.mode==='gate'))vStop(v,when+dur,.02);return v}
+/* per-pad EQ (AUTO MPC writes it, the pad editor shows it): hp/lp in Hz, lo/hi shelves and one mid bell as {f,g[,q]} */
+function eqChain(ctx,head,q){const bq=(type,f,g,Q)=>{const n=ctx.createBiquadFilter();n.type=type;n.frequency.value=clamp(f,20,20000);if(g!=null)n.gain.value=clamp(g,-18,18);if(Q!=null)n.Q.value=Q;head.connect(n);head=n};
+ if(q.hp>20)bq('highpass',q.hp,null,.707);if(q.lo&&q.lo.g)bq('lowshelf',q.lo.f,q.lo.g);if(q.mid&&q.mid.g)bq('peaking',q.mid.f,q.mid.g,q.mid.q||1);if(q.hi&&q.hi.g)bq('highshelf',q.hi.f,q.hi.g);if(q.lp&&q.lp<20000)bq('lowpass',q.lp,null,.707);return head}
 function vStop(v,t,rel){if(!v)return;t=Math.max(t,v.ctx.currentTime);rel=Math.max(rel||.02,(v.rel||0)/3);try{v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,rel);v.src.stop(t+.3+rel*4)}catch(e){}v.end=Math.min(v.end,t+.3+rel*4)}
 function audition(p,st){if(!p||!ac)return;resume();if(aud)vStop(aud,ac.currentTime,.01);aud=voice(ac,busFor(p),p.mode==='latch'||p.mode==='loop'||p.mode==='cue'?{...p,mode:'one'}:p,ac.currentTime,.85,st||0,0,null)}
 
@@ -488,7 +491,7 @@ function openEd(){const s=PS.sel,ed=$('psEd');if(!s){ed.hidden=true;return}const
  $('peG').value=Math.round((p.gain??1)*100);$('peGv').textContent=$('peG').value+'%';$('peP').value=Math.round((p.pan||0)*100);$('pePv').textContent=$('peP').value;
  $('peT').value=p.tune||0;$('peTv').textContent=(p.tune>0?'+':'')+(p.tune||0);$('peS').max=$('peE').max=Math.max(1,Math.floor(tot-15));$('peS').value=p.ts||0;$('peE').value=p.te||0;$('peSv').textContent=p.ts||0;$('peEv').textContent=p.te||0;
  $('peR').checked=!!p.rev;$('peA').value=p.att||0;$('peAv').textContent=p.att||0;$('peRl').value=p.rel||0;$('peRv').textContent=p.rel||0;$('peF').value=p.flt||0;$('peFv').textContent=!p.flt?'off':p.flt<0?'LP '+(-p.flt):'HP '+p.flt;$('peMo').checked=!!p.mono;$('peLk').checked=!!p.lock;$('peKeyI').textContent=p.midi!==undefined?'Pitch '+nn(Math.round(p.midi+(p.tune||0)))+(inKey(Math.round(p.midi+(p.tune||0)))?' · in key':' · outside the key'):'';$('peY').checked=!!p.sync;$$('#peCol button').forEach(b=>b.classList.toggle('on',b.dataset.c===p.col));
- requestAnimationFrame(()=>wave($('psEdC'),padBuf(p),p.col));peVars(p)}
+ requestAnimationFrame(()=>wave($('psEdC'),padBuf(p),p.col));peVars(p);try{window.BC16_auto&&BC16_auto.ed(p,s)}catch(e){console.warn(e)}}
 function edSet(fn){const s=PS.sel;if(!s)return;const p=PS.banks[s.b][s.j];if(!p)return;if(!edSnap){pushUndo();edSnap=true}fn(p);if(p.sync&&!p.bpm)p.bpm=songBpm();renderPads();openEd();seqDraw();dirty()}
 
 /* ---------- drag-first: auto-fit on placement, tweak drawer, variation cards ---------- */
@@ -1182,6 +1185,7 @@ window.DBC_OS={
  level:()=>{if(!MASTER)return[0,0];if(!OSAN||OSAN.context!==MASTER.context){OSAN=MASTER.context.createAnalyser();OSAN.fftSize=1024;OSAN._noRec=1;_con.call(MASTER,OSAN);OSBUF=new Float32Array(1024)}OSAN.getFloatTimeDomainData(OSBUF);let pk=0,sq=0;for(let i=0;i<OSBUF.length;i++){const v=Math.abs(OSBUF[i]);if(v>pk)pk=v;sq+=v*v}return[Math.sqrt(sq/OSBUF.length),pk]}};
 let OSAN=null,OSBUF=null;
 
+window.BC16_IN={PS:()=>{ensurePS();return PS},pushUndo,dirty,renderAll,setProg:p=>setProg(p,true),setBank,chopPad,featPad,roleOf,inKey,tuneToKey,deep,padBuf0,audition,msg,edSet,RC};
 window.DBC={ensure:()=>{ensurePS();mainFresh()},camelot,keyText,autoSetup,cam:()=>{try{return PL&&PL.sl?camelot(PL.root,PL.scale):''}catch(e){return''}}};
 
 /* ---------- init + tab hook ---------- */

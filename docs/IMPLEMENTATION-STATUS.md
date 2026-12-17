@@ -97,3 +97,13 @@ Not done yet in Task 2:
 - Test `tests/t11_kitforge_touch.py` at 1180×820, 1024×768, 390×844 (real touch events through CDP) plus 1440×900 mouse: tap lights slot, tap chooses without assigning, a long press does not assign, a finger drag scrolls the list without assigning or changing the choice, PUT ON PAD assigns, UNDO reverts, mouse drag and hold still assign.
 - Not changed: the MPC pads keep `touch-action:none` (needed for multi-finger drumming). The LP_SEL quick-send hold (studio.js) and hold-to-learn bubble (os.js) are untouched; they are cancelled by movement but still start after a still half-second press on their targets.
 - Layout note: at 1180×820 the Kit Rack and Cut Library panels scroll inside a short frame, so bottom slot rows sit below the fold until scrolled.
+
+## 8. AUTO MPC, v2.7.0-beta
+
+Done (`js/automp.js`, `tests/t12_auto_mpc.py`, Chrome via Playwright, demo song, 1440×900 and 390×844):
+- Per-pad EQ in the voice path (`eqChain` in studio.js: high-pass, low shelf, one mid bell, high shelf, low-pass), so pads sound the same live, in the sequencer and in exports. Optional `eq` field; old projects load unchanged.
+- ⚡ AUTO MPC on the PM-16 strip: beat-locked chop, then this song's drum hits (MPC layout) and chops (song order, choked like a mono program) on free banks; loops and keys only when no bank has them. Smart Start's banks and the owner's are kept.
+- Every pad edited by role from what it measures: front trimmed, drum tails cut where they die, level matched by loudness with no clipping, EQ, hats choked, kick and 808 mono, tonal sounds tuned to the key. Locked and hand-edited pads are skipped; DJ cues are not touched.
+- One UNDO for the whole run. Pad editor shows the EQ line, ⚡ AUTO EDIT for one pad, EQ ON/OFF.
+
+Not checked: how the EQ choices sound to the owner on real songs, and on a real phone or tablet.
