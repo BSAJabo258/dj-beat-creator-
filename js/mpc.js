@@ -312,11 +312,13 @@ let waveKey='';function drawWave(s){const c=$('mbWave');if(!c)return;const a=A()
 /* ---------- the MPC is the main screen ---------- */
 function railButton(){const r=$('rail');if(!r||$('pMpc'))return;const b=document.createElement('button');b.id='pMpc';b.className='rb';b.title='The MPC: pads, keys and the control bay';b.innerHTML='<span class="pn">◉</span><span>MPC</span>';b.onclick=()=>openMpc(true);const au=$('pAuto');r.insertBefore(b,au?au.nextSibling:r.firstChild)}
 function openMpc(user){if(!WS())return false;const ok=WS().open(true);if(!ok)return false;M.left=false;bayBuild();render(true);return true}
+/* launch: reopen the song you were working on (audio, pads, patterns, song) unless something is already loaded */
+function resume(){if(ready()||LSg('bc16:resume','1')==='0'||!O()||!O().resumeLast)return;say('Reopening your last song…');O().resumeLast().then(n=>{if(n){WS().refresh();say('Reopened “'+n+'” where you left off. Pads, patterns and song are as you left them.')}else if(!ready())say('')}).catch(()=>{})}
 function boot(){if(!A()||!WS()||!$('rail')){setTimeout(boot,250);return}railButton();
  /* leaving with ✕ goes to the full studio; MPC on the rail brings it back */
  const ex=()=>{const x=$('wsExit');if(x&&!x._m){x._m=1;x.title='The full studio (every machine page)';x.addEventListener('click',()=>{M.left=true;undock();if(M.keys)setKeys(false)})}};
  const manual=QM==='manual'||QM==='studio';
- if(!manual){const wait=()=>{if(!LSg('bc16:welcomed','')||$('welcome')){setTimeout(wait,300);return}openMpc()};wait()}   /* first run: the welcome card comes first */ex();
+ if(!manual){const wait=()=>{if(!LSg('bc16:welcomed','')||$('welcome')){setTimeout(wait,300);return}openMpc();resume()};wait()}   /* first run: the welcome card comes first */ex();
  setInterval(()=>{ex();if(!WS().isOpen())return;if(!$('mpcBay'))bayBuild();render(false);if(M.keys){const k=$('mpcKeys');if(k&&k.hidden)k.hidden=false}},300);
  /* a newly loaded sound re-renders the bay; the MPC stays the instrument */
  let was=ready();setInterval(()=>{const r=ready();if(r!==was){was=r;if(WS().isOpen()){WS().refresh();render(true)}}},500)}

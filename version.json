@@ -1,1 +1,1 @@
-{"v": "3bbfe1936a", "notes": "2.18.1-beta: Fixes from tablet testing. CHOP \u2192 PADS, SMART CHOP, SMART KIT and RANDOM KIT now undo in one step (chop needed 10 UNDOs). EDIT IN MPC opens the sec"}
+{"v": "ecbd627e19", "notes": "2.18.2-beta: The app reopens the song you were working on when it starts: its sound, pads, patterns and song come back in the MPC as you left them. Opening anot"}

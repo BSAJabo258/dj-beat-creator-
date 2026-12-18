@@ -757,7 +757,7 @@ function pdb(){if(PDB)return PDB;PDB=new Promise((res,rej)=>{const r=indexedDB.o
 async function ptx(store,mode,fn){const d=await pdb();return new Promise((res,rej)=>{const t=d.transaction(store,mode),st=t.objectStore(store);let out;const r=fn(st);if(r)r.onsuccess=()=>{out=r.result};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error)})}
 const songKey=n=>(n||'').replace(/\.[^.]+$/,'').replace(/[^\w\-]+/g,'_')||'beat';
 const PJ={savedVer:-1,lastAutoVer:-1,lastAutoAt:0,loading:false};
-function projWire(){const L=window.load;if(typeof L==='function'){window.load=async function(ab,name){const key=songKey(name);
+function projWire(){const L=window.load;if(typeof L==='function'){window.load=async function(ab,name){PJ.loads=(PJ.loads||0)+1;const key=songKey(name);
   if(!PJ.loading&&ab&&ab.byteLength<160e6){const bytes=ab.slice(0);ptx('songs','readwrite',st=>st.put({key,name,size:bytes.byteLength,bytes,added:Date.now(),opened:Date.now()})).catch(()=>{})}
   else if(PJ.loading){ptx('songs','readwrite',st=>st.get(key)).then(()=>{}).catch(()=>{})}
   LSs('bc16:lastSong',key);LSs('bc16:lastAt',Date.now());const r=await L.apply(this,arguments);PJ.savedVer=-1;return r}}
@@ -806,6 +806,9 @@ function projWire2(){
  $('pjDl').onclick=projFile;$('pjOpen').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)projOpen(f)};$('pjDup').onclick=projDup;
  $('osSave').onclick=async()=>{if(!need())return;API().save();await saveVersion('Saved '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),false);say('Saved: a version of '+fnameSafe()+' is kept under PROJECT. Your work also saves itself as you go.')}}
 /* resume card on the tape deck */
+/* reopen the last song at launch (the MPC calls this): its audio, pads, patterns and song come back as they were */
+async function resumeLast(){if(ready()||PJ.loading||PJ.loads)return false;const k=LSg('bc16:lastSong','');if(!k)return false;let rec;try{rec=await ptx('songs','readonly',st=>st.get(k))}catch(e){return false}if(!rec||ready()||PJ.loads)return false;/* gives way to any sound the user opened meanwhile */
+ PJ.quietUntil=Date.now()+60000;const c=$('resumeCard');if(c)c.remove();const ok=await openSong(k);return ok?rec.name:false}
 async function resumeOffer(){if(ready())return;const k=LSg('bc16:lastSong','');if(!k)return;let rec;try{rec=await ptx('songs','readonly',st=>st.get(k))}catch(e){return}if(!rec||ready())return;
  const d=$('drop');if(!d||$('resumeCard'))return;const c=el('div',{id:'resumeCard'},'<small>CARRY ON WHERE YOU LEFT OFF</small><b>'+esc(rec.name)+'</b><span>last worked on '+ago(LSg('bc16:lastAt',rec.opened||Date.now()))+'</span><button class="hwb np big" id="resumeGo"><i class="led"></i>▶ RESUME</button><button class="hwb" id="resumeAll"><i class="led"></i>ALL PROJECTS</button>');
  d.parentElement.insertBefore(c,d);$('resumeGo').onclick=()=>openSong(k).then(()=>c.remove());$('resumeAll').onclick=()=>go('project')}
@@ -1332,7 +1335,7 @@ function keys(){addEventListener('pointerdown',e=>{const m=$('pToolsMenu');if(m&
 function init(){build();coachWire2();soundWire();projWire();courseWire();kitWire();builderWire();factoryWire();storeWire();slicerWire();projWire2();towerWire();launchWire();explainWire();coachWire();guideWire();keys();
  for(const k of Object.keys(H)){const x=document.getElementById(k);if(x&&!x.dataset.help)x.dataset.help=k}
  const sp=$('seqSlot');if(sp)sp.dataset.help='psPats';
- window.OS={genreKit:(g,o)=>genreKit(g,o),smartBusy:()=>!!SMB&&Date.now()-SMB<20000,genreGuess,saveVersion,projBlob,projOpen,smartStart,producerTempo,flipStyle,go,say,need,ready,back,units:UNITS,groups:GROUPS,lastOf:m=>{const g=GROUPS.find(x=>x.pages.includes(m.pages[0][0]));return g?LSg('bc16:last:'+g.id,null):null},sessionStart,focus,allStop,_texts:()=>[...new Set([...STEPS.map(s=>s.x),...LESSONS.flatMap(L=>L.steps.map(z=>z.x))])],page,pick,_si:()=>sliceIntel(),_rc:j=>roleCands(j,new Set())};
+ window.OS={resumeLast,genreKit:(g,o)=>genreKit(g,o),smartBusy:()=>!!SMB&&Date.now()-SMB<20000,genreGuess,saveVersion,projBlob,projOpen,smartStart,producerTempo,flipStyle,go,say,need,ready,back,units:UNITS,groups:GROUPS,lastOf:m=>{const g=GROUPS.find(x=>x.pages.includes(m.pages[0][0]));return g?LSg('bc16:last:'+g.id,null):null},sessionStart,focus,allStop,_texts:()=>[...new Set([...STEPS.map(s=>s.x),...LESSONS.flatMap(L=>L.steps.map(z=>z.x))])],page,pick,_si:()=>sliceIntel(),_rc:j=>roleCands(j,new Set())};
  const relab=(id,t)=>{const x=$(id);if(!x)return;[...x.childNodes].forEach(n=>{if(n.nodeType===3)n.remove()});x.append(t)};relab('hwPst','START');relab('psTap','TAP');
  page(window.curPage?curPage():'start');halfSync();
  setInterval(()=>{coachRender();patSync();const p=$('scrProg');if(p)$('deckProg').textContent=p.textContent;if(curP==='kit'&&ready()&&KF.key.split('|')[0]!==String(API().nSlices()))kitRender()},120);
