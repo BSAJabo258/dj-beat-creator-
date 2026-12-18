@@ -97,7 +97,7 @@ function ctx(){const a=A(),tab=M.tab,C={info:'',sub:'',wave:null,params:[],butto
    {k:'bpm',l:'TEMPO',min:60,max:180,step:.5,get:()=>a.tempo(),set:v=>a.setTempo(v),fmt:v=>(+v).toFixed(1)});
   C.widget=w=>steps(w,s);C.wkey='seq'+(s?lab(s):'')+pi+M.page;
   C.buttons.push({l:a.rec()?'■ STOP REC':'● REC',on:a.rec(),act:()=>{const b=$('psRec');if(b)b.click()}},{l:'OVERDUB',act:()=>{try{H().overdub()}catch(e){}}},{l:'NEW TAKE',act:()=>{a.shuffle();say('New take: a new beat and feel. UNDO goes back.')}},
-   {l:'DUPLICATE',act:()=>{const t=a.dupPat();say(t<0?'No empty pattern left.':'Copied into P'+(t+1)+'.')}},{l:'× 2 LENGTH',act:()=>a.bars2(a.pat(),2)},{l:'CLEAR',act:()=>a.clearPat()});
+   {l:'DUPLICATE',act:()=>{const t=a.dupPat();say(t<0?'No empty pattern left.':'Copied into P'+(t+1)+'.')}},{l:'× 2 LENGTH',act:()=>a.bars2(a.pat(),2)},{l:'CLEAR',act:()=>say(a.clearPat()?'Pattern P'+(a.pat()+1)+' cleared. UNDO brings it back.':'P'+(a.pat()+1)+' is already empty.')});
   return C}
  if(tab==='arr'){const L=a.song().list,P=a.patInfo();if(M.sec>=L.length)M.sec=L.length-1;
   C.widget=w=>sections(w);C.wkey='arr'+JSON.stringify(L)+M.sec+a.song().pos;
@@ -107,7 +107,7 @@ function ctx(){const a=A(),tab=M.tab,C={info:'',sub:'',wave:null,params:[],butto
   const i=M.sec,pi=L[i];C.info='Section '+(i+1)+' · '+((P[pi]&&P[pi].name)||'P'+(pi+1));C.sub=(P[pi]?P[pi].bars+' bars · plays P'+(pi+1):'');
   C.params.push({k:'secpat',l:'PLAYS',min:0,max:7,step:1,get:()=>a.song().list[M.sec]||0,set:v=>{const Ls=a.song().list;Ls[M.sec]=v;a.songSet(Ls)},fmt:v=>'P'+(v+1)+((P[v]&&P[v].name)?' '+P[v].name:'')},
    {k:'secsel',l:'SECTION',min:0,max:Math.max(0,L.length-1),step:1,get:()=>M.sec,set:v=>{M.sec=v},fmt:v=>'section '+(v+1)});
-  C.buttons.push({l:'▶ FROM HERE',act:()=>a.playSong(i)},{l:'REPEAT',act:()=>a.songDup(i)},{l:'EXTEND',act:()=>a.bars2(pi,2)},{l:'◀ MOVE',act:()=>{if(a.songMove(i,-1))M.sec=i-1}},{l:'MOVE ▶',act:()=>{if(a.songMove(i,1))M.sec=i+1}},{l:'DELETE',act:()=>{a.songDel(i);M.sec=Math.min(i,a.song().list.length-1)}},{l:'EDIT IN MPC',title:'Select this section’s pattern and go to SEQ',act:()=>{a.selPat(pi);setTab('seq')}});
+  C.buttons.push({l:'▶ FROM HERE',act:()=>a.playSong(i)},{l:'REPEAT',act:()=>a.songDup(i)},{l:'EXTEND',act:()=>a.bars2(pi,2)},{l:'◀ MOVE',act:()=>{if(a.songMove(i,-1))M.sec=i-1}},{l:'MOVE ▶',act:()=>{if(a.songMove(i,1))M.sec=i+1}},{l:'DELETE',act:()=>{a.songDel(i);M.sec=Math.min(i,a.song().list.length-1)}},{l:'EDIT IN MPC',title:'Select this section’s pattern and go to SEQ',act:()=>{if(a.playing()){a.stop();a.loopPart(pi);say('Looping P'+(pi+1)+' (section '+(i+1)+') while you edit. ARRANGE ▶ PLAY SONG plays the whole song.')}else a.selPat(pi);setTab('seq')}});
   return C}
  if(tab==='auto'){const mode=a.autoMode()||'read',lanes=a.autoLanes(),L=lanes[M.lane]||[];
   const LN={flt:['FILTER',-100,100,1,fFlt,()=>a.mfilter(),v=>a.mfilter(v)],pump:['PUMP',0,100,1,fPct,()=>a.pump(),v=>a.pump(v)],sw:['SWING',0,75,1,fPct,()=>a.swing(),v=>a.swing(v)]};
@@ -122,7 +122,7 @@ function ctx(){const a=A(),tab=M.tab,C={info:'',sub:'',wave:null,params:[],butto
  C.buttons.push({l:'⚡ FULL AUTO',pri:true,title:'Chop, kit, four patterns and an arranged song from the loaded sound',act:()=>window.BC16_pipe&&BC16_pipe.auto()},
   {l:'SMART CHOP → PADS',act:chopToPads},{l:'SMART KIT',title:'Kick, snare and hats laid out where your fingers expect them',act:autoLayout},
   {l:'NEW BEAT',act:()=>{a.shuffle();ai('New beat in P'+(a.pat()+1)+'.')}},{l:'DRUMS FROM KIT',act:()=>{const n=a.writePart(a.pat(),'verse',M.take++,'all');ai(n<0?'No drum sounds on the pads yet.':'Wrote '+n+' hits into P'+(a.pat()+1)+' from your pads.')}},
-  {l:'AUTO ARRANGE',act:autoArrange},{l:'MIX ASSIST',title:'Balance drums against music from the live meters',act:mixAssist},{l:'RANDOM KIT',act:async()=>{if(!window.BC16_kits)return;const n=await BC16_kits.randomKit();ai(n?'Random kit: '+n+' sounds on bank '+BL[a.bank()]+'.':'Add kits first (KITS & PACKS).')}});
+  {l:'AUTO ARRANGE',act:autoArrange},{l:'MIX ASSIST',title:'Balance drums against music from the live meters',act:mixAssist},{l:'RANDOM KIT',act:async()=>{if(!window.BC16_kits)return;const um=a.undoMark(),n=await BC16_kits.randomKit();a.undoSquash(um);ai(n?'Random kit: '+n+' sounds on bank '+BL[a.bank()]+'.':'Add kits first (KITS & PACKS).')}});
  if(!ready())C.buttons.unshift({l:'LOAD SOUND',file:true},{l:'DEMO BEAT',act:()=>{const d=$('demo');if(d)d.click()}});
  return C}
 function keyFit(p){const a=A();if(p.midi==null)return null;let st,root;try{st=a.scaleSteps();root=a.root()}catch(e){return null}const pit=Math.round(p.midi+(p.tune||0)),pc=x=>(((x-root)%12)+12)%12;if(st.includes(pc(pit)))return{ok:true};
@@ -134,9 +134,9 @@ const ai=t=>{M.lastAI=t;say(t);render(true)};
 /* ---------- actions ---------- */
 function nextEmpty(d){const a=A(),K=a.kit(d.b);const j=K.findIndex((x,i)=>!x&&i>d.j);if(j>=0)WS().select(j)}
 function rechop(){const ks=['classic','musical','performance'],nm={classic:'every hit',musical:'every beat',performance:'16 even cuts'},i=ks.indexOf(LSg('bc16:rechop','performance')),k=ks[(i+1)%3];LSs('bc16:rechop',k);window.BC16_chop&&BC16_chop.run(k);say('Cut again on '+nm[k]+': '+A().nSlices()+' cuts. Your pads keep their sounds.')}
-function chopToPads(){const a=A();if(!ready()){say('Load a sound first.');return}window.BC16_chop&&BC16_chop.run('performance');const n=Math.min(16,a.nSlices()),b=a.bank();if(!n)return;
- a.clearBank(b);for(let i=0;i<n;i++)a.put(i,b,i);WS().refresh();ai('Chopped into '+a.nSlices()+' even cuts; the first '+n+' are on bank '+BL[b]+' pads 1–'+n+', in song order. UNDO takes it back.')}
-async function autoLayout(){const a=A(),g=(O().genreGuess()||{}).g||'boombap';try{const r=await O().genreKit(g,{banks:[a.bank()],l1:false,l2:false,force:true,save:false,quiet:true});if(!r||!r.drums){ai('No drum sounds found in this song to lay out.');return}WS().refresh();ai(r.drums+' pads laid out as a '+g+' kit on bank '+BL[a.bank()]+'. UNDO takes it back.')}catch(e){ai('Could not lay out the pads: '+(e.message||e))}}
+function chopToPads(){const a=A();if(!ready()){say('Load a sound first.');return}const um=a.undoMark();window.BC16_chop&&BC16_chop.run('performance');const n=Math.min(16,a.nSlices()),b=a.bank();if(!n)return;
+ a.clearBank(b);for(let i=0;i<n;i++)a.put(i,b,i);a.undoSquash(um);WS().refresh();ai('Chopped into '+a.nSlices()+' even cuts; the first '+n+' are on bank '+BL[b]+' pads 1–'+n+', in song order. UNDO takes it back.')}
+async function autoLayout(){const a=A(),g=(O().genreGuess()||{}).g||'boombap',um=a.undoMark();try{const r=await O().genreKit(g,{banks:[a.bank()],l1:false,l2:false,force:true,save:false,quiet:true});if(!r||!r.drums){ai('No drum sounds found in this song to lay out.');return}a.undoSquash(um);WS().refresh();ai(r.drums+' pads laid out as a '+g+' kit on bank '+BL[a.bank()]+'. UNDO takes it back.')}catch(e){ai('Could not lay out the pads: '+(e.message||e))}}
 function autoArrange(){const a=A(),P=a.patInfo(),used=[0,1,2,3,4,5,6,7].filter(i=>P[i]&&P[i].hits>0).slice(0,4);if(!used.length){ai('Make some patterns first (SEQ or AI → NEW BEAT).');return}
  const T=used.length>=4?[3,0,0,1,0,2,1,1]:used.length===3?[0,1,0,2,1,1]:used.length===2?[0,0,1,0,1,1]:[0,0,0,0];a.songSet(T.map(i=>used[Math.min(i,used.length-1)]));M.sec=-1;ai('Arranged into '+a.song().list.length+' sections from '+used.length+' patterns.')}
 async function mixAssist(){const a=A();if(!a.playing()){try{a.playSong(0)}catch(e){}if(!a.playing()){const b=$('psPlay');if(b)b.click()}}

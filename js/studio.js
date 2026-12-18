@@ -179,7 +179,7 @@ function startT(){if(TR.playing||!ac)return;resume();try{if(window.OS&&OS.focus)
  TR.timer=setInterval(tick,25);tick();uiT();renderPats();seqDraw();loop()}
 function stopT(){clearInterval(TR.timer);TR.timer=null;const was=TR.playing;TR.playing=false;TR.next=null;TR.rec=false;if(ac){const t=ac.currentTime;TR.vs.forEach(v=>vStop(v,t,.02));for(const o of LATCH.values())vStop(o.v,t,.03)}
  TR.vs=[];LATCH.clear();try{rollStop()}catch(e){}for(const S of CK.values())S.clear();padEl.forEach(e=>e&&e.classList.remove('hold'));uiT();renderPats();$('psPh').style.display='none';$('psPos').textContent='Stopped';if(was)seqDraw()}
-function tick(){if(!TR.playing)return;const ahead=beatNow()+.15/bd();let guard=0;
+function tick(){if(!TR.playing)return;/* 200 ms lookahead: on the tablet a tab change can block the page ~170 ms */const ahead=beatNow()+.2/bd();let guard=0;
  while(TR.sched<ahead&&guard++<64){const seg=TR.seg,end=seg.start+seg.len,to=Math.min(ahead,end);sched(TR.sched,to,seg);TR.sched=to;if(to>=end-1e-9)adv()}
  const now=ac.currentTime;TR.vs=TR.vs.filter(v=>v.end>now-.5)}
 function adv(){const seg=TR.seg;let p;
@@ -225,7 +225,7 @@ function loop(){cancelAnimationFrame(raf);const f=()=>{if(!TR.playing)return;con
 
 /* ---------- undo / save ---------- */
 const cleanPats=()=>PS.pats.map(p=>{const o={bars:p.bars,ev:p.ev.map(({_skip,...e})=>e)};if(p.mute&&p.mute.length)o.mute=[...p.mute];if(p.bank!=null)o.bank=p.bank;if(p.name)o.name=p.name;if(p.prog)o.prog=p.prog;if(p.auto&&AUTOK.some(k=>p.auto[k]&&p.auto[k].length))o.auto=JSON.parse(JSON.stringify(p.auto));return o});
-function pushUndo(){PS.undo.push(JSON.stringify({b:PS.banks,p:cleanPats(),s:PS.song,a:PS.arr||null}));if(PS.undo.length>50)PS.undo.shift()}
+function pushUndo(){PS.uN=(PS.uN||0)+1;PS.undo.push(JSON.stringify({b:PS.banks,p:cleanPats(),s:PS.song,a:PS.arr||null}));if(PS.undo.length>50)PS.undo.shift()}
 function undo(){const u=PS.undo.pop();if(!u){msg('Nothing to undo.');return}const d=JSON.parse(u);PS.banks=d.b;PS.pats=d.p;PS.song=d.s||[];PS.arr=d.a||null;renderAll();dirty();msg('Undone.')}
 /* ARRANGEMENT (model v2, js/arrangement.js). PS.song stays the list the scheduler plays. PS.arr is the timeline version of it.
    arrGet() makes sure they agree: if the chain no longer matches (an older editing tool changed PS.song), the arrangement is rebuilt from the chain. */
@@ -1257,6 +1257,9 @@ window.DBC_OS={
  dupPat:()=>{ensurePS();const c=curPat();let t=PS.pats.findIndex((p,i)=>i>c&&!p.ev.length);if(t<0)t=PS.pats.findIndex(p=>!p.ev.length);if(t<0)return-1;pushUndo();PS.pats[t]=deep(cleanPats()[c]);dirty();selPat(t);renderPats();return t},
  clearPat:()=>{ensurePS();const c=curPat();if(!PS.pats[c].ev.length)return false;pushUndo();PS.pats[c].ev=[];dirty();renderAll();return true},
  undo:()=>{ensurePS();undo()},
+ /* several edits as ONE undo step: m=undoMark(); …edits…; undoSquash(m) keeps only the snapshot from before the first edit */
+ undoMark:()=>{ensurePS();return PS.uN||0},
+ undoSquash:m=>{ensurePS();const k=(PS.uN||0)-m-1;if(k>0&&k<PS.undo.length)PS.undo.splice(PS.undo.length-k,k);return Math.max(0,k)},
  root:()=>PS.root,scale:()=>PS.scale,scaleSteps:()=>SCALES[PS.scale]||SCALES.min,
  midiOf:src=>{const p=osPad(src);return p&&p.midi!==undefined?Math.round(p.midi):null},
  noteOn:(src,m,vel,hold)=>{ensurePS();if(!ac)return null;resume();const p0=osPad(src);if(!p0)return null;

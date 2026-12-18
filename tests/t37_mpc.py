@@ -129,11 +129,16 @@ async def main():
       await pg.evaluate("DBC_OS.selPat(2)");await btn(pg,'NEW BEAT');await pg.wait_for_timeout(300);ok(await pg.evaluate("DBC_OS.patInfo()[2].hits")>0,'AI NEW BEAT fills P3')
       await pg.evaluate("DBC_OS.selPat(0)");await btn(pg,'SMART KIT');await pg.wait_for_timeout(1500)
       ok(await pg.evaluate("DBC_OS.kit(0).filter(Boolean).length")>=4 and 'pads laid out' in (await pg.locator('#mbMsg').inner_text()),'AI SMART KIT lays real sounds onto the pads and says how many')
+      # every multi-pad AI action is ONE undo step (found on the tablet: chop needed 10 UNDOs)
+      SIG="JSON.stringify([0,1,2,3,4,5,6,7].map(b=>[...Array(16).keys()].map(j=>{const p=DBC_OS.padGet(b,j);return p?[p.src,p.seg]:0})))"
+      for lab in ['SMART CHOP','SMART KIT']:
+        s0=await pg.evaluate(SIG);await btn(pg,lab);await pg.wait_for_timeout(1500);s1=await pg.evaluate(SIG)
+        await pg.click('#wsUndo');await pg.wait_for_timeout(400);ok(s1!=s0 and await pg.evaluate(SIG)==s0,f'{lab} then one UNDO puts every pad back')
       # ARRANGE and back
       await tab(pg,'arr');await btn(pg,'AUTO ARRANGE');L=await pg.evaluate("DBC_OS.song().list")
       ok(len(L)>=4,f'ARRANGE: AUTO ARRANGE built {len(L)} sections');await pg.click('.mbSec [data-sec="1"]');await pg.wait_for_timeout(200)
       ok((await pg.evaluate("BC16_mpc.ctx().info")).startswith('Section 2'),'tapping a section selects it')
-      await btn(pg,'EDIT IN MPC');ok(await pg.evaluate("BC16_mpc.state().tab")=='seq' and await pg.evaluate("DBC_OS.pat()")==L[1],'EDIT IN MPC jumps to the section pattern in SEQ')
+      await btn(pg,'EDIT IN MPC');_st=await pg.evaluate("[BC16_mpc.state().tab,DBC_OS.pat(),DBC_OS.playing()]");ok(_st[0]=='seq' and _st[1]==L[1],f'EDIT IN MPC opens the section pattern in SEQ at once, also while playing ({_st}, want P{L[1]+1})')
       await tab(pg,'arr');ok(await pg.evaluate("DBC_OS.song().list")==L,'back in ARRANGE the song is unchanged')
       await pg.click('.mbSec [data-sec="1"]');await pg.wait_for_timeout(150)   # deselect: the song-level buttons return
       if tag=='land':

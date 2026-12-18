@@ -1,1 +1,1 @@
-{"v": "c7785a7b4a", "notes": "2.18.0-beta: The MPC is the main screen. A full-screen landscape workstation: 16 big pads (or the keys) on the left, a performance strip (FULL and HALF level, 1"}
+{"v": "3bbfe1936a", "notes": "2.18.1-beta: Fixes from tablet testing. CHOP \u2192 PADS, SMART CHOP, SMART KIT and RANDOM KIT now undo in one step (chop needed 10 UNDOs). EDIT IN MPC opens the sec"}
