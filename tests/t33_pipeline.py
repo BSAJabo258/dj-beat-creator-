@@ -40,7 +40,7 @@ async def main():
     labels=await pg.evaluate("[...document.querySelectorAll('#rail .rb.pst span')].map(s=>s.textContent)")
     ok(labels==['SOURCE','PREPARE','PADS','MAKE','ARRANGE','FINISH'],'rail is the six stages '+str(labels))
     ok(await pg.query_selector('#osHome') is None,'no STUDIO floor button')
-    ok(await pg.evaluate("document.querySelectorAll('#rail .rb').length")<=10,'rail has AUTO, 6 stages and help, nothing else')
+    ok(await pg.evaluate("document.querySelectorAll('#rail .rb').length")<=11 and await pg.evaluate("!!document.getElementById('pMpc')"),'rail has AUTO, MPC, 6 stages and help, nothing else')
     await pg.evaluate("OS.go('floor')");await pg.wait_for_timeout(400)
     ok(await pg.evaluate("document.body.dataset.pg")!='floor','the old studio floor resolves to a stage')
     # 1 SOURCE: import a file
@@ -96,4 +96,4 @@ async def main():
     ok(errs==[],'no page errors '+str(errs[:3]))
     await b.close()
   print('FAILED: '+str(len(FAILS)) if FAILS else 'all ok');sys.exit(1 if FAILS else 0)
-asyncio.run(main())
+if __name__=="__main__":asyncio.run(main())

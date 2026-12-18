@@ -32,7 +32,12 @@ function clickWav(){const sr=44100,bpm=90,bars=8,beat=60/bpm,n=Math.floor(sr*bea
  const buf=new ArrayBuffer(44+n*2),v=new DataView(buf),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-32768,Math.min(32767,d[i])),true);return buf}
 async function ensureProject(){const a=A();if(a&&a.ready())return true;if(typeof load!=='function')return false;msg('Starting an empty project (90 BPM)…');
  await load(clickWav(),'Empty_Project.wav');for(let i=0;i<120&&!(a&&a.ready());i++)await new Promise(r=>setTimeout(r,250));if(!(a&&a.ready()))return false;
- const sc=document.getElementById('smartCard');if(sc)sc.remove();try{for(let b=0;b<8;b++)a.clearBank(b)}catch(e){}return true}
+ /* the placeholder song can bring back an old autosave of this name, and the after-load setup writes kits and parts:
+    let that finish, then start truly empty (no kits, no patterns, no song), so PLAY never runs old parts on empty banks */
+ try{if(a.quick&&a.quick.settle)await a.quick.settle()}catch(e){}
+ const sc=document.getElementById('smartCard');if(sc)sc.remove();
+ try{for(let b=0;b<8;b++)a.clearBank(b);const n=a.nPats?a.nPats():8;for(let i=0;i<n;i++){a.selPat(i);a.clearPat()}a.selPat(0);a.songClear();a.setProg('kit');a.setBank(0)}catch(e){console.warn(e)}
+ window.BC16_kitFirst=true;return true}
 /* ---------- loading ---------- */
 function resample(chs,from,to){if(!from||from===to)return chs;const r=to/from;return chs.map(d=>{const n=Math.max(1,Math.round(d.length*r)),o=new Float32Array(n);for(let i=0;i<n;i++){const x=i/r,a=Math.floor(x),f=x-a;o[i]=(d[a]||0)*(1-f)+(d[Math.min(d.length-1,a+1)]||0)*f}return o})}
 const toA=async(q,rate)=>{await fill(q);return{name:q.name,role:q.role,col:q.col,mode:q.mode,choke:q.choke,midi:q.midi,bpm:q.bpm,lb:q.lb,chs:resample(q.chs,q.sr,rate),sr:rate}};

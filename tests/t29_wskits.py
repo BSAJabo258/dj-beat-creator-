@@ -1,4 +1,4 @@
-"""Workstation KIT CAROUSEL: packs show inside the workstation, tap a kit then a bank loads onto the CURRENT bank (undoable),
+"""Workstation KIT CAROUSEL (MPC bay, SAMPLE → KITS): packs show inside the workstation, tap a kit then a bank loads onto the CURRENT bank (undoable),
 ALL loads every bank, SAVE MY KIT stores the current pads as a new kit that reloads."""
 import sys,pathlib;sys.path.insert(0,str(pathlib.Path(__file__).parent))
 import asyncio
@@ -28,6 +28,9 @@ async def main():
     await pg.click('[data-a=pack]');await pg.wait_for_function("DBC_OS.ready()&&DBC_OS.kit(0).filter(x=>x).length>0",timeout=90000)
     await pg.evaluate("BC16_kits.close()")
     ok(await pg.evaluate("BC16_ws.open()"),'workstation opens');await pg.wait_for_timeout(800)
+    await pg.wait_for_function("!!document.getElementById('mpcBay')",timeout=5000)
+    await pg.click('#mpcBay [data-t=sample]');await pg.click('#mbW [data-sv=kits]');await pg.wait_for_timeout(300)
+    ok(await pg.evaluate("!!document.querySelector('#mpcBay #wsKs #wsKc')"),'the kit carousel is in the MPC bay (SAMPLE → KITS)')
     ok(await pg.evaluate("document.querySelectorAll('#wsKc .wsKit').length")>=1,'kit carousel shows the pack inside the workstation')
     nb=await pg.evaluate("document.querySelectorAll('#wsKc [data-load]').length");ok(nb>=2,f'selected kit lists its banks ({nb})')
     await pg.screenshot(path=out('ws_kits.png'))

@@ -41,7 +41,13 @@ async def main():
     await pg.wait_for_function("DBC_OS.ready()&&DBC_OS.kit(0).filter(x=>x).length>0",timeout=90000)
     k0=await pg.evaluate("DBC_OS.kit(0).filter(x=>x).map(p=>p.name+'/'+p.role)");print('  bank A',k0[:6])
     ok(len(k0)>=4,f'project started and bank A has {len(k0)} sounds')
-    nb=await pg.evaluate("[0,1,2,3,4,5,6,7].map(i=>DBC_OS.kit(i).filter(x=>x).length)");print('  banks',nb)
+    # the pack loads bank by bank: wait until it stops changing
+    prev=None
+    for _ in range(30):
+      nb=await pg.evaluate("[0,1,2,3,4,5,6,7].map(i=>DBC_OS.kit(i).filter(x=>x).length)")
+      if nb==prev and sum(1 for n in nb if n>0)>=2:break
+      prev=nb;await pg.wait_for_timeout(500)
+    print('  banks',nb)
     ok(sum(1 for n in nb if n>0)>=2,'pack spread over several banks')
     ok(not await pg.evaluate("!!document.getElementById('smartCard')"),'no stray smart card from the placeholder loop')
     # borrow into bank H

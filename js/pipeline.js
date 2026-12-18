@@ -14,7 +14,7 @@ let exported=false,pending=false,running=false,lastReady=false;
 
 /* what the project already holds, per stage */
 function status(){const a=A();if(!a||!a.quick)return{};const q=a.quick.state();let kit=0,hits=0;
- try{kit=a.kit(0).filter(Boolean).length}catch(e){}try{hits=a.patInfo().reduce((n,p)=>n+p.hits,0)}catch(e){}
+ try{for(let b=0;b<8;b++)kit=Math.max(kit,a.kit(b).filter(Boolean).length)}catch(e){}try{hits=a.patInfo().reduce((n,p)=>n+p.hits,0)}catch(e){}
  return{home:q.ready,chop:q.ready&&(a.nSlices?a.nSlices()>0:q.ready),kit:kit>=4,pads:hits>0,song:q.songLen>0&&hits>0,proj:exported,busy:q.busy||running}}
 const ORDER=['home','chop','kit','pads','song','proj'];
 function paint(){const s=status(),r=$('rail');if(!r)return;
@@ -26,10 +26,20 @@ function paint(){const s=status(),r=$('rail');if(!r)return;
 
 function style(){try{const g=OS().genreGuess();if(g&&GMAP[g.g])return{v:GMAP[g.g],why:g.why}}catch(e){}return{v:'det',why:'a steady groove'}}
 
+/* a project started from the kit library has no real song: AUTO writes the parts from the loaded kit instead of
+   building kits from the placeholder click track */
+const kitFirst=()=>{try{return !!window.BC16_kitFirst&&/^Empty_Project/.test(A().quick.state().name)}catch(e){return false}};
+async function autoKit(){const a=A();const PLAN=[[0,'verse'],[1,'hook'],[2,'bridge'],[3,'intro']];let n=0;
+ for(const [pi,sec] of PLAN){const r=a.writePart(pi,sec,0,'all');if(r<0){say('AUTO needs drum sounds on the pads: load a kit from SOURCE → MY KITS & PACKS (LOAD WHOLE PACK gives it the most to work with).');return false}n+=r}
+ a.songSet([3,0,0,1,0,2,1,1]);a.playSong(0);OS().go('build');
+ const roles=new Set();for(let b=0;b<8;b++)a.kit(b).forEach(p=>p&&p.role&&roles.add(p.role));const miss=['kick','snare','hat'].filter(r=>![...roles].some(x=>x.indexOf(r)===0));
+ say('⚡ Done: 4 parts ('+n+' hits) and an 8-section song written from your kit, playing now.'+(miss.length?' Your kit has no '+miss.join(' / ')+': LOAD WHOLE PACK or add those sounds for a fuller beat.':'')+' UNDO takes it back.');return true}
 /* AUTO: run the chain on the engine. Kits + 4 parts + 8-part song are one build (one undo step). */
 async function auto(){const a=A();if(!a||!a.quick||running)return;const q=a.quick.state();
  if(!q.ready){pending=true;OS().go('start');say('SOURCE first: load a sound (or press DEMO BEAT). AUTO finishes the rest as soon as it is in.');return}
- running=true;{const c=$('smartCard');if(c)c.remove()}paint();const st=style();
+ running=true;{const c=$('smartCard');if(c)c.remove()}paint();
+ if(kitFirst()){try{await autoKit()}catch(e){say('AUTO stopped: '+(e.message||e))}running=false;paint();return}
+ const st=style();
  say('⚡ AUTO: '+VNAME[st.v]+' fits this sound ('+st.why+'). Preparing chops, laying out pads, writing parts, arranging the song…');
  try{await a.quick.build({style:st.v,energy:60,play:true});
   OS().go('build');

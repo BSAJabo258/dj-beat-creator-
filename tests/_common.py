@@ -2,7 +2,8 @@
 import os, shutil, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-URL = (ROOT / 'index.html').as_uri()
+URL = (ROOT / 'index.html').as_uri() + '?mode=manual'   # the machine pages (studio); the MPC (the default screen) is tested with INST_URL
+INST_URL = (ROOT / 'index.html').as_uri()
 DIST_URL = (ROOT / 'dist' / 'DJ_Beat_Creator.html').as_uri()
 OUT = Path(os.environ.get('BC16_TEST_OUT') or tempfile.mkdtemp(prefix='bc16test_'))
 OUT.mkdir(parents=True, exist_ok=True)

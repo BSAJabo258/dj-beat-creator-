@@ -39,6 +39,7 @@ window.rebuild=function(){
  window.draw=()=>{};window.pads=()=>{};window.reconf=()=>{};
  try{R0()}finally{Object.assign(window,real)}
  try{tighten()}catch(e){console.warn(e)}
+ try{if(slices.length){slices.forEach(classify);kinds()}}catch(e){console.warn(e)}/* tightened cuts are new sounds: sort them */
  const beat=60/+$('bpm').value,bs=beat*4;bars=[];slices.forEach((x,i)=>{const k=Math.max(0,Math.floor((x.t-barPhase+beat*.2)/bs)+1);(bars[k]=bars[k]||[]).push(i)});bars=bars.filter(Boolean);
  $('info').textContent=slices.length+' slices · '+bars.length+' bars · '+manual.add.length+' added / '+manual.del.length+' removed';
  draw($('c1'),y,slices.map(x=>x.s),true);pads();prev=null;$('bk').disabled=true;reconf(true);info()};

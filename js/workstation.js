@@ -124,7 +124,7 @@ function closeCtx(){const d=$('wsCtx');if(d)d.remove();W.ctx=null}
 function padGestures(){const g=$('wsGrid');
  g.addEventListener('pointerdown',e=>{const el=e.target.closest('.wsPad');if(!el)return;e.preventDefault();closeCtx();const a=A(),j=+el.dataset.j,b=a.bank(),now=performance.now();
   const dbl=W.last.j===j&&now-W.last.t<320;W.last={j,t:now};selPad(j);
-  const h=a.padGet(b,j)?a.padHit(b,j,Math.max(.4,Math.min(1,.45+.55*(e.clientY-el.getBoundingClientRect().top)/el.getBoundingClientRect().height))):null;
+  const h=(a.padGet(b,j)||(a.lv&&a.lv()))?a.padHit(b,j,Math.max(.4,Math.min(1,.45+.55*(e.clientY-el.getBoundingClientRect().top)/el.getBoundingClientRect().height))):null;
   const rec={h,el:g.querySelector('[data-j="'+j+'"]'),x:e.clientX,y:e.clientY,moved:false};W.holds.set(e.pointerId,rec);
   const eln=g.querySelector('[data-j="'+j+'"]');if(eln)eln.classList.add('hit');
   if(dbl){a.padRelease(h);W.holds.delete(e.pointerId);W.last={j:-1,t:0};assign(b,j);return}
@@ -136,7 +136,7 @@ function assign(b,j){if(!window.BC16_pack){say('The Pack Bar is not loaded.');re
 
 /* ---------- wiring ---------- */
 function wire(d){
- d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(W.ctx&&!e.target.closest('#wsCtx'))closeCtx();return}const a=A();
+ d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(W.ctx&&!e.target.closest('#wsCtx'))closeCtx();return}if(b.closest('#mpcBay,#mpcPerf,#mpcKeys')&&!b.closest('#wsKs'))return;const a=A();
   if(b.id==='wsKsave')return kitSave();if(b.id==='wsKrnd')return kitRandom();if(b.closest('#wsKc'))return kitClick(e);
   if(b.id==='wsExit')return close();
   if(b.id==='wsKits'){if(window.BC16_kits)BC16_kits.open();return}
@@ -161,10 +161,10 @@ function wire(d){
  padGestures();encoder();
  addEventListener('keydown',e=>{if(!W.open)return;if(e.key==='Escape'){if(W.ctx)closeCtx();else close()}})}
 function renderAll(){renderGrid();renderBay();renderPats();renderTr()}
-function open(){const a=A();if(!a||!a.ready())return false;mount();W.open=true;$('wsFull').hidden=false;document.body.classList.add('wsOpen');W.sig='';W.sel=null;renderAll();kits();
+function open(force){const a=A();if(!a||(!a.ready()&&!force))return false;mount();W.open=true;$('wsFull').hidden=false;document.body.classList.add('wsOpen');W.sig='';W.sel=null;renderAll();kits();
  const m=document.getElementById('masterVol')||null;cancelAnimationFrame(W.raf);drawMeter();clearInterval(W.poll);W.poll=setInterval(()=>{if(!W.open)return;renderTr();renderPats();const s=padSig();if(s!==W.sig){W.sig=s;renderGrid();renderBay()}},250);
  say('Tap a pad to play and select it. Hold for the pad menu. Double-tap to assign a sound.');return true}
 function close(){const d=$('wsFull');W.holds.forEach(r=>{try{A().padRelease(r.h)}catch(e){}});W.holds.clear();closeCtx();if(d)d.hidden=true;W.open=false;document.body.classList.remove('wsOpen');cancelAnimationFrame(W.raf);clearInterval(W.poll)}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#hwWs')){if(!open()){const m=document.getElementById('msg');}}});
-window.BC16_ws={open,close,isOpen:()=>W.open,kitsRefresh:kits,state:()=>({lvl:W.lvl,par:W.par,fine:W.fine,sel:W.sel&&{...W.sel},meter:W.m.last||null})};
+window.BC16_ws={select:j=>{if(W.open)selPad(j)},refresh:()=>{W.sig='';if(W.open)renderAll()},open,close,isOpen:()=>W.open,kitsRefresh:kits,state:()=>({lvl:W.lvl,par:W.par,fine:W.fine,sel:W.sel&&{...W.sel},meter:W.m.last||null})};
 })();

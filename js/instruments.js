@@ -73,5 +73,5 @@ function close(){const d=$('inBox');if(d)d.hidden=true;S.open=false}
 addEventListener('keydown',e=>{if(S.open&&e.key==='Escape')close()});
 async function addAll(){const A=window.DBC_OS,free=k=>A.kit(k).filter(x=>!x).length;let bk=A.bank();if(free(bk)<DEFS.length){const alt=[0,1,2,3,4,5,6,7].find(k=>free(k)>=DEFS.length);bk=alt!==undefined?alt:[0,1,2,3,4,5,6,7].sort((x,y)=>free(y)-free(x))[0]}
  if(!free(bk))return null;A.setBankTo(bk);let n=0;for(const d of DEFS){const r=await render(d),res=addTo(d,bk,r);if(res.ok)n++;else break}return{bank:bk,n}}
-window.BC16_inst={addAll,open,close,defs:DEFS.map(d=>({id:d.id,name:d.name,root:d.root})),render,renderById:id=>render(DEFS.find(x=>x.id===id)),addTo,state:()=>({open:S.open,added:S.added.slice()})};
+window.BC16_inst={addAll,open,close,defs:DEFS.map(d=>({id:d.id,name:d.name,root:d.root})),render,renderById:id=>render(DEFS.find(x=>x.id===id)),addTo,addById:async(id,b)=>{const d=DEFS.find(x=>x.id===id);if(!d)return{ok:false,why:'Unknown instrument'};const r=await render(d);return addTo(d,b,r)},state:()=>({open:S.open,added:S.added.slice()})};
 })();

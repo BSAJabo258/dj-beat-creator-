@@ -1,5 +1,5 @@
 """WORKSTATION: opens full screen, real master meter moves when a pad plays, pad tap selects, encoder changes the real pad
-parameter (and UNDO restores it), tabs follow the pad, empty pad offers ASSIGN, long-press menu, EXIT restores the studio."""
+parameter (and UNDO restores it), the MPC bay follows the pad (encoder press / double / hold, duplicate check), empty pad offers ASSIGN, long-press menu, EXIT restores the studio."""
 import sys,pathlib;sys.path.insert(0,str(pathlib.Path(__file__).parent))
 import asyncio
 from _common import URL,CHROME,out
@@ -36,36 +36,38 @@ async def main():
       ok((await pg.evaluate("DBC_OS.meter()"))['live'],'meter is live (analyser exists once audio has started)')
       ok(pk>0.01,f'real master meter moved while pad played (peak {pk:.3f})')
       ok(await pg.evaluate(f"document.querySelector('{sel}').classList.contains('sel')"),'tap selects the pad')
-      ok(await pg.evaluate("document.getElementById('wsPadHd').textContent.length>5"),'control bay shows the pad')
+      await pg.evaluate("(()=>{const c=document.getElementById('wsCtx');if(c)c.remove()})()")   # a long hold above may have opened the pad menu
+      await pg.wait_for_function("!!document.getElementById('mpcBay')",timeout=5000);await pg.click('#mpcBay [data-t=pad]');await pg.wait_for_timeout(200)
+      ok((await pg.evaluate("BC16_mpc.ctx().info")).startswith('A'+str(j+1).zfill(2)),'control bay shows the pad')
       g0=await pg.evaluate(f"DBC_OS.padGet(DBC_OS.bank(),{j}).gain")
-      # encoder: drag around the dial
-      eb=await pg.locator('#wsEnc').bounding_box();cx,cy=eb['x']+eb['width']/2,eb['y']+eb['height']/2;import math
-      await pg.mouse.move(cx,cy-eb['height']*.4);await pg.mouse.down()
-      for a in range(0,70,5):
-        t=math.radians(a);await pg.mouse.move(cx+math.sin(t)*eb['height']*.4,cy-math.cos(t)*eb['height']*.4)
-      await pg.mouse.up();await pg.wait_for_timeout(100)
+      # encoder (MPC bay): drag up
+      eb=await pg.locator('#mbEnc').bounding_box();cx,cy=eb['x']+eb['width']/2,eb['y']+eb['height']/2
+      await pg.mouse.move(cx,cy);await pg.mouse.down()
+      for k in range(1,11):await pg.mouse.move(cx,cy-4*k)
+      await pg.mouse.up();await pg.wait_for_timeout(450)
       g1=await pg.evaluate(f"DBC_OS.padGet(DBC_OS.bank(),{j}).gain")
       ok(g1!=g0,f'turning the encoder changed the real pad LEVEL ({g0} -> {g1})')
-      ok(await pg.evaluate("document.getElementById('wsLcd').textContent.includes('LEVEL')"),'encoder LCD shows the active parameter')
+      ok((await pg.locator('#mbEncL').inner_text())=='LEVEL','encoder readout shows the active parameter')
+      await pg.click('#wsUndo');await pg.wait_for_timeout(200)
+      ok(await pg.evaluate(f"DBC_OS.padGet(DBC_OS.bank(),{j}).gain")==g0,'UNDO restores the level')
       # press = next parameter
       await pg.mouse.click(cx,cy);await pg.wait_for_timeout(500)
-      ok(await pg.evaluate("BC16_ws.state().par")=='tune','single press moves encoder to next parameter (PITCH)')
+      ok(await pg.evaluate("BC16_mpc.state().focus")=='tune','single press moves encoder to next parameter (PITCH)')
       # double press = fine
       await pg.mouse.dblclick(cx,cy);await pg.wait_for_timeout(100)
-      ok(await pg.evaluate("BC16_ws.state().fine")==True,'double press toggles FINE')
-      await pg.mouse.dblclick(cx,cy);await pg.wait_for_timeout(100)
+      ok(await pg.evaluate("BC16_mpc.state().fine")==True,'double press toggles FINE')
+      await pg.mouse.dblclick(cx,cy);await pg.wait_for_timeout(450)
       # hold = reset
       await pg.evaluate(f"DBC_OS.padParam(DBC_OS.bank(),{j},'tune',5,true)")
-      await pg.evaluate("BC16_ws.open()") if False else None
       await pg.mouse.move(cx,cy);await pg.mouse.down();await pg.wait_for_timeout(750);await pg.mouse.up();await pg.wait_for_timeout(100)
       ok(await pg.evaluate(f"DBC_OS.padGet(DBC_OS.bank(),{j}).tune")==0,'hold resets the parameter to default')
-      # tabs
-      await pg.click('#wsTabs [data-l=adv]');ok(await pg.evaluate("document.querySelectorAll('.wsPar').length")>=4,'ADVANCED tab lists params')
-      await pg.click('#wsTabs [data-l=int]');ok(await pg.evaluate("document.getElementById('wsParams').textContent.includes('DUPLICATE')"),'INTELLIGENCE tab shows duplicate check')
+      # the bay tabs follow the pad
+      await pg.click('#mpcBay [data-t=edit]');ok(len(await pg.evaluate("BC16_mpc.ctx().params"))>=4,'EDIT tab lists the pad trim and fade params')
+      await pg.click('#mpcBay [data-t=pad]');sub=await pg.evaluate("BC16_mpc.ctx().sub");ok(any(x in sub for x in ('unique','DUPLICATE')),'PAD tab shows the duplicate check')
       # empty pad
       e=await pg.evaluate("(()=>{const k=DBC_OS.kit(DBC_OS.bank());return k.findIndex(x=>!x)})()")
       if e>=0:
-        await pg.click(f'.wsPad[data-j="{e}"]');ok(await pg.evaluate("document.getElementById('wsParams').textContent.includes('ASSIGN')"),'empty pad offers ASSIGN')
+        await pg.click(f'.wsPad[data-j="{e}"]');await pg.wait_for_timeout(200);ok('ASSIGN A SOUND' in await pg.evaluate("BC16_mpc.ctx().buttons"),'empty pad offers ASSIGN')
       # long press menu
       await pg.mouse.move(box['x']+box['width']/2,box['y']+box['height']/2);await pg.mouse.down();await pg.wait_for_timeout(750)
       ok(await pg.evaluate("!!document.getElementById('wsCtx')"),'long-press opens the pad menu');await pg.mouse.up()
