@@ -1,0 +1,42 @@
+name: iPhone app
+# BC-16 for iPhone (ios/BC16, docs/IPHONE.md): its tests run, and the whole app is compiled for
+# the iPhone simulator with the runner's Xcode, unsigned. Signing and installing happen on the
+# owner's laptop with xtool and his own Apple ID.
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**','.github/workflows/ios.yml']
+  pull_request:
+    paths: ['ios/**','.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: ios/BC16
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -version && swift --version
+      - name: Tests
+        run: swift test
+      - name: Build for the iPhone simulator
+        run: |
+          xcodebuild -scheme BC16 -destination 'generic/platform=iOS Simulator' \
+            -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO build
+      - name: The page the app carries exists
+        run: test -s ../../dist/DJ_Beat_Creator.html
+      - name: Unsigned iPhone app (.ipa) for the owner to sign and install with xtool
+        run: |
+          brew install xtool-org/tap/xtool
+          xtool dev build --ipa --configuration release
+          find . -name '*.ipa' -not -path './.build/*' -not -name '*-unsigned.ipa' -print -exec cp {} BC16-unsigned.ipa \;
+          test -s BC16-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BC16-ipa
+          path: ios/BC16/BC16-unsigned.ipa
+          retention-days: 30

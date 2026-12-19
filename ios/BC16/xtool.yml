@@ -1,0 +1,6 @@
+version: 1
+bundleID: com.bau.bc16
+product: BC16
+infoPath: Resources/Info.plist
+resources:
+- ../../dist/DJ_Beat_Creator.html
