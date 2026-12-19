@@ -33,6 +33,11 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // same permanent key as release, so test builds install over each other (and over release)
+            // and the app's data survives every update; falls back to the machine's debug key without it
+            if (ksPath) signingConfig signingConfigs.release
+        }
         release {
             minifyEnabled false
             if (ksPath) signingConfig signingConfigs.release

@@ -9,7 +9,7 @@ async def main():
     await pg.goto(URL);await pg.wait_for_timeout(800)
     await pg.evaluate("BC16_splash.end()");await pg.wait_for_timeout(1100)
     await pg.evaluate("document.querySelector('[data-w=\"skip\"]')&&document.querySelector('[data-w=\"skip\"]').click()")
-    await pg.evaluate("document.querySelector('.gear[data-m=\"td1\"] [data-act=\"demo\"]').click()");await pg.wait_for_selector('#smartCard',timeout=300000)
+    await pg.evaluate("document.getElementById('demo').click()");await pg.wait_for_selector('#smartCard',timeout=300000)
     await pg.evaluate("document.querySelector('#smartCard .scX').click()");await pg.evaluate("goPage('pads')");await pg.wait_for_timeout(500)
     # record: start, play pads, stop
     await pg.evaluate("document.getElementById('gRec').click()")
@@ -25,6 +25,6 @@ async def main():
     await pg.evaluate("BC16_build.tapSrc(0);BC16_build.tapCust(0);BC16_build.tapSrc(1);BC16_build.tapCust(1);document.getElementById('bldName').value='Flint Test'")
     await pg.evaluate("BC16_build.save()");await pg.wait_for_timeout(2500)
     L=await pg.evaluate("BC16_lib.list().then(a=>a.map(x=>[x.kind,x.name,x.size]))");print('lib2',L)
-    await pg.evaluate("BC16_build.close();BC16_lib.open()");await pg.wait_for_timeout(500);await pg.screenshot(path='lib.png')
+    await pg.evaluate("BC16_build.close();BC16_lib.open()");await pg.wait_for_timeout(500);await pg.screenshot(path=out('lib.png'))
     print(errs);await b.close()
 asyncio.run(main())

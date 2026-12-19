@@ -19,10 +19,10 @@ async def main():
       await pg.goto(URL);await pg.wait_for_timeout(800)
       await pg.evaluate("BC16_splash.end()");await pg.wait_for_timeout(1300)
       await pg.evaluate("[...document.querySelectorAll('#welcome button')].find(b=>/LET ME IN/i.test(b.textContent))?.click()");await pg.wait_for_timeout(300)
-      await pg.evaluate("document.querySelector('.gear[data-m=\"td1\"] [data-act=\"demo\"]').click()");await pg.wait_for_selector('#smartCard',timeout=300000)
+      await pg.evaluate("document.getElementById('demo').click()");await pg.wait_for_selector('#smartCard',timeout=300000)
       await pg.evaluate("document.querySelector('#smartCard .scX').click()")
       pages=await pg.evaluate("Object.keys(OS.units)");print(n,'pages',pages)
-      for P in ['floor']+pages:
+      for P in pages:
         try:
           await pg.evaluate(f"goPage('{P}')");await pg.wait_for_timeout(450)
           r=await pg.evaluate(JS)

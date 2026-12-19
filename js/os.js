@@ -30,13 +30,17 @@ const I={
  lib:'<path d="M4 4v16M8 4v16M12 5l4 15M17 4h3v16h-3z"/>',
  proj:'<path d="M4 4h12l4 4v12H4z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
  guide:'<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/>'};
-const GROUPS=[
- {id:'home',l:'DECK',st:'01 SOURCE',pages:['start']},{id:'lib',l:'LIBRARY',pages:['factory','store']},
- {id:'chop',l:'CHOP',st:'02 SAMPLE',pages:['chop','slicer']},{id:'lab',l:'LAB',pages:['sounds','parts','groups']},
- {id:'kit',l:'KITS',st:'03 INSTRUMENTS',pages:['kit']},{id:'pads',l:'PADS',pages:['pads']},{id:'seq',l:'SEQ',pages:['sequence']},{id:'keys',l:'KEYS',pages:['tower','keys','live']},
- {id:'live',l:'LIVE',st:'04 PERFORM',pages:['launch','dj']},
- {id:'song',l:'SONG',st:'05 ARRANGE',pages:['build','song','arrange']},{id:'brain',l:'BRAIN',pages:['brain']},
- {id:'proj',l:'PROJECT',st:'06 FINISH',pages:['project']},{id:'guide',l:'GUIDE',pages:['guide']}];
+const GROUPS=[ /* the production pipeline: six stages of one process. Every machine page is a tool of one stage. */
+ {id:'home',l:'SOURCE',n:1,say:'Bring sound in',pages:['start','factory','store']},
+ {id:'chop',l:'PREPARE',n:2,say:'Cut, clean, stretch',pages:['chop','slicer','sounds','parts','groups']},
+ {id:'kit',l:'PADS',n:3,say:'Sounds onto pads',pages:['kit']},
+ {id:'pads',l:'MAKE',n:4,say:'Play and record',pages:['pads','sequence','brain','tower','keys','live','launch','dj']},
+ {id:'song',l:'ARRANGE',n:5,say:'Parts into a song',pages:['build','arrange']},
+ {id:'proj',l:'FINISH',n:6,say:'Mix and export',pages:['song','project']},
+ {id:'guide',l:'GUIDE',pages:['guide'],small:1}];
+const STAGES=GROUPS.filter(g=>g.n);
+/* actions that are not pages but belong to a stage's tools */
+const STAGE_ACTS={home:[['MY KITS & PACKS','Your saved kits and sound packs: add a folder or zip once, load a kit onto the pads.',()=>window.BC16_kits&&BC16_kits.open()]]};
 const UNITS={
  start:{g:'home',n:'TAPE DECK',m:'TD-1',c:'#29e3ff',c2:'#7a5cff',d:'Load a song. Tempo, key and every hit are found for you.'},
  chop:{g:'chop',n:'SAMPLER',m:'CS-1',c:'#29e3ff',c2:'#00ffa3',d:'Set how the song is cut. The PAD MATRIX plays the cuts in order.'},
@@ -56,12 +60,12 @@ const UNITS={
  parts:{g:'lab',n:'STEM SPLITTER',m:'SS-4',c:'#3d8bff',c2:'#b6ff3b',d:'Split a stretch into drums, bass, vocals and melody.'},
  groups:{g:'lab',n:'SOUND SORTER',m:'GS-1',c:'#3d8bff',c2:'#ff3df2',d:'Slices that sound alike, gathered into groups.'},
  brain:{g:'brain',n:'BEAT BRAIN',m:'BB-9',c:'#ff6ad5',c2:'#7a5cff',d:'Presets, variations, full songs and smart kits.'},
- factory:{g:'lib',n:'PACK FACTORY',m:'PF-1',c:'#00e5a0',c2:'#29e3ff',d:'AI-generated sample packs in any genre, saved to your own library.'},
+ factory:{g:'lib',n:'DRUM LAB',m:'DL-1',c:'#00e5a0',c2:'#29e3ff',d:'Drum patterns on this device, and your saved sound library.'},
  store:{g:'lib',n:'PACK STORE',m:'PS-3',c:'#00e5a0',c2:'#ffd23e',d:'Free starter packs, premium drops and memberships.'},
  project:{g:'proj',n:'PROJECT MANAGER',m:'PM-1',c:'#7dd3fc',c2:'#ffd23e',d:'Reopen projects, versions, project files with audio, duplicate.'},
  floor:{g:'floor',n:'STUDIO FLOOR',m:'BC-16',c:'#29e3ff',c2:'#ff3df2',d:'Every machine in its place. Tap one to walk up to it.'},
  guide:{g:'guide',n:'STUDIO MANUAL',m:'OS',c:'#5effc8',c2:'#29e3ff',d:'Lessons, the button book and a demo that plays itself.'}};
-const WITH_DECK=new Set(['chop','pads','sequence','launch','dj','sounds','build','kit','tower','keys','live','song','arrange']);
+const WITH_DECK=new Set(['start','chop','pads','sequence','launch','dj','sounds','build','kit','tower','keys','live','song','arrange']);
 
 /* ================= build the rack ================= */
 function plate(name,model,id,extra){return '<div class="plate"'+(id?' data-panel="'+id+'"':'')+'><i class="pled"></i><b class="pn">'+name+'</b><span class="pm">'+model+'</span>'+(extra||'')+'<span class="vent"></span><span class="zm"><button class="zb" data-z="-1" title="Zoom out" aria-label="Zoom out">−</button><button class="zb" data-z="0" title="Fill the stage with this unit" aria-label="Focus this unit">⤢</button><button class="zb" data-z="1" title="Zoom in" aria-label="Zoom in">+</button></span></div>'}
@@ -70,7 +74,7 @@ function build(){
  const dev=$('device'),top=$('hwTop');
  /* rail */
  const rail=el('nav',{id:'rail','aria-label':'Studio units'});
- rail.innerHTML='<div class="brand" aria-hidden="true"><b>BC</b><span>16</span></div>'+GROUPS.map((g,i)=>(g.st?'<span class="rst">'+g.st+'</span>':'')+'<button class="rb" data-grp="'+g.id+'" data-help="rail-'+g.id+'" title="'+g.l+(i<10?' (Alt+'+((i+1)%10)+')':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+I[g.id]+'</svg><span>'+g.l+'</span><i class="rled"></i></button>').join('')+'<div class="rsp"></div><button class="rb sm" id="osCoach" data-help="osCoach" title="Coach on/off"><b>☰</b><span>COACH</span><i class="rled"></i></button><button class="rb sm" id="osExplain" data-help="osExplain" title="Explain mode (?)"><b>?</b><span>EXPLAIN</span><i class="rled"></i></button>';
+ rail.innerHTML='<div class="brand" aria-hidden="true"><b>BC</b><span>16</span></div><button class="rb pauto" id="pAuto" data-help="pAuto" title="Run the whole pipeline for me"><b>⚡</b><span>AUTO</span><i class="rled"></i></button>'+GROUPS.map((g,i)=>'<button class="rb'+(g.n?' pst':' sm')+'" data-grp="'+g.id+'" data-help="rail-'+g.id+'" title="'+g.l+(g.say?': '+g.say:'')+(i<10?' (Alt+'+((i+1)%10)+')':'')+'">'+(g.n?'<em class="pn">'+g.n+'</em>':'')+'<svg viewBox="0 0 24 24" aria-hidden="true">'+I[g.id]+'</svg><span>'+g.l+'</span><i class="rled"></i></button>').join('')+'<div class="rsp"></div><button class="rb sm" id="osCoach" data-help="osCoach" title="Coach on/off"><b>☰</b><span>COACH</span><i class="rled"></i></button><button class="rb sm" id="osExplain" data-help="osExplain" title="Explain mode (?)"><b>?</b><span>EXPLAIN</span><i class="rled"></i></button>';
  dev.prepend(rail);
  rail.addEventListener('click',e=>{const b=e.target.closest('.rb[data-grp]');if(!b)return;const g=GROUPS.find(x=>x.id===b.dataset.grp);const last=LSg('bc16:last:'+g.id,g.pages[0]);go(g.pages.includes(last)?last:g.pages[0])});
  /* meter bridge */
@@ -129,18 +133,18 @@ function applyZoom(u){const z=LSg(zoomKey(u),1),b=u.querySelector(':scope > :not
 
 /* ================= pages ================= */
 let curP='start',hist=[];
-function page(p,prev){curP=p;const U=UNITS[p]||UNITS.start;const g=GROUPS.find(x=>x.pages.includes(p))||{id:'floor',pages:['floor']};
+function page(p,prev){if(p==='floor'){const st=STAGES.find(g=>g.id===LSg('bc16:stage','home'))||STAGES[0];p=LSg('bc16:last:'+st.id,st.pages[0]);if(!UNITS[p])p=st.pages[0];setTimeout(()=>go(p),0);return}curP=p;const U=UNITS[p]||UNITS.start;const g=GROUPS.find(x=>x.pages.includes(p))||{id:'floor',pages:['floor']};
  if(prev&&prev!==p)leave(prev,p);if(p!=='kit')pickFrom=null;if(prev&&prev!==p&&!backing){hist.push(prev);if(hist.length>30)hist.shift()}backing=false;
- LSs('bc16:last:'+g.id,p);
+ LSs('bc16:last:'+g.id,p);if(g.n)LSs('bc16:stage',g.id);
  const B=document.body;B.dataset.pg=p;B.dataset.grp=g.id;B.style.setProperty('--acc',U.c);B.style.setProperty('--acc2',U.c2);B.classList.toggle('deck',WITH_DECK.has(p));
  $$('#rail .rb[data-grp]').forEach(b=>b.classList.toggle('on',b.dataset.grp===g.id));{const h=$('osHome');if(h)h.classList.toggle('on',p==='floor')}
  $('unitName').textContent=U.n;$('unitModel').textContent=U.m;$('unitDesc').textContent=U.d;
- const tabs=$('subTabs');tabs.textContent='';if(g.pages.length>1)g.pages.forEach(q=>{const b=el('button',{class:'stab'+(q===p?' on':''),role:'tab'},'<i></i>'+UNITS[q].n);b.onclick=()=>go(q);tabs.append(b)});
+ const tabs=$('subTabs');tabs.textContent='';if(g.pages.length>1){const tb=el('button',{class:'stab ptools',id:'pTools','aria-haspopup':'true','aria-expanded':'false'},'<i></i>'+(g.l||'')+' TOOLS ▾');const mn=el('div',{class:'ptmenu',id:'pToolsMenu',role:'menu'});mn.hidden=true;g.pages.forEach(q=>{const b=el('button',{class:'ptitem'+(q===p?' on':''),role:'menuitem'},'<b>'+UNITS[q].n+'</b><small>'+UNITS[q].d+'</small>');b.onclick=()=>{mn.hidden=true;go(q)};mn.append(b)});(STAGE_ACTS[g.id]||[]).forEach(([l,d,f])=>{const b=el('button',{class:'ptitem act',role:'menuitem'},'<b>'+l+'</b><small>'+d+'</small>');b.onclick=()=>{mn.hidden=true;f()};mn.append(b)});tb.onclick=e=>{e.stopPropagation();mn.hidden=!mn.hidden;tb.setAttribute('aria-expanded',String(!mn.hidden))};tabs.append(tb,mn)}
  const sp=$('screenWrap').querySelector('.plate');sp.querySelector('.pn').textContent=U.n;sp.querySelector('.pm').textContent=U.m;
  $$('#stage .unit').forEach(u=>{u.classList.remove('focus');applyZoom(u)});$('stage').classList.remove('focusing');$('focusExit').hidden=true;
  if((p==='sequence'||p==='launch'||p==='build')&&ready()&&API().song().follow&&!API().playing())API().followCur();if(p==='kit'){kitRender();if(window.BC16_PACK&&$('kfGen')&&BC16_PACK.g&&$('kfGen').querySelector('option[value="'+BC16_PACK.g+'"]'))$('kfGen').value=BC16_PACK.g;genWhy()}if(p==='build')buildRender();if(p==='factory')pfRender();if(p==='store')storeRender();if(p==='slicer')slicerRender();if(p==='project')projRender();if(p==='start')resumeOffer();if(p==='tower')towerRender();if(p==='launch')launchRender();if(p==='guide')guideRender();
- {const fi=FLOW.findIndex(f=>f[0]===p),nx=FLOW[fi+1],sn=$('subNext');sn.hidden=fi<0||!nx;if(nx){sn.innerHTML='<small>STEP '+(fi+1)+' OF '+FLOW.length+'</small> NEXT: '+UNITS[nx[0]].n+' ▶';sn.onclick=()=>go(nx[0])}}
- $('osBack').disabled=!hist.length;const pb=hist[hist.length-1];$('subBack').hidden=!pb;if(pb)$('subBack').querySelector('span').textContent=(UNITS[pb]||{n:'BACK'}).n;
+ {const fi=FLOW.findIndex(f=>f[0]===p),nx=FLOW[fi+1],sn=$('subNext');sn.hidden=fi<0||!nx;if(nx){sn.innerHTML='<small>STEP '+(fi+1)+' OF '+FLOW.length+'</small> NEXT: '+nx[1].split(':')[0]+' ▶';sn.onclick=()=>go(nx[0])}}
+ $('osBack').disabled=!hist.length;const pb=hist[hist.length-1];$('subBack').hidden=!pb||pb==='floor';if(pb)$('subBack').querySelector('span').textContent=(UNITS[pb]||{n:'BACK'}).n;
  if(coach&&coach.mode==='tour')setTimeout(coachPlace,80);CO.last=null;CO.sig='';coachRender()}
 let backing=false;
 function back(){const p=hist.pop();if(!p){say('Nothing to go back to yet.');return}backing=true;go(p)}
@@ -174,10 +178,10 @@ const KF={bank:0,armed:0,page:0,per:16,filt:'all',list:null,key:''};
 function buildKit(){const u=el('section',{id:'osKit',class:'unit'});
  u.innerHTML='<div class="kfwrap"><div class="kfrack" id="kfRack">'+plate('KIT RACK','KR-16','kfRack')+
  '<div class="kfbody"><div class="kfbanks" id="kfBanks" data-help="kfBanks"></div><div class="kfslots" id="kfSlots" data-help="kfSlots"></div>'+
- '<div class="kfgenre" data-help="kfGenre"><span class="hwl">GENRE KIT</span><div class="kfsrow"><select id="kfGen" aria-label="Genre"></select><button class="hwb np" id="kfGo"><i class="led"></i>BUILD GENRE KIT</button></div><div class="kfsrow"><label class="sbchk"><input type="checkbox" id="kfL2" checked> 2-bar loops</label><label class="sbchk"><input type="checkbox" id="kfL1" checked> 1-bar loops</label><label class="sbchk"><input type="checkbox" id="kfDr" checked> drum kit</label></div><small id="kfGenWhy"></small></div>'+
+ '<div class="kfgenre" data-help="kfImp"><span class="hwl">KITS FROM ZIP</span><div class="kfsrow"><button class="hwb np" id="kfImp"><i class="led"></i>IMPORT KIT (ZIP / FOLDER)</button></div></div><div class="kfgenre" data-help="kfGenre"><span class="hwl">GENRE KIT</span><div class="kfsrow"><select id="kfGen" aria-label="Genre"></select><button class="hwb np" id="kfGo"><i class="led"></i>BUILD GENRE KIT</button></div><div class="kfsrow"><label class="sbchk"><input type="checkbox" id="kfL2" checked> 2-bar loops</label><label class="sbchk"><input type="checkbox" id="kfL1" checked> 1-bar loops</label><label class="sbchk"><input type="checkbox" id="kfDr" checked> drum kit</label></div><small id="kfGenWhy"></small></div>'+
  '<div class="kfauto" data-help="kfAuto"><span class="hwl">AUTO-FILL</span><div class="kfsrow"><select id="kfHow"><option value="roles">MPC drum layout (kick, snare, hats, percs, tones)</option><option value="best">Best cuts, highest score first</option><option value="order">Cuts in order from this library page</option><option value="tonal">Best tonal stabs (for melodies)</option><option value="loops">Loops (2 beats and longer)</option></select><label class="sbchk"><input type="checkbox" id="kfRep"> replace</label><button class="hwb np" id="kfFill"><i class="led"></i>FILL</button></div><label class="sbchk"><input type="checkbox" id="kfRoles" checked> show MPC roles on empty slots</label></div><div class="kfsug" id="kfSug" data-help="kfSug"></div>'+
  '<div class="kfact"><button class="hwb np" id="kfDone" hidden><i class="led"></i>◀ DONE, BACK TO PADS</button><button class="hwb" id="kfClr" data-help="kfClr"><i class="led"></i>CLEAR SLOT</button><button class="hwb" id="kfClrB" data-help="kfClrB"><i class="led"></i>CLEAR BANK</button><button class="hwb" id="kfPads" data-help="kfPads"><i class="led"></i>PLAY ON PADS ▶</button></div>'+
- '<div class="kfsave" data-help="kfSave"><span class="hwl">MY KITS</span><div class="kfsrow"><input id="kfName" placeholder="Kit name, e.g. Flint knock" maxlength="32"><button class="hwb" id="kfSv"><i class="led"></i>SAVE KIT</button></div><div id="kfList"></div></div></div></div>'+
+ '<div class="kfsave" data-help="kfSave"><span class="hwl">MY KITS</span><div class="kfsrow"><input id="kfName" placeholder="Kit name, e.g. Hard knock" maxlength="32"><button class="hwb" id="kfSv"><i class="led"></i>SAVE KIT</button></div><div id="kfList"></div></div></div></div>'+
  '<div class="kflib" id="kfLib">'+plate('CUT LIBRARY','CL-640','kfLib')+
  '<div class="kfbody"><div class="kfnav"><button class="hwb sq" id="kfFirst" title="First page"><i class="led"></i>⏮</button><button class="hwb sq" id="kfPrev" data-help="kfPrev" title="Previous page (PgUp)"><i class="led"></i>◀</button><div class="kflcd" id="kfLcd" data-help="kfLcd"><b></b><span></span></div><button class="hwb sq" id="kfNext" data-help="kfPrev" title="Next page (PgDn)"><i class="led"></i>▶</button><button class="hwb sq" id="kfLast" title="Last page"><i class="led"></i>⏭</button><select id="kfPer" title="Cuts per page" data-help="kfPer"><option value="16">16 / page</option><option value="32">32 / page</option><option value="64">64 / page</option></select></div>'+
  '<div class="kffilt" id="kfFilt" data-help="kfFilt"></div><div class="kfput"><button class="hwb" id="kfPut" type="button" disabled><i class="led"></i>PUT ON PAD</button></div><div class="kfcuts" id="kfCuts" data-help="kfCuts"></div><p class="kfhint" id="kfHint">Tap a slot to light it. Tap a cut to hear it. Press PUT ON PAD to place it.</p></div></div></div>';
@@ -252,7 +256,7 @@ const TW={tiers:[{oct:2,i:0,vol:.9,hold:false,mute:false,stack:false},{oct:3,i:1
 const ZROW='zsxdcvgbhnjm,l.;/',QROW='q2w3er5t6y7ui9o0p';
 function buildTower(){const u=el('section',{id:'osTower',class:'unit'});
  u.innerHTML=plate('KEY TOWER','KT-3','osTower','<span class="pchip ro" id="twKey" data-help="twKey">KEY —</span>')+
- '<div class="twtop"><button class="hwb" id="twLock" data-help="twLock"><i class="led"></i>SCALE LOCK</button><button class="hwb" id="twLab" data-help="twLab"><i class="led"></i>KEY LABELS</button><span class="twmidi" id="twMidi" data-help="twMidi">MIDI: not connected</span><span class="twrec" data-help="twRec">Press <b>REC</b> then <b>PLAY</b> in the transport bar to record the keys into the pattern.</span></div>'+
+ '<div class="twtop"><button class="hwb" id="twLock" data-help="twLock"><i class="led"></i>SCALE LOCK</button><button class="hwb" id="twFull" data-help="twFull"><i class="led"></i>FULL SCREEN KEYS</button><button class="hwb" id="twLab" data-help="twLab"><i class="led"></i>KEY LABELS</button><span class="twmidi" id="twMidi" data-help="twMidi">MIDI: not connected</span><span class="twrec" data-help="twRec">Press <b>REC</b> then <b>PLAY</b> in the transport bar to record the keys into the pattern.</span></div>'+
  '<div class="tiers" id="twTiers"></div>';
  return u}
 function towerList(){const A=API();const key=A.nSlices()+'|'+fnameSafe()+'|'+BL.split('').map((_,b)=>A.kit(b).filter(Boolean).length).join(',');if(TW.key===key)return TW.list;
@@ -278,6 +282,7 @@ function towerRender(){const box=$('twTiers');if(!ready()){box.innerHTML='<p cla
 function towerWire(){const box=$('twTiers');
  $('twLock').onclick=()=>{TW.lock=!TW.lock;towerRender();say(TW.lock?'Scale lock on: only notes in the song’s key light up and play.':'Scale lock off: every key plays.')};
  $('twLab').onclick=()=>{TW.labels=!TW.labels;towerRender()};
+ $('twFull').onclick=()=>{if(!need())return;if(!(window.BC16_keys&&BC16_keys.open()))say('Load a song first: its sounds fill the keyboard.')};
  box.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;const ti=+b.closest('.tier').dataset.t,T=TW.tiers[ti],a=b.dataset.a,L=TW.list;
   if(a==='s-'||a==='s+'){T.i=(T.i+(a==='s+'?1:-1)+L.length)%L.length;API().hear(L[T.i].src);say('Tier '+(ti+1)+' plays '+L[T.i].name+'.')}
   else if(a==='o-'||a==='o+')T.oct=Math.max(0,Math.min(7,T.oct+(a==='o+'?1:-1)));
@@ -334,7 +339,7 @@ function buildBuilder(){const u=el('section',{id:'osBuild',class:'unit'});
  '<div class="sbctl"><button class="hwb sq" id="sbPrev" data-help="sbPrev" title="Previous part"><i class="led"></i>◀</button><button class="hwb" id="sbLoop" data-help="sbLoop"><i class="led"></i>⟲ LOOP THIS PART</button><button class="hwb" id="sbRec" data-help="psRec"><i class="led"></i>● REC</button><button class="hwb np big" id="sbNext" data-help="osNext"><i class="led"></i>NEXT PART ▶</button><button class="hwb sq" id="sbFwd" data-help="sbPrev" title="Next part in the song"><i class="led"></i>▶</button></div></div>'+
  '<div class="sbrow" data-help="sbCarry"><span class="hwl">NEXT PART STARTS WITH</span><div class="seg" id="sbCarry"><button data-c="all">THE WHOLE LOOP</button><button data-c="on">ONLY CHANNELS THAT ARE ON</button><button data-c="none">NOTHING (BLANK)</button></div><label class="sbchk" data-help="sbFollow"><input type="checkbox" id="sbFollow"> Pads follow the part (each part brings back the bank it was made with)</label></div>'+
  '<div class="sbchan" data-help="sbChan"><div class="sbh"><span class="hwl">CHANNELS IN THIS PART</span><span class="sbbars">LENGTH <select id="sbBars"><option value="1">1 bar</option><option value="2">2 bars</option><option value="4">4 bars</option><option value="8">8 bars</option></select></span><button class="chip" id="sbAllOn">ALL ON</button><button class="chip" id="sbAllOff">ALL OFF</button><button class="chip" id="sbPads">SET PADS = CURRENT BANK</button></div><div class="chans" id="sbChans"></div></div>'+
- '<div class="sbtpl" id="sbTplRow" data-help="sbTpl"><span class="hwl">SONG STRUCTURE</span><div class="kfsrow"><select id="sbTpl"><option value="classic">Classic: intro · verse · hook · verse · hook · bridge · hook · outro</option><option value="trap">Trap: intro · hook · verse · hook · verse · hook · outro</option><option value="flip">Chop flip: intro · verse · verse · hook · verse · hook · outro</option><option value="short">Short: intro · verse · hook · outro</option></select><select id="sbSrc" title="Which sounds Beat Brain writes with"><option value="all">Sounds: all kit banks</option>'+'ABCDEFGH'.split('').map((L,i)=>'<option value="'+i+'">Sounds: kit bank '+L+'</option>').join('')+'</select><label class="sbchk"><input type="checkbox" id="sbWrite" checked> write the parts from my sounds</label><button class="hwb np" id="sbLay"><i class="led"></i>LAY IT OUT</button></div></div>'+
+ '<div class="sbtpl" id="sbTplRow" data-help="sbTpl"><span class="hwl">SONG STRUCTURE</span><div class="kfsrow"><select id="sbType" aria-label="Song type" data-help="sbType"></select><div id="sbUse" class="sbuse" role="status"></div></div><div class="kfsrow"><select id="sbTpl"><option value="classic">Classic: intro · verse · hook · verse · hook · bridge · hook · outro</option><option value="trap">Trap: intro · hook · verse · hook · verse · hook · outro</option><option value="flip">Chop flip: intro · verse · verse · hook · verse · hook · outro</option><option value="short">Short: intro · verse · hook · outro</option></select><select id="sbSrc" title="Which sounds Beat Brain writes with"><option value="all">Sounds: all kit banks</option>'+'ABCDEFGH'.split('').map((L,i)=>'<option value="'+i+'">Sounds: kit bank '+L+'</option>').join('')+'</select><label class="sbchk"><input type="checkbox" id="sbWrite" checked> write the parts from my sounds</label><button class="hwb np" id="sbLay"><i class="led"></i>LAY IT OUT</button></div></div>'+
  '<div class="sbsong" data-help="sbSong"><div class="sbh"><span class="hwl">THE SONG, PART BY PART</span><button class="chip" id="sbAdd">+ ADD CURRENT PATTERN</button><button class="chip" id="sbClear">CLEAR ORDER</button></div><div class="parts" id="sbParts"></div>'+
  '<div class="sbedit" id="sbEdit"><span id="sbSelT">Tap a part to select it.</span><button class="hwb sq" data-e="l" title="Move earlier"><i class="led"></i>◀</button><button class="hwb sq" data-e="r" title="Move later"><i class="led"></i>▶</button><button class="hwb" data-e="d"><i class="led"></i>⧉ REPEAT</button><button class="hwb" data-e="x"><i class="led"></i>✕ REMOVE</button><button class="hwb" data-e="lp"><i class="led"></i>⟲ LOOP IT</button><button class="hwb" data-e="pf"><i class="led"></i>▶ PLAY FROM HERE</button></div>'+
  '<div class="sbsmart" id="sbSmart" data-help="sbSmart"><span class="hwl">SMART EDIT · SELECTED PART</span><div class="kfsrow"><select id="sbSec">'+SECS.map(x=>'<option value="'+x+'">'+x.toUpperCase()+'</option>').join('')+'</select><button class="hwb np" data-x="write"><i class="led"></i>✎ WRITE AS THIS</button><button class="hwb" data-x="take"><i class="led"></i>⟳ NEW TAKE</button><button class="hwb" data-x="name"><i class="led"></i>LABEL ONLY</button></div><div class="kfsrow"><button class="hwb" data-x="drums"><i class="led"></i>DRUMS ONLY</button><button class="hwb" data-x="nodrums"><i class="led"></i>NO DRUMS</button><button class="hwb" data-x="allon"><i class="led"></i>ALL ON</button><button class="hwb" data-x="x2"><i class="led"></i>×2 LENGTH</button><button class="hwb" data-x="half"><i class="led"></i>½ LENGTH</button><button class="hwb" data-x="uniq" id="sbUniq"><i class="led"></i>MAKE IT ITS OWN</button></div><small id="sbShare"></small></div>'+
@@ -363,6 +368,12 @@ function builderWire(){
  $('sbEdit').onclick=e=>{const b=e.target.closest('[data-e]');if(!b||!need())return;const S=API().song(),i=SB.sel;if(i<0||i>=S.list.length){say('Tap a part in the song first.');return}const a=b.dataset.e;
   if(a==='l'||a==='r'){if(API().songMove(i,a==='l'?-1:1))SB.sel=i+(a==='l'?-1:1)}else if(a==='d'){API().songDup(i);SB.sel=i+1;say('Part '+(i+1)+' repeats: it now plays twice in a row.')}else if(a==='x'){API().songDel(i);SB.sel=Math.min(i,API().song().list.length-1);say('Removed part '+(i+1)+' from the order. The pattern itself is kept.')}
   else if(a==='lp'){API().loopPart(S.list[i]);say('Looping part '+(i+1)+' (P'+(S.list[i]+1)+'). Play over it, or fix it, then press ▶ PLAY THE SONG.')}else if(a==='pf'){API().playSong(i);say('Playing the song from part '+(i+1)+'.')}buildRender()};
+ const TYPE_TPL={soul:'flip',flint:'trap',trap:'trap',drill:'trap',boom:'classic',det:'classic',lofi:'short'};
+ const useRead=()=>{const u=$('sbUse');if(!u||!ready())return;const c=API().kitCounts($('sbSrc').value),n=(k,l)=>c[k]+' '+l;const miss=[];if(!c.kick)miss.push('kick');if(!c.snare)miss.push('snare');if(!c.hat)miss.push('hat');
+  u.textContent='Writes with: '+[n('kick','kick'),n('snare','snare'),n('hat','hat'),n('bass','bass'),n('keys','keys/chops'),n('loop','loop')].join(' · ')+(c.bass?'':' · no bass sound, a sub is added')+(miss.length?' · missing '+miss.join(', ')+': import or build a kit first':'')};
+ const fillType=()=>{const t=$('sbType');if(!t||t.options.length)return;t.innerHTML='<option value="">Song type: keep my settings</option>'+API().presets().map(p=>'<option value="'+p.id+'">Song type: '+p.name+'</option>').join('')};
+ fillType();$('sbType').onchange=e=>{const id=e.target.value;if(!id||!need())return;API().applyPresetId(id);if(TYPE_TPL[id])$('sbTpl').value=TYPE_TPL[id];$('sbSrc').value='all';useRead();say('Song type set: style, energy and swing follow it, and the structure is '+$('sbTpl').selectedOptions[0].textContent.split(':')[0]+'. Press LAY IT OUT.')};
+ $('sbSrc').addEventListener('change',useRead);addEventListener('bc16:kits',useRead);setInterval(()=>{if(document.body.dataset.pg==='build')useRead()},1500);
  $('sbLay').onclick=layOut;$('sbSmart').onclick=e=>{const b=e.target.closest('[data-x]');if(b)smartEdit(b.dataset.x)};
  $('sbSong').onclick=()=>{if(!need())return;if(!API().playSong(0)){say('The song has no parts yet. Loop a part and press NEXT PART, or + ADD CURRENT PATTERN.');return}say('Playing the whole song from the top.')};
  $('sbStop').onclick=()=>$('psStop').click();
@@ -398,13 +409,16 @@ function buildSync(){if(!$('osBuild'))return;if(!ready()){$('sbParts').innerHTML
  {const sp=SB.sel>=0&&SB.sel<S.list.length?S.list[SB.sel]:-1,uses=sp<0?0:S.list.filter(x=>x===sp).length;$('sbSmart').classList.toggle('dim',sp<0);if(sp>=0&&pats[sp].name&&SECS.includes(pats[sp].name.toLowerCase()))$('sbSec').value=pats[sp].name.toLowerCase();$('sbShare').textContent=sp<0?'Tap a part above to edit it.':uses>1?'P'+(sp+1)+' is used by '+uses+' parts: edits change all of them. MAKE IT ITS OWN gives this part its own copy.':'Edits change only this part.';$('sbUniq').disabled=uses<2}
  $('sbSelT').textContent=SB.sel>=0&&SB.sel<S.list.length?'Part '+(SB.sel+1)+' (P'+(S.list[SB.sel]+1)+') selected:':'Tap a part to select it.'}
 
-/* ================= PACK FACTORY: AI-generated sample libraries for every genre =================
-   Uses the music-generation API the person brings their own key for (sunoapi.org compatible).
-   A request makes 2 tracks. Jobs are polled (no callback server is needed), finished tracks go into a
-   library kept on this device (IndexedDB), and any track can be loaded, auto-chopped and turned into kits. */
-const PF={api:'https://apibox.erweima.ai',genres:new Set(LSg('bc16:pf:g',['detroit'])),types:new Set(LSg('bc16:pf:t',['flip'])),jobs:LSg('bc16:pf:jobs',[]),items:[],filt:'',busy:false};
+/* ================= DRUM LAB (was PACK FACTORY) =================
+   2.6.4-beta: the remote music-generation service (a sunoapi.org-compatible API that needed the person's
+   own key and spent their credits) is gone. Nothing here talks to a music API any more. The sound library
+   it filled stays: tracks already in IndexedDB still play, load, chop and pack. Local drum-pattern
+   generation (DRUM LAB) is the next step; until then the button below opens Beat Brain. */
+const PF={items:[]};
+/* clear what the old Pack Factory left on this device: the saved API key, its job list and choices */
+['bc16:pf:key','bc16:pf:jobs','bc16:pf:g','bc16:pf:t'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
 const GENRES=[
- ['detroit','Detroit / Flint','Detroit Flint street rap beat, fast bouncy hi-hats, eerie detuned piano, menacing minor keys, hard knocking drums'],
+ ['detroit','Bounce / street','Street rap beat, fast bouncy hi-hats, eerie detuned piano, menacing minor keys, hard knocking drums'],
  ['trap','Trap','modern trap, rolling hi-hats, booming 808s, dark synth bells, Atlanta'],
  ['drill','Drill','UK and NY drill, sliding 808 glides, triplet hi-hats, dark strings, choir'],
  ['boombap','Boom bap','90s boom bap hip hop, dusty swung drums, jazzy samples, vinyl crackle, MPC swing'],
@@ -438,15 +452,7 @@ const GENRES=[
  ['kpop','K-pop','K-pop production, punchy synths, bright hooks, layered'],
  ['bollywood','Bollywood / Desi','Bollywood and desi, sitar, tabla, strings, melodic'],
  ['arab','Middle Eastern','Middle Eastern, oud, darbuka, maqam scales, strings']];
-const PTYPES=[
- ['flip','SAMPLE FLIP','vintage record made for sampling and chopping, {g}, warm analog, dusty vinyl, memorable chord phrases, instrumental','vocals, singing, lyrics, rap'],
- ['loops','MELODIC LOOPS','instrumental melodic loops for producers, {g}, catchy repeating 4 bar phrases, clean mix, sample pack quality','vocals, singing, lyrics, rap, drums'],
- ['drums','DRUM BREAK','solo drum break, drums only, {g}, punchy kicks, crisp snares, hats, fills, sample pack quality','melody, bass, piano, guitar, vocals, singing'],
- ['808','808 & BASS','808 and bass lines only, {g}, deep sub bass, gliding 808 notes, sample pack quality','drums, melody, piano, vocals, singing'],
- ['keys','CHORDS & KEYS','chord progressions, piano and keys only, {g}, rich voicings, instrumental','drums, vocals, singing, bass'],
- ['atmos','ATMOSPHERE','atmospheric textures, pads, risers, transitions and FX, {g}, instrumental','drums, vocals, singing'],
- ['vocal','VOCAL CHOPS','wordless vocal chops, oohs, aahs, ad-libs and harmonies, {g}, made for chopping','rap verses, spoken word'],
- ['beat','FULL BEAT','full instrumental beat, {g}, intro, verse and hook sections, mixed for chopping','vocals, singing, lyrics, rap']];
+const PTYPES=[['flip','SAMPLE FLIP'],['loops','MELODIC LOOPS'],['drums','DRUM BREAK'],['808','808 & BASS'],['keys','CHORDS & KEYS'],['atmos','ATMOSPHERE'],['vocal','VOCAL CHOPS'],['beat','FULL BEAT']];
 /* --- device library (IndexedDB) --- */
 let IDB=null;
 function idb(){if(IDB)return IDB;IDB=new Promise((res,rej)=>{const r=indexedDB.open('bc16lib',1);r.onupgradeneeded=()=>{r.result.createObjectStore('items',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return IDB}
@@ -454,49 +460,17 @@ async function idbAll(){const d=await idb();return new Promise(res=>{const q=d.t
 async function idbPut(it){const d=await idb();return new Promise(res=>{const t=d.transaction('items','readwrite');t.objectStore('items').put(it);t.oncomplete=()=>res(true);t.onerror=()=>res(false)})}
 async function idbDel(id){const d=await idb();return new Promise(res=>{const t=d.transaction('items','readwrite');t.objectStore('items').delete(id);t.oncomplete=()=>res(true)})}
 function buildFactory(){const u=el('section',{id:'osFactory',class:'unit'});
- u.innerHTML='<div class="pfwrap"><div class="pforder" id="pfOrder">'+plate('PACK FACTORY','PF-1','pfOrder')+'<div class="kfbody">'+
- '<div class="pfkey" data-help="pfKey"><span class="hwl">API KEY</span><div class="kfsrow"><input id="pfKey" type="password" autocomplete="off" placeholder="Paste your music API key"><label class="sbchk"><input type="checkbox" id="pfRem"> remember on this device</label></div><small>Uses your own account (sunoapi.org-compatible). Each request makes 2 tracks and spends your credits. The key goes only to the music service. <a href="https://sunoapi.org/api-key" target="_blank" rel="noopener">Get a key</a></small></div>'+
- '<div data-help="pfGenres"><div class="sbh"><span class="hwl">GENRES</span><input id="pfGFind" placeholder="find a genre"><button class="chip" id="pfGNone">NONE</button></div><div class="pfchips" id="pfGenres"></div></div>'+
- '<div data-help="pfTypes"><div class="sbh"><span class="hwl">PACK TYPES</span></div><div class="pfchips" id="pfTypes"></div></div>'+
- '<div class="pfopts" data-help="pfOpts"><label>ENGINE <select id="pfModel"><option value="V6">V6 · best quality</option><option value="V6_MINI">V6 MINI · fastest</option><option value="V6_WILD">V6 WILD · boldest</option></select></label><label>LENGTH <select id="pfDur"><option value="30">30 s</option><option value="60" selected>1 min</option><option value="120">2 min</option><option value="180">3 min</option></select></label><label>VARIETY <select id="pfVar"><option value="0">exact</option><option value="1" selected>balanced</option><option value="2">high</option><option value="3">bold</option></select></label><label class="sbchk"><input type="checkbox" id="pfMatch" checked> match my song’s tempo and key</label><label class="pfwide">EXTRA WORDS <input id="pfExtra" maxlength="300" placeholder="e.g. eerie music box, minor key, 1970s"></label></div>'+
- '<div class="pfgo"><div id="pfSum">Pick at least one genre and one pack type.</div><button class="hwb np big" id="pfBuild" data-help="pfBuild"><i class="led"></i>BUILD LIBRARY ▶</button></div><div class="pfjobs" id="pfJobs" data-help="pfJobs"></div></div></div>'+
+ u.innerHTML='<div class="pfwrap"><div class="pforder" id="pfOrder">'+plate('DRUM LAB','DL-1','pfOrder')+'<div class="kfbody" id="dlBody" data-help="dlBody">'+
+ '<p class="dlnote">Drum patterns made on this device: no account, no key, no credits. The pattern generator is being built.</p>'+
+ '<p class="dlnote">Today, BEAT BRAIN writes drum patterns from the sounds on your pads. Load a song first.</p>'+
+ '<div class="pfgo"><button class="hwb np big" id="dlBrain" data-help="dlBrain"><i class="led"></i>OPEN BEAT BRAIN ▶</button></div></div></div>'+
  '<div class="pflib" id="pfLib">'+plate('SOUND LIBRARY','SL-∞','pfLib')+'<div class="kfbody"><div class="sbh"><input id="pfFind" placeholder="search the library: genre, type, title"><button class="chip" id="pfSaveAll" data-help="pfSaveAll">SAVE ALL OFFLINE</button><button class="chip" id="pfExport" data-help="pfExport">⬇ LIST</button></div><div class="pfitems" id="pfItems" data-help="pfItems"></div><audio id="pfAudio" preload="none"></audio></div></div></div>';
  return u}
 const gName=id=>(GENRES.find(g=>g[0]===id)||[0,id])[1],tName=id=>(PTYPES.find(t=>t[0]===id)||[0,id])[1];
-function pfKey(){return $('pfKey').value.trim()}
-function pfSave(){LSs('bc16:pf:g',[...PF.genres]);LSs('bc16:pf:t',[...PF.types]);LSs('bc16:pf:jobs',PF.jobs.filter(j=>j.state!=='done'&&j.state!=='failed'||Date.now()-(j.ts||0)<36e5))}
-function pfStyle(g,t){const G=GENRES.find(x=>x[0]===g),T=PTYPES.find(x=>x[0]===t);let s=T[2].replace('{g}',G[2]);
- if($('pfMatch').checked&&ready()){try{const bpm=Math.round(+$('bpm').value);const kt=window.DBC?DBC.keyText():'';if(bpm)s+=', '+bpm+' BPM';if(kt)s+=', in '+kt}catch(e){}}
- const ex=$('pfExtra').value.trim();if(ex)s+=', '+ex;return s.slice(0,990)}
-function pfRender(){
- const q=($('pfGFind').value||'').toLowerCase();
- $('pfGenres').innerHTML=GENRES.filter(g=>!q||g[1].toLowerCase().includes(q)).map(g=>'<button class="chip'+(PF.genres.has(g[0])?' on':'')+'" data-g="'+g[0]+'">'+g[1]+'</button>').join('');
- $('pfTypes').innerHTML=PTYPES.map(t=>'<button class="chip'+(PF.types.has(t[0])?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('');
- const n=PF.genres.size*PF.types.size;$('pfSum').textContent=n?n+' request'+(n>1?'s':'')+' → '+(n*2)+' tracks ('+[...PF.genres].map(gName).join(', ')+' × '+[...PF.types].map(tName).join(', ')+')':'Pick at least one genre and one pack type.';$('pfBuild').disabled=!n||PF.busy;
- pfJobsRender();pfItemsRender()}
-function pfJobsRender(){const J=PF.jobs.slice(-12).reverse();$('pfJobs').innerHTML=J.length?'<span class="hwl">ORDERS</span>'+J.map(j=>'<div class="job '+j.state+'"><i></i><b>'+gName(j.g)+' · '+tName(j.t)+'</b><span>'+({queued:'waiting to send',sent:'sent, composing…',text:'composing…',first:'first track ready, finishing…',done:'done: in the library',failed:'failed: '+(j.err||'')})[j.state]+'</span></div>').join(''):''}
+function pfRender(){pfItemsRender()}
+
 function pfItemsRender(){const q=($('pfFind').value||'').toLowerCase().trim();const L=PF.items.filter(it=>!q||(it.title+' '+gName(it.g)+' '+tName(it.t)+' '+(it.tags||'')).toLowerCase().includes(q)).sort((a,b)=>b.created-a.created);
  $('pfItems').innerHTML=L.length?L.map(it=>'<div class="pfi'+(it.blob?' off':'')+'" data-id="'+esc(it.id)+'">'+(it.img?'<img src="'+esc(it.img)+'" alt="" loading="lazy">':'<div class="pfimg"></div>')+'<div class="pft"><b>'+esc(it.title)+'</b><span>'+gName(it.g)+' · '+tName(it.t)+' · '+(it.dur?Math.round(it.dur)+' s':'')+'</span><em>'+(it.blob?'saved on this device':'online copy · the service keeps it about 14 days, press SAVE')+'</em></div><div class="pfb"><button data-a="play" title="Preview">▶</button><button data-a="load" class="p" title="Load into the machine, chop it and build kits">LOAD &amp; CHOP</button><button data-a="pack" title="Load, chop and save its kits as a pro pack">PRO PACK</button>'+(it.blob?'':'<button data-a="save">SAVE</button>')+'<button data-a="dl" title="Download">⬇</button><button data-a="del" title="Delete">✕</button></div></div>').join(''):'<p class="empty">'+(PF.items.length?'Nothing matches.':'Your library is empty. Pick genres and pack types on the left, then BUILD LIBRARY. Finished tracks land here and stay on this device.')+'</p>'}
-async function pfCall(path,opt){const k=pfKey();if(!k)throw new Error('Paste your API key first.');const r=await fetch(PF.api+path,{...opt,headers:{'Authorization':'Bearer '+k,'Content-Type':'application/json'}});let j=null;try{j=await r.json()}catch(e){}
- const code=j&&j.code!=null?j.code:r.status;if(code!==200){const M={400:'the request was not accepted',401:'the API key was refused',404:'the service address changed',405:'too many requests, wait a minute',413:'the description is too long',429:'not enough credits on your account',430:'too many requests, wait a minute',455:'the service is under maintenance',500:'the service had an error'};throw new Error((M[code]||'error '+code)+(j&&j.msg?' ('+j.msg+')':''))}return j}
-async function pfBuild(){if(!pfKey()){say('Paste your API key first (left column, top).');$('pfKey').focus();return}const n=PF.genres.size*PF.types.size;if(!n)return;
- if(!await ask('Send '+n+' request'+(n>1?'s':'')+'? That makes about '+(n*2)+' tracks and uses your credits.'))return;
- if($('pfRem').checked)LSs('bc16:pf:key',pfKey());PF.busy=true;pfRender();
- for(const g of PF.genres)for(const t of PF.types)PF.jobs.push({id:Math.random().toString(36).slice(2),g,t,state:'queued',t0:Date.now(),ts:Date.now(),style:pfStyle(g,t),model:$('pfModel').value,dur:+$('pfDur').value,variety:+$('pfVar').value,n:PF.items.filter(x=>x.g===g&&x.t===t).length+1});
- pfSave();pfJobsRender();await pfPump();PF.busy=false;pfRender()}
-async function pfPump(){for(const j of PF.jobs.filter(j=>j.state==='queued')){const T=PTYPES.find(x=>x[0]===j.t),voc=j.t==='vocal';
-  const body={customMode:true,instrumental:!voc,model:j.model,callBackUrl:'https://example.com/bc16-no-callback',title:(gName(j.g)+' '+tName(j.t)+' '+j.n).slice(0,80),style:j.style,negativeTags:T[3],duration:j.dur,variety:j.variety,styleWeight:.7};
-  if(voc)body.lyrics='[Vocal chops]\nooh, ooh\naah\nyeah, yeah\nhey\nooh, aah';
-  try{const r=await pfCall('/api/v1/generate',{method:'POST',body:JSON.stringify(body)});j.task=r.data&&(r.data.taskId||r.data.task_id);j.state=j.task?'sent':'failed';if(!j.task)j.err='no task id came back'}catch(e){j.state='failed';j.err=e.message;if(/key|credits/.test(e.message)){say('Stopped: '+e.message+'.');pfSave();pfJobsRender();return}}
-  pfSave();pfJobsRender();await sleep(1500)}pfPoll()}
-let pfT=null;
-function pfPoll(){clearTimeout(pfT);const live=PF.jobs.filter(j=>j.task&&['sent','text','first'].includes(j.state));if(!live.length)return;pfT=setTimeout(async()=>{for(const j of live){try{const r=await pfCall('/api/v1/generate/record-info?taskId='+encodeURIComponent(j.task),{method:'GET'});const d=r.data||{},st=d.status||'';
-  const tr=((d.response&&(d.response.sunoData||d.response.data))||[]);
-  for(const a of tr){const url=a.audio_url||a.audioUrl||a.source_audio_url||a.sourceAudioUrl;if(!url)continue;const id=a.id||url;if(PF.items.some(x=>x.id===id))continue;
-   const it={id,g:j.g,t:j.t,title:a.title||(gName(j.g)+' '+tName(j.t)),tags:a.tags||'',dur:+a.duration||0,url,img:a.image_url||a.imageUrl||'',created:Date.now(),style:j.style};PF.items.push(it);await idbPut(it);pfOffline(it,true)}
-  if(st==='SUCCESS'){j.state='done'}else if(st==='FIRST_SUCCESS'){j.state='first'}else if(st==='TEXT_SUCCESS'){j.state='text'}else if(/FAIL|ERROR|EXCEPTION/.test(st)){j.state='failed';j.err=d.errorMessage||st.toLowerCase().replace(/_/g,' ')}
-  if(Date.now()-j.t0>20*60e3&&j.state!=='done'){j.state='failed';j.err='timed out'}}catch(e){if(/key/.test(e.message)){j.state='failed';j.err=e.message}}}
-  pfSave();pfJobsRender();pfItemsRender();pfPoll()},8000)}
 async function pfFetch(it){if(it.blob)return it.blob;const r=await fetch(it.url);if(!r.ok)throw new Error('download failed ('+r.status+')');return await r.blob()}
 async function pfOffline(it,quiet){try{const b=await pfFetch(it);it.blob=b;await idbPut(it);if(!quiet)say('Saved “'+it.title+'” on this device.');pfItemsRender();return true}catch(e){if(!quiet)say('Could not save “'+it.title+'” here: the file host blocks it. Press ⬇ to download it, then drop it on the machine.');return false}}
 async function pfLoad(it){window.BC16_PACK={g:it.g,t:it.t,title:it.title};say('Loading “'+it.title+'”…');try{const b=await pfFetch(it);const buf=await b.arrayBuffer();if(!it.blob){it.blob=b;idbPut(it)}load(buf,it.title.replace(/[^\w\- ]+/g,'').trim()||'generated');return true}catch(e){say('Could not load it directly: the file host blocks it. Press ⬇ to download it, then drop the file on the machine.');return false}}
@@ -504,13 +478,7 @@ async function pfPack(it){if(!(await pfLoad(it)))return;say('Loading, chopping a
  while(n<600){await sleep(500);n++;try{if(fname===nm&&ready()&&API().kit(0).some(Boolean))break}catch(e){}}if(n>=600){say('The track loaded; build kits from KIT FORGE.');return}await sleep(1500);
  const r=await genreKit(it.g,{t:it.t,force:true,title:tName(it.t)});
  say('Pro pack ready from “'+it.title+'”: '+(r&&r.loops?r.loops+' exact 1- and 2-bar loops':'no clean loops')+(r&&r.drums?' and a '+r.drums+'-pad '+gName(it.g)+' drum kit':'')+', saved under MY KITS in KIT FORGE.');go('kit')}
-function factoryWire(){const k=LSg('bc16:pf:key','');if(k){$('pfKey').value=k;$('pfRem').checked=true}
- $('pfRem').onchange=e=>{if(e.target.checked){if(pfKey())LSs('bc16:pf:key',pfKey())}else localStorage.removeItem('bc16:pf:key')};
- $('pfKey').onchange=()=>{if($('pfRem').checked)LSs('bc16:pf:key',pfKey())};
- $('pfGenres').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;PF.genres.has(g)?PF.genres.delete(g):PF.genres.add(g);pfSave();pfRender()};
- $('pfTypes').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;PF.types.has(t)?PF.types.delete(t):PF.types.add(t);pfSave();pfRender()};
- $('pfGFind').oninput=pfRender;$('pfGNone').onclick=()=>{PF.genres.clear();pfSave();pfRender()};$('pfFind').oninput=pfItemsRender;
- $('pfBuild').onclick=pfBuild;
+function factoryWire(){$('dlBrain').onclick=()=>go('brain');$('pfFind').oninput=pfItemsRender;
  $('pfSaveAll').onclick=async()=>{let ok=0,bad=0;for(const it of PF.items.filter(x=>!x.blob)){(await pfOffline(it,true))?ok++:bad++}say(ok+' saved on this device'+(bad?', '+bad+' could not be saved here (download them with ⬇)':'')+'.');pfItemsRender()};
  $('pfExport').onclick=()=>{const data=JSON.stringify(PF.items.map(({blob,...x})=>x),null,1);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='bc16-library.json';a.click()};
  $('pfItems').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const it=PF.items.find(x=>x.id===b.closest('.pfi').dataset.id);if(!it)return;const a=b.dataset.a,au=$('pfAudio');
@@ -519,8 +487,7 @@ function factoryWire(){const k=LSg('bc16:pf:key','');if(k){$('pfKey').value=k;$(
   else if(a==='dl'){const x=document.createElement('a');if(it.blob){x.href=URL.createObjectURL(it.blob);x.download=it.title+'.mp3'}else{x.href=it.url;x.target='_blank';x.rel='noopener'}x.click()}
   else if(a==='del'){if(!await ask('Delete “'+it.title+'” from the library?'))return;PF.items=PF.items.filter(x=>x!==it);await idbDel(it.id);pfItemsRender()}};
  idbAll().then(L=>{PF.items=L;pfItemsRender()}).catch(()=>{});
- if(PF.jobs.some(j=>['sent','text','first'].includes(j.state))&&LSg('bc16:pf:key',''))pfPoll();
- const qd=PF.jobs.filter(j=>j.state==='queued');if(qd.length)qd.forEach(j=>{j.state='failed';j.err='not sent (page closed)'})}
+}
 
 /* ================= PACK STORE: free starter packs, premium drops, memberships =================
    Pricing follows the classic ladder: a generous free tier (reciprocity), one highlighted middle plan
@@ -528,7 +495,7 @@ function factoryWire(){const k=LSg('bc16:pf:key','');if(k){$('pfKey').value=k;$(
    charm prices, per-pack maths and an annual option worth two free months. No fake timers, counters or reviews.
    Checkout and license checks go through the owner's own Lemon Squeezy or Gumroad links (owner setup). */
 const PLANS=[
- {id:'free',n:'STARTER',m:0,y:0,tag:'Free forever',f:['Every BC-16 unit and tool','3 starter packs made from the demo beat','Pack Factory with your own API key','Save kits, songs and setups on your device']},
+ {id:'free',n:'STARTER',m:0,y:0,tag:'Free forever',f:['Every BC-16 unit and tool','3 starter packs made from the demo beat','Drum Lab: drum patterns on this device','Save kits, songs and setups on your device']},
  {id:'pro',n:'PRO',m:9.99,y:99,tag:'Most popular',hl:1,f:['Everything in Starter','10 premium packs a month','The full premium catalog to browse','Royalty-free for your releases','Keep every pack you download, even if you cancel']},
  {id:'studio',n:'STUDIO',m:24.99,y:249,tag:'For heavy producers',f:['Everything in PRO','Unlimited premium packs','Studio-only drops and stem packs','New drops before everyone else','Priority requests for genres and styles']}];
 const SINGLE=14.99,RANK={free:0,pro:1,studio:2};
@@ -555,7 +522,7 @@ function storeRender(){const y=!!ST.yearly,mine=myPlan();
   return'<div class="plan'+(p.hl?' hl':'')+(mine===p.id?' mine':'')+'"><small>'+p.tag+'</small><b>'+p.n+'</b><div class="pr">'+(p.m?'<em>'+money(y?+(p.y/12).toFixed(2):p.m)+'</em><span>/ month'+(y?'<br>billed '+money(p.y)+' a year':'')+'</span>':'<em>$0</em><span>forever</span>')+'</div>'+(per?'<div class="per">about $'+per.toFixed(2)+' a pack</div>':'')+(y&&p.m?'<div class="save">you save '+money(+(p.m*12-p.y).toFixed(2))+' a year</div>':'')+
   '<ul>'+p.f.map(f=>'<li>'+f+'</li>').join('')+'</ul><button class="hwb'+(p.hl?' np':'')+'" data-plan="'+p.id+'"><i class="led"></i>'+(mine===p.id?'YOUR PLAN':p.m?(RANK[mine]>RANK[p.id]?'INCLUDED':'GET '+p.n):'START FREE')+'</button></div>'}).join('');
  $('stBuy1').querySelector('i').nextSibling;$$('.stsingle s')[0].textContent='';
- $('stFree').innerHTML=[['A','DETROIT STARTER KIT','The smart drum kit from the demo beat: kicks, snares, hats, percs.'],['B','CHOP CHAINS STARTER','Slices that link into phrases, ready to flip.'],['C','LOOP STARTER','Seamless 1, 2 and 4 bar loops from the demo.']].map(([b,t,d])=>'<div class="spk free"><b>'+t+'</b><span>'+d+'</span><em>FREE</em><button class="hwb" data-free="'+b+'" data-n="'+t+'"><i class="led"></i>GET IT</button></div>').join('');
+ $('stFree').innerHTML=[['A','STARTER DRUM KIT','The smart drum kit from the demo beat: kicks, snares, hats, percs.'],['B','CHOP CHAINS STARTER','Slices that link into phrases, ready to flip.'],['C','LOOP STARTER','Seamless 1, 2 and 4 bar loops from the demo.']].map(([b,t,d])=>'<div class="spk free"><b>'+t+'</b><span>'+d+'</span><em>FREE</em><button class="hwb" data-free="'+b+'" data-n="'+t+'"><i class="led"></i>GET IT</button></div>').join('');
  const C=ST.cat;$('stCat').innerHTML=C.length?C.map((c,i)=>{const ok=RANK[mine]>=RANK[c.tier||'pro'];return'<div class="spk'+(ok?'':' lock')+'">'+(c.img?'<img src="'+esc(c.img)+'" alt="">':'')+'<b>'+esc(c.title)+'</b><span>'+esc([c.genre,c.type].filter(Boolean).join(' · '))+'</span><em>'+(c.tier==='studio'?'STUDIO':'PRO')+'</em><button class="hwb'+(ok?' np':'')+'" data-cat="'+i+'"><i class="led"></i>'+(ok?'LOAD &amp; CHOP':'🔒 UNLOCK')+'</button></div>'}).join(''):'<p class="empty">'+(ST.own.cat?'Loading the catalog…':'No premium packs have been published here yet.')+'</p>'}
 async function storeCatalog(){const u=ST.own.cat;if(!u){ST.cat=[];return}try{const r=await fetch(u,{cache:'no-cache'});const j=await r.json();ST.cat=(Array.isArray(j)?j:j.packs||[]).filter(x=>x&&x.url&&x.title);storeRender()}catch(e){ST.cat=[];say('The premium catalog could not be loaded.');storeRender()}}
 async function checkLicense(key){const O=ST.own;let ok=false,plan='pro',name='';
@@ -647,7 +614,7 @@ function autoFill(how,replace){if(!need())return;const A=API(),K=A.kit(KF.bank),
    Loops: exact 1-bar and 2-bar loops cut on the locked bar grid (studio.js genreLoops).
    Drums: a 16-pad layout per genre family, each slot filled with the best matching cut. */
 const PROF={
- trap:{n:'Trap / drill / Detroit',l2:6,l1:6,w:{lo:1.3,mi:.5,hi:1.1,reg:0,perc:.3},
+ trap:{n:'Trap / drill / bounce',l2:6,l1:6,w:{lo:1.3,mi:.5,hi:1.1,reg:0,perc:.3},
   drums:['KICK','808','SNARE','CLAP','HAT','HAT 2','OPEN HAT','PERC','KICK 2','808 2','RIM','PERC 2','STAB','STAB 2','FX','CRASH']},
  sample:{n:'Sample-based / soul / boom bap',l2:8,l1:4,w:{lo:.5,mi:1.4,hi:.4,reg:0,perc:0},
   drums:['KICK','SNARE','HAT','OPEN HAT','KICK 2','SNARE 2','RIM','PERC','CHORD','CHORD 2','CHORD 3','CHORD 4','STAB','STAB 2','BASS','FX']},
@@ -679,6 +646,7 @@ function genreDrums(names,bank){const A=API(),Rr=sliceIntel();if(!Rr)return 0;co
  const L=Rr.list.filter(o=>o.dup==null).map(o=>{const sl=A.slice(o.i);return Object.assign({},o,{midi:sl&&sl.midi})});
  names.forEach((nm,j)=>{const r=slotRule(nm);let c=L.filter(o=>!used.has(o.i)&&r.f(o)).sort((a,b)=>r.s(b)-r.s(a));if(!c.length)c=L.filter(o=>!used.has(o.i)&&o.kind===({KICK:'kick','808':'kick',SNARE:'snare',CLAP:'snare',RIM:'snare',HAT:'hat',SHAKER:'hat','OPEN HAT':'hat',CRASH:'hat',PERC:'hat'}[nm.replace(/ \d+$/,'')]||'tone')).sort((a,b)=>b.score-a.score);
   const o=c[0];if(o){used.add(o.i);B[j]=o.i}});
+ if(!B.some(x=>x!=null))return 0;/* found nothing: leave the bank as it is */
  let n=0;A.clearBank(bank);const RL={KICK:'kick','808':'bass',SNARE:'snare',CLAP:'snare',RIM:'snare',HAT:'hat',SHAKER:'hat','OPEN HAT':'open',CRASH:'open',PERC:'perc','LOG DRUM':'bass',BASS:'bass'};
  B.forEach((ci,j)=>{if(ci==null)return;const nm=names[j],base=nm.replace(/ \d+$/,'');if(A.put(ci,bank,j,{name:nm,role:RL[base],why:nm+' for this genre: the best-scoring '+base.toLowerCase()+' cut (slice #'+(ci+1)+')'}))n++});
  return n}
@@ -728,7 +696,7 @@ const GUIDE={
   build:{why:'This is how a chop song gets made: loop a part, play the next part over it, NEXT PART, until it is done. Or lay out a structure and let Beat Brain write the parts, then edit each one.',steps:[['Optional: SONG STRUCTURE → LAY IT OUT writes named parts for you.',()=>has(()=>A_().patMeta().some(p=>p.name))],['LOOP THIS PART.',()=>has(()=>A_().playing())],['Arm REC and play the part that goes over it.',()=>patHits()],['NEXT PART.',()=>has(()=>A_().song().list.length>=2)],['Turn channels on or off for the new part.',null],['PLAY THE SONG, then EXPORT.',null,'song']],tips:['The whole loop carries into each new part; drop channels for breakdowns.','Tap a part, then SMART EDIT: rewrite it as a hook, a new take, drums only… MAKE IT ITS OWN before changing a repeated part.','Double-tap a part to jump to it on the beat.']},
  song:{why:'Song order, exports and saved setups.',steps:[['Check the order of parts.',()=>has(()=>A_().song().list.length)],['Export WAV, MP3 or MIDI.',null],['SAVE your setup.',null]],tips:['TAKE REC (top bar) records a live performance as audio.']},
  launch:{why:'Perform: every pattern on one console.',steps:[['Tap a clip to play it.',()=>has(()=>A_().playing())],['Tap the next clip: it waits, then starts on time.',null],['Play pads and sweep FILTER on top.',null]],tips:['F1–F12 launch clips from the keyboard.']},
- factory:{why:'Make new sample packs with AI, in any genre, saved to your own library.',steps:[['Paste your API key.',()=>!!(($('pfKey')||{}).value)],['Pick genres and pack types.',null],['BUILD LIBRARY.',null],['PRO PACK any track to chop it into kits.',null]],tips:['Each request makes 2 tracks and uses your credits.','SAVE keeps the audio on this device (the service only keeps it ~14 days).']},
+ factory:{why:'Drum Lab and your sound library, all on this device.',steps:[['OPEN BEAT BRAIN to write drum patterns from your pads.',null],['PRO PACK any library track to chop it into kits.',null]],tips:['No account, key or credits are needed.']},
  store:{why:'Free starter packs and premium plans.',steps:[['Grab the free starter packs.',null],['Have a license key? Paste it under ALREADY A MEMBER.',null]],tips:[]},
  guide:{why:'Lessons, the full narrated course and the button book.',steps:[['Take the narrated course, or one lesson at a time.',null]],tips:['Hold any button for ½ second to hear what it does.']}};
 const NEXT={psRec:'Now press PLAY. After the count-in, play the pads or keys.',psPlay:'Playing. Press STOP when you are done, or NEXT PART to move on.',psStop:'Stopped. Press PLAY to hear it back, or UNDO if the take was not right.',osUndo:'Undone. Try again whenever you are ready.',osNext:'New part: play the next part over the loop, then NEXT PART again.',osPatDup:'You are on the copy now: change it to make the variation.',kfFill:'Change any slot: light it, then hold a better cut.',sbLoop:'Arm REC and play the part that goes over this loop.',hwLoad:'When the song loads, go to CHOP.',kfSv:'Saved. Tap it under MY KITS to load it into any bank.',osSave:'Saved. Your work also saves itself as you go.',hwErase:'ERASE is lit: press a pad to wipe only that sound.',hwMute:'PAD MUTE is lit: press pads to mute or unmute them.'};
@@ -789,7 +757,7 @@ function pdb(){if(PDB)return PDB;PDB=new Promise((res,rej)=>{const r=indexedDB.o
 async function ptx(store,mode,fn){const d=await pdb();return new Promise((res,rej)=>{const t=d.transaction(store,mode),st=t.objectStore(store);let out;const r=fn(st);if(r)r.onsuccess=()=>{out=r.result};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error)})}
 const songKey=n=>(n||'').replace(/\.[^.]+$/,'').replace(/[^\w\-]+/g,'_')||'beat';
 const PJ={savedVer:-1,lastAutoVer:-1,lastAutoAt:0,loading:false};
-function projWire(){const L=window.load;if(typeof L==='function'){window.load=async function(ab,name){const key=songKey(name);
+function projWire(){const L=window.load;if(typeof L==='function'){window.load=async function(ab,name){PJ.loads=(PJ.loads||0)+1;const key=songKey(name);
   if(!PJ.loading&&ab&&ab.byteLength<160e6){const bytes=ab.slice(0);ptx('songs','readwrite',st=>st.put({key,name,size:bytes.byteLength,bytes,added:Date.now(),opened:Date.now()})).catch(()=>{})}
   else if(PJ.loading){ptx('songs','readwrite',st=>st.get(key)).then(()=>{}).catch(()=>{})}
   LSs('bc16:lastSong',key);LSs('bc16:lastAt',Date.now());const r=await L.apply(this,arguments);PJ.savedVer=-1;return r}}
@@ -838,6 +806,9 @@ function projWire2(){
  $('pjDl').onclick=projFile;$('pjOpen').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)projOpen(f)};$('pjDup').onclick=projDup;
  $('osSave').onclick=async()=>{if(!need())return;API().save();await saveVersion('Saved '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),false);say('Saved: a version of '+fnameSafe()+' is kept under PROJECT. Your work also saves itself as you go.')}}
 /* resume card on the tape deck */
+/* reopen the last song at launch (the MPC calls this): its audio, pads, patterns and song come back as they were */
+async function resumeLast(){if(ready()||PJ.loading||PJ.loads)return false;const k=LSg('bc16:lastSong','');if(!k)return false;let rec;try{rec=await ptx('songs','readonly',st=>st.get(k))}catch(e){return false}if(!rec||ready()||PJ.loads)return false;/* gives way to any sound the user opened meanwhile */
+ PJ.quietUntil=Date.now()+60000;const c=$('resumeCard');if(c)c.remove();const ok=await openSong(k);return ok?rec.name:false}
 async function resumeOffer(){if(ready())return;const k=LSg('bc16:lastSong','');if(!k)return;let rec;try{rec=await ptx('songs','readonly',st=>st.get(k))}catch(e){return}if(!rec||ready())return;
  const d=$('drop');if(!d||$('resumeCard'))return;const c=el('div',{id:'resumeCard'},'<small>CARRY ON WHERE YOU LEFT OFF</small><b>'+esc(rec.name)+'</b><span>last worked on '+ago(LSg('bc16:lastAt',rec.opened||Date.now()))+'</span><button class="hwb np big" id="resumeGo"><i class="led"></i>▶ RESUME</button><button class="hwb" id="resumeAll"><i class="led"></i>ALL PROJECTS</button>');
  d.parentElement.insertBefore(c,d);$('resumeGo').onclick=()=>openSong(k).then(()=>c.remove());$('resumeAll').onclick=()=>go('project')}
@@ -870,7 +841,8 @@ const flipStyle=g=>FLIPSTY[g]||({club:'club',afro:'afro',band:'band',sample:'sam
    Tempo locked, cuts loop-tight, genre detected, genre drum kit in bank A, exact 1- and 2-bar loops in bank C.
    Lands on the drum machine in the KIT program, ready to play. Nothing plays until you touch a pad or PLAY.
    One strip of next moves; no menu to answer. */
-async function smartStart(){if(!ready()||Date.now()<(PJ.quietUntil||0))return;const touring=document.body.classList.contains('coach');
+let SMB=0;async function smartStart(){SMB=Date.now();try{return await smartStart0()}finally{SMB=0}}
+async function smartStart0(){if(!ready()||Date.now()<(PJ.quietUntil||0))return;const touring=document.body.classList.contains('coach');
  const A=API();let fn='';try{fn=fname}catch(e){}const pk=window.BC16_PACK,fromPack=pk&&(pk.title||'').replace(/[^\w\- ]+/g,'').trim().replace(/[^\w\-]+/g,'_')===fn;
  const q=genreGuess(),g=fromPack&&pk.g?pk.g:q.g;let r=null;const S=+$('bpm').value||120,PT=producerTempo(g,S);try{A.setFeel(PT.K);A.setTempo(PT.T)}catch(e){console.warn(e)}
  try{r=await genreKit(g,{banks:[2,0],save:false,quiet:true,t:fromPack?pk.t:null})}catch(e){console.warn(e)}
@@ -898,7 +870,9 @@ const isDrum=c=>DRUM.test(c.role||'')||DRUM.test(c.name||'');
 async function layOut(){if(!need())return;const T=TPL[$('sbTpl').value],write=$('sbWrite').checked,src=$('sbSrc').value,A=API();
  if(A.song().list.length&&!await ask('Replace the current song order with '+T.length+' parts ('+T.join(', ')+')? Your patterns are kept; UNDO brings the order back.','LAY IT OUT'))return;
  const meta=A.patMeta(),uniq=[...new Set(T)],map={},used=new Set();
- for(const sec of uniq){let i=meta.findIndex((m,k)=>m.name===sec.toUpperCase()&&!used.has(k));if(i<0||write&&false)i=meta.findIndex((m,k)=>!m.hits&&!m.name&&!used.has(k));if(i<0)i=meta.findIndex((m,k)=>!used.has(k));map[sec]=i;used.add(i)}
+ const live=uniq.map(sec=>meta.findIndex((m,k)=>m.name===sec.toUpperCase()&&m.hits)).filter(i=>i>=0);
+ let keep=false;if(write&&live.length&&!await ask('P'+live.map(i=>i+1).join(', P')+' already hold notes. Overwrite them? Choose KEEP to write the new parts into empty patterns instead.','OVERWRITE','KEEP'))keep=true;
+ for(const sec of uniq){let i=keep?-1:meta.findIndex((m,k)=>m.name===sec.toUpperCase()&&!used.has(k));if(i<0)i=meta.findIndex((m,k)=>!m.hits&&!m.name&&!used.has(k));if(i<0)i=meta.findIndex((m,k)=>!used.has(k));map[sec]=i;used.add(i)}
  let wrote=0;for(const sec of uniq){const pi=map[sec];if(write){const n=A.writePart(pi,sec,TAKE[pi]||0,src);if(n<0){say('No kit sounds to write with yet: fill a kit in KIT FORGE (or press AUTO-FILL), then lay it out again.');return}wrote++}else A.patName(pi,sec)}
  A.songSet(T.map(s=>map[s]));SB.sel=0;A.loopPart(T.map(s=>map[s])[0]);A.selPat(map[T[0]]);try{$('psStop').click()}catch(e){}buildRender();
  say(write?'Laid out '+T.length+' parts; Beat Brain wrote '+wrote+' sections from your sounds. Tap a part, then use SMART EDIT to change it: new take, drums only, rewrite as a hook…':'Laid out '+T.length+' parts with names. Loop each part and play it in.')}
@@ -933,17 +907,17 @@ function ask(text,ok,cancel){return new Promise(res=>{const d=el('div',{id:'askD
 /* ================= HELP: every control explains itself ================= */
 const H={
  /* rail */
- 'rail-home':['TAPE DECK','Where a session starts: load a song (or the demo beat) and see its tempo, key, slice count and bars.','Rail'],
- 'rail-chop':['SAMPLER','Sets how the song is cut. SHORTEST and LONGEST decide slice length; the PAD MATRIX plays the cuts in order (CHOP program).','Rail'],
- 'rail-kit':['KIT FORGE','Build your own kits by hand: light a slot on the left, find a cut on the right, hold it. Save kits by name.','Rail'],
- 'rail-pads':['DRUM MACHINE','The pads, full size, with the pad editor: play, arrange, edit, tune and clear pads.','Rail'],
+ 'rail-home':['1 · SOURCE','Bring sound in: a song, files, a folder or a pack. Tempo, key and every hit are found for you. Tools: tape deck, Drum Lab, pack store.','Pipeline'],
+ 'rail-chop':['2 · PREPARE','Cut and clean the sound: chops are found for you; reverse, trim, stretch and tune live here. Tools: sampler, slice brain, browser, stems, sorter.','Pipeline'],
+ 'rail-kit':['3 · PADS','Sounds onto the 16 pads. AUTO lays out a kit for you; hold a cut on a slot to change it. Save layouts as kits.','Pipeline'],
+ 'rail-pads':['4 · MAKE','Play, record and program. REC records what you play; OVERDUB adds to it. Tools: step sequencer, beat brain, keyboards, launch console, DJ.','Pipeline'],
  'rail-seq':['STEP SEQUENCER','Draw or erase hits on the grid of the current pattern.','Rail'],
  'rail-keys':['KEYS','KEY TOWER (three stacked keyboards), PIANO and LAYER RIG. Every keyboard can record into the pattern.','Rail'],
- 'rail-song':['SONG','SONG ARRANGER puts patterns in order and exports; AUTO PRODUCER builds a new arrangement of the song.','Rail'],
+ 'rail-song':['5 · ARRANGE','Patterns into a song: intro, verse, hook, break, outro. Loop a part, NEXT PART adds the next one. Tools: song builder, auto producer.','Pipeline'],
  'rail-live':['LIVE','LAUNCH CONSOLE shows all 8 patterns to launch, DJ MIXER has cues, loops, rolls and kills.','Rail'],
  'rail-lab':['LAB','SOUND BROWSER, STEM SPLITTER and SOUND SORTER: dig through every slice, split stems, group similar sounds.','Rail'],
  'rail-brain':['BEAT BRAIN','Presets, numbered variations, full-song writing and smart sound packs built from your own slices.','Rail'],
- 'rail-guide':['STUDIO MANUAL','Lessons, the studio map, the button book and a demo that plays itself.','Rail'],
+ 'rail-proj':['6 · FINISH','Mix, preview and export the song as WAV, MP3 or MIDI. Your projects and versions live here too.','Pipeline'],pAuto:['⚡ AUTO','Runs the whole pipeline for you: analyses the sound, chops it, lays out the pads, writes the parts and arranges the song, then plays it. Everything stays editable and UNDO takes it back.','Pipeline'],'rail-guide':['STUDIO MANUAL','Lessons, the studio map, the button book and a demo that plays itself.','Rail'],
  subNext:['NEXT UNIT','The next unit in the beat-making chain: load, chop, build kits, play, program, keys, perform, build the song, export. ◀ BACK on the left goes the other way.','Unit'],
  osCoach:['COACH','Turns the coach panel on or off. With it on, every unit shows its steps (ticked off as you do them), what the button you just pressed did and what to do next, and pro tips. It stays on while you work.','Rail'],
  osExplain:['EXPLAIN','Turns explain mode on and off. While it is on, pressing any control tells you what it does instead of doing it. Keyboard: ?','Rail'],
@@ -991,7 +965,7 @@ const H={
  kfPrev:['PAGE ◀ ▶','Flip pages of cuts. ⏮ ⏭ jump to the first and last page. Keyboard: Page Up / Page Down.','Kit Forge'],kfLcd:['CUT DISPLAY','Which cuts are on screen and how many there are.','Kit Forge'],kfPer:['CUTS PER PAGE','16, 32 or 64 cuts on each page.','Kit Forge'],
  kfFilt:['FILTER','Show only kicks, snares, hats or tonal cuts.','Kit Forge'],kfCuts:['CUTS','Tap to hear. Hold ½ second to drop into the lit slot, or drag onto any slot. BT = length in beats.','Kit Forge'],
  /* key tower */
- twKey:['KEY','The song’s key, found when it loaded. Scale lock uses it.','Key Tower'],twLock:['SCALE LOCK','Only notes in the song’s key play and light up, so you cannot hit a wrong note.','Key Tower'],twLab:['KEY LABELS','Shows which computer key plays each note: Z row = tier 1, Q row = tier 2.','Key Tower'],
+ twKey:['KEY','The song’s key, found when it loaded. Scale lock uses it.','Key Tower'],twLock:['SCALE LOCK','Only notes in the song’s key play and light up, so you cannot hit a wrong note.','Key Tower'],kfImp:['IMPORT KIT','Drop in a zip or folder of sounds. Folder and file names decide where each goes: drums, 808s, soul chops, loops, vocals, FX. Then load them onto banks or save them to My Kits.','Kit Forge'],twFull:['FULL SCREEN KEYS','Opens the keyboard on the whole screen. Pitched sounds (bass, chord, lead) play on the keys; drums play on a separate rack. REC, patterns and the song are right there.','Key Tower'],twLab:['KEY LABELS','Shows which computer key plays each note: Z row = tier 1, Q row = tier 2.','Key Tower'],
  twMidi:['MIDI','Plug in a MIDI keyboard; it plays the tier whose MIDI IN is lit.','Key Tower'],twRec:['RECORD KEYS','Arm REC and press PLAY: notes from any tier record into the current pattern, with length and pitch.','Key Tower'],
  twLeft:['TIER SOUND + OCTAVE','◀ ▶ picks the sound (tonal cuts first, then your kit pads, then every cut). − + moves the tier an octave.','Key Tower'],
  twRight:['TIER CONTROLS','VOL sets the tier’s level. HOLD lets notes ring. STACK: stacked tiers play together. MUTE silences it. MIDI IN routes a MIDI keyboard here.','Key Tower'],
@@ -1010,15 +984,11 @@ const H={
  sbSong:['THE SONG','Your parts in order. Tap one to select it; double-tap to jump there. Move it earlier or later, ⧉ REPEAT it, ✕ REMOVE it, ⟲ LOOP it to fix it, or ▶ PLAY FROM HERE.','Song Builder'],
  sbSongPlay:['▶ PLAY THE SONG','Plays every part in order from the top. Use PLAY FROM HERE on a selected part to start in the middle.','Song Builder'],
  sbExport:['EXPORT','Opens the SONG ARRANGER for WAV, MP3, MIDI and saves.','Song Builder'],
- pfKey:['API KEY','Your own key for the music service (sunoapi.org-compatible). It is sent only to that service. Tick remember to keep it on this device.','Pack Factory'],
- pfGenres:['GENRES','Pick one or many. Each genre has its own sound description tuned for sampling.','Pack Factory'],
- pfTypes:['PACK TYPES','What to make: sample flips, melodic loops, drum breaks, 808 and bass, chords, atmosphere, vocal chops or full beats. Genres × types = number of requests.','Pack Factory'],
- pfOpts:['OPTIONS','Engine, length, how varied the results are, whether to match your song’s tempo and key, and any extra words for the sound.','Pack Factory'],
- pfBuild:['BUILD LIBRARY','Sends the orders (asks first: it uses your credits). Each request makes 2 tracks; they arrive in a few minutes.','Pack Factory'],
- pfJobs:['ORDERS','Each request and where it is: composing, first track ready, done, or failed with the reason.','Pack Factory'],
- pfItems:['SOUND LIBRARY','Every generated track. ▶ preview, LOAD & CHOP puts it in the machine and cuts it, PRO PACK also saves its kits, SAVE keeps the audio on this device, ⬇ downloads, ✕ deletes.','Pack Factory'],
- pfSaveAll:['SAVE ALL OFFLINE','Keeps every track’s audio on this device; the service only keeps files about 14 days.','Pack Factory'],
- pfExport:['⬇ LIST','Downloads the library list (titles, genres, links) as a file.','Pack Factory'],
+ dlBody:['DRUM LAB','Drum patterns made on this device, with no account, key or credits. The pattern generator is being built; BEAT BRAIN writes patterns today.','Drum Lab'],
+ dlBrain:['OPEN BEAT BRAIN','Opens Beat Brain, which writes drum patterns from the sounds on your pads. Load a song first.','Drum Lab'],
+ pfItems:['SOUND LIBRARY','Every track saved in your library. ▶ preview, LOAD & CHOP puts it in the machine and cuts it, PRO PACK also saves its kits, SAVE keeps the audio on this device, ⬇ downloads, ✕ deletes.','Drum Lab'],
+ pfSaveAll:['SAVE ALL OFFLINE','Keeps every track’s audio on this device, so it plays without the internet.','Drum Lab'],
+ pfExport:['⬇ LIST','Downloads the library list (titles, genres, links) as a file.','Drum Lab'],
  stPlan:['YOUR PLAN','The plan unlocked on this device: STARTER (free), PRO or STUDIO.','Pack Store'],
  stCycle:['MONTHLY / YEARLY','Yearly costs the same as 10 months: two months free.','Pack Store'],
  stPlans:['PLANS','STARTER is free. PRO adds 10 premium packs a month. STUDIO is unlimited plus studio-only drops. GET opens the store checkout in a new tab.','Pack Store'],
@@ -1040,7 +1010,7 @@ const H={
  pjRecent:['RECENT PROJECTS','Every song you load is kept on this device with its work. OPEN brings back the audio, cuts, kits, patterns and song exactly as you left them.','Project'],
  pjFile:['PROJECT FILE','⬇ DOWNLOAD .BC16 packs the audio and all your work into one file to back up or move to another device; OPEN .BC16 FILE brings it back. ⧉ DUPLICATE makes a copy to try ideas on.','Project'],
  osKeys:['KEY REFERENCE','Every keyboard shortcut on one card: transport, pads, DJ moves, units, Key Tower and Kit Forge. Shift+K opens it too.','Meter bridge'],
- sbTpl:['SONG STRUCTURE','Pick a structure and press LAY IT OUT: the song order is filled with named parts (intro, verse, hook…). With “write the parts” ticked, Beat Brain writes each section from your sounds; untick it to play every part in yourself.','Song Builder'],
+ sbType:['SONG TYPE','Pick what kind of song you are making: soul chop flip, bounce, street, trap, drill, boom bap, lo-fi. It sets the drum style, energy and swing, and picks a matching structure.','Song builder'],sbTpl:['SONG STRUCTURE','Pick a structure and press LAY IT OUT: the song order is filled with named parts (intro, verse, hook…). With “write the parts” ticked, Beat Brain writes each section from your sounds; untick it to play every part in yourself.','Song Builder'],
  sbSmart:['SMART EDIT','For the part you tapped: WRITE AS THIS rewrites it as an intro, verse, hook, bridge or outro from your sounds; NEW TAKE gives another version; DRUMS ONLY / NO DRUMS / ALL ON switch channels; ×2 and ½ change its length; MAKE IT ITS OWN gives a repeated part its own pattern so you can change just that one.','Song Builder'],
  lcPlay:['PLAY / STOP','Starts or stops the transport.','Launch Console'],lcSong:['+ ADD TO SONG','Adds the current pattern to the end of the song order.','Launch Console']};
 const SOFTH={SHORTEST:'Cuts shorter than this are merged into the next. Tap to step: 1/32 … 2 bars. With SHIFT on it steps back.',LONGEST:'Cuts longer than this are split. Tap to step: ½ beat … 4 bars, or never.',PADS:'Switches the pads between CHOP (cuts in order) and KIT (your kits).','◀ SLICES':'Previous 128 cuts on the pad banks.','SLICES ▶':'Next 128 cuts on the pad banks.'};
@@ -1057,7 +1027,7 @@ function showBub([t,d,g,elx]){const b=$('xbub');b.querySelector('b').textContent
  let x=Math.min(innerWidth-bw-10,Math.max(10,r.left+r.width/2-bw/2)),y=r.bottom+10;if(y+150>innerHeight)y=Math.max(10,r.top-160);b.style.left=x+'px';b.style.top=y+'px'}
 
 /* ================= STUDIO MANUAL: map, lessons, button book, demo ================= */
-const FLOW=[['start','Load'],['chop','Cut'],['kit','Build kits'],['pads','Play'],['sequence','Program'],['tower','Add keys'],['launch','Perform'],['build','Build the song'],['song','Export'],['project','Keep it']];
+const FLOW=[['start','SOURCE: bring sound in'],['chop','PREPARE: cut and clean'],['kit','PADS: sounds onto pads'],['pads','MAKE: play and record'],['build','ARRANGE: parts into a song'],['song','FINISH: mix and export']];
 const LESSONS=[
  {id:'tour',t:'Tour of the studio',d:'Two minutes: the rail, the meter bridge, the transport bar and how the units connect.',steps:[
   {p:'floor',s:'#osFloor',t:'The studio floor',x:'Every machine in its place, with what it holds right now. Tap one to walk up to it; STUDIO on the rail, Esc or Home brings you back.'},
@@ -1124,7 +1094,7 @@ function guideRender(){
 function bookRender(){const q=($('gFind').value||'').toLowerCase().trim(),G={};
  for(const[k,[t,d,g]]of Object.entries(H)){if(q&&!(t+' '+d+' '+g).toLowerCase().includes(q))continue;(G[g]=G[g]||[]).push([k,t,d])}
  $('gBook').innerHTML=Object.entries(G).map(([g,a])=>'<section><h4>'+g+'</h4>'+a.map(([k,t,d])=>'<div class="bk1"><b>'+t+'</b><p>'+d+'</p><button class="show" data-k="'+k+'">SHOW ME</button></div>').join('')+'</section>').join('')||'<p class="empty">Nothing matches “'+esc(q)+'”.</p>'}
-const SHOWP={'Meter bridge':'start',Transport:'start',Rail:'start','Pad matrix':'pads','Kit Forge':'kit','Key Tower':'tower','Launch Console':'launch','Song Builder':'build','Pack Factory':'factory','Pack Store':'store','Slice Brain':'slicer','Project':'project'};
+const SHOWP={'Meter bridge':'start',Transport:'start',Rail:'start','Pad matrix':'pads','Kit Forge':'kit','Key Tower':'tower','Launch Console':'launch','Song Builder':'build','Drum Lab':'factory','Pack Store':'store','Slice Brain':'slicer','Project':'project'};
 function guideWire(){$('gTour').onclick=()=>coachStart('tour');$('gChap').onclick=e=>{const b=e.target.closest('[data-c]');if(b)courseStart(STEPS.findIndex(s=>s.ci===+b.dataset.c))};$('gDemo').onclick=demoStart;$('gExp').onclick=()=>{explain(true);go(hist[hist.length-1]||'start')};
  $('gMap').onclick=e=>{const n=e.target.closest('.gnode');if(n)go(n.dataset.p)};
  $('gLessons').onclick=e=>{const b=e.target.closest('.glesson');if(b)coachStart(b.dataset.l)};
@@ -1257,7 +1227,7 @@ const CH=[
   ['pads','#osUndo','Fix mistakes','Did not like that take? Press undo and the whole take is gone. Only one sound was wrong? Light erase, then press that pad, and only that sound is removed from the pattern.',{z:2.4,need:1}],
   ['pads','#hwOvd','Overdub','Overdub starts playing and recording at once, on top of what is already there. Use it to add layers, one sound at a time: kick first, then snare, then hats.',{z:2.4,need:1}]]],
  ['Patterns and the step grid',[
-  ['sequence','#rail .rb[data-grp="seq"]','Open the step sequencer','Press Seq on the rail. This is the step sequencer: a grid view of the current pattern.',{z:2.4,need:1,act:async(t,tok)=>railTo('seq',tok)}],
+  ['sequence','#rail .rb[data-grp="pads"]','Open the step sequencer','Press Seq on the rail. This is the step sequencer: a grid view of the current pattern.',{z:2.4,need:1,act:async(t,tok)=>railTo('seq',tok)}],
   ['sequence','#psSeqCard','Draw hits','Each row is a pad. Each column is a sixteenth note. Click a cell to add a hit. Click it again to remove it. Click a name on the left to hear that pad.',{z:1.4,need:1}],
   ['sequence','#psBars','Pattern length','Set how many bars the pattern lasts: one, two, four or eight.',{z:2.4,need:1}],
   ['sequence','#psGen','Smart beat','Smart beat writes a pattern for you, from your own sounds, into the current pattern. Use it as a starting point, then change it.',{z:2.4,need:1}],
@@ -1267,7 +1237,7 @@ const CH=[
   ['pads','.autoBar','Automation','This works like automation in a D A W. Set it to write, press play, and move the filter, pump or swing knob. The moves record into the pattern. Set it to read and the pattern plays your moves back every loop.',{z:2.2,need:1,act:async(t,tok)=>{go('pads');await cw(400,tok)}}],
   ['sequence','#osPatClr','Clear','Clear empties the current pattern. It asks first, and undo brings it back.',{z:2.4,need:1}]]],
  ['Keys and melodies',[
-  ['tower','#rail .rb[data-grp="keys"]','Open the key tower','Press Keys on the rail. This is the key tower: three keyboards stacked on top of each other, each with its own sound and its own octave.',{z:2.4,need:1,act:async(t,tok)=>railTo('keys',tok)}],
+  ['tower','#rail .rb[data-grp="pads"]','Open the key tower','Press Keys on the rail. This is the key tower: three keyboards stacked on top of each other, each with its own sound and its own octave.',{z:2.4,need:1,act:async(t,tok)=>railTo('keys',tok)}],
   ['tower','#twTiers .tier:last-child .twl','Choose a sound and octave','On the left of each keyboard, the arrows choose the sound. Tonal slices from your song come first, then your kit pads, then every cut. Minus and plus move the keyboard down or up an octave. A common setup is bass on tier one, chords on tier two, and a lead on tier three.',{z:2,need:1}],
   ['tower','#twTiers .tier:nth-child(2) .twkb','Play','Click, tap, or slide across the keys. Pressing lower on a key plays louder. On your computer keyboard, the Z row plays tier one and the Q row plays tier two.',{z:1.5,need:1,act:async(t,tok)=>{const tier=$$('#twTiers .tier')[1];if(!tier)return;const ins=$$('.tww.ins:not(.off)',tier).slice(2,10);for(const k of[0,2,4,5,4,2,1,0])if(ins[k]){tOn('course',ins[k],.8);await cw(330,tok);tOff('course')}}}],
   ['tower','#twLock','Scale lock','With scale lock on, only the notes in the song’s key will play, so every note fits. Turn it off for passing notes.',{z:2.4,need:1}],
@@ -1275,8 +1245,8 @@ const CH=[
   ['tower','#psRec','Record your keys','To record a melody, press record, then play, and play the keys. The notes go into the current pattern with their pitch and length. Then copy the pattern to build the next part.',{z:2.4,need:1}],
   ['tower','#machKeys','Piano and layer rig','The keyboard has two more modes on these keys. The piano plays one sound across a full keyboard. The layer rig puts drum pads beside lead, chord and bass layers.',{z:2.2,need:1}]]],
  ['Let the Brain help',[
-  ['brain','#rail .rb[data-grp="brain"]','Open Beat Brain','Press Brain on the rail. Beat Brain builds and writes from your own sounds.',{z:2.4,need:1,act:async(t,tok)=>railTo('brain',tok)}],
-  ['brain','#psMagic','Build everything','Choose a style, like Detroit and Flint bounce, trap, drill or boom bap, and an energy level. Build it makes a smart kit, chains, loops, melodic sounds and hot cues, then writes four beats and chains them into a song.',{z:1.5,need:1}],
+  ['brain','#rail .rb[data-grp="pads"]','Open Beat Brain','Press Brain on the rail. Beat Brain builds and writes from your own sounds.',{z:2.4,need:1,act:async(t,tok)=>railTo('brain',tok)}],
+  ['brain','#psMagic','Build everything','Choose a style, like bounce, street, trap, drill or boom bap, and an energy level. Build it makes a smart kit, chains, loops, melodic sounds and hot cues, then writes four beats and chains them into a song.',{z:1.5,need:1}],
   ['brain','#psBrain','Write and pack','Analyze reads what each sound in your kits is. Write full song writes intro, verse, hook and outro patterns. You can also write just one section into the current pattern, and save any bank as a sound pack to reuse.',{z:1.5,need:1}]]],
  ['Build the song, part by part',[
   ['build','#rail .rb[data-grp="song"]','Open the song builder','Press Song on the rail. The first unit is the song builder. This is how chop music gets made: you loop a part, you play the part that goes over it, then you go to the next part, until the song is done.',{z:2.4,need:1,act:async(t,tok)=>{await railTo('song',tok);go('build');await cw(400,tok)}}],
@@ -1296,19 +1266,17 @@ const CH=[
   ['song','#psSongCard','Export','When it sounds right, export it. W A V for the best quality, M P 3 to share, or MIDI to open the parts in another program. You can also export a bank as a kit, in a zip file.',{z:1.5,need:1}],
   ['song','#machKeys','Auto producer','The auto producer mode key builds a whole new arrangement of the original song for you, which you can play and export too.',{z:2.2,need:1}]]],
  ['Perform live',[
-  ['launch','#rail .rb[data-grp="live"]','Open the launch console','Press Live on the rail. The launch console shows all eight patterns at once, with the pads right beside them.',{z:2.4,need:1,act:async(t,tok)=>railTo('live',tok)}],
+  ['launch','#rail .rb[data-grp="pads"]','Open the launch console','Press Live on the rail. The launch console shows all eight patterns at once, with the pads right beside them.',{z:2.4,need:1,act:async(t,tok)=>railTo('live',tok)}],
   ['launch','#lcClips','Launch patterns','Tap a pattern to play it. While one is playing, tap the next one. It blinks while it waits, then starts exactly when the current one finishes. The F one to F eight keys launch them too. This way you never have to step through patterns while performing.',{z:1.4,need:1,act:async(t,tok)=>{launch(0);await cw(3500,tok);launch(1);await cw(4500,tok);$('psStop').click()}}],
   ['launch','#knobs','Effects on the knobs','Use the filter knob for sweeps and the pump knob for that ducking bounce. Play the pads on top.',{z:2,need:1}],
   ['dj','#unitTag','DJ mixer','Next to it is the D X two D J mixer. It has hot cues, loops, rolls, echo, gate, kills for the low, mid and high, and print, which records a performance as a new sound.',{z:2.2,need:1}],
   ['launch','#hwRecSlot','Take record','Take record, on the top bar, records everything you hear as audio, from any unit. Use it to capture a live performance. Your takes show up on the song page for export.',{z:2.4,need:1}]]],
  ['The lab',[
-  ['sounds','#rail .rb[data-grp="lab"]','Open the lab','Press Lab on the rail. These are the sampler’s deeper modes: library, stems and sort.',{z:2.4,need:1,act:async(t,tok)=>railTo('lab',tok)}],
+  ['sounds','#rail .rb[data-grp="chop"]','Open the lab','Press Lab on the rail. These are the sampler’s deeper modes: library, stems and sort.',{z:2.4,need:1,act:async(t,tok)=>railTo('lab',tok)}],
   ['sounds','#psBinCard','Sound browser','The sound browser shows every slice, take and added file. Filter them, tap to hear, and drop them onto pads. Chain lets you pick several slices that play back to back from one pad. Add file brings in your own sounds.',{z:1.4,need:1}],
   ['sounds','#machKeys','Stems and sorter','On the mode keys, the stem splitter separates a stretch of the song into drums, bass, vocals and melody. The sound sorter gathers slices that sound alike into groups.',{z:2.2,need:1}]]],
  ['Your sound library',[
-  ['factory','#rail .rb[data-grp="lib"]','The library','Press Library on the rail. The pack factory makes brand new sample packs with A I, in any genre, using your own music A P I key.',{z:2.4,act:async(t,tok)=>{await railTo('lib',tok);go('factory');await cw(400,tok)}}],
-  ['factory','#pfGenres','Pick genres and pack types','Pick one or more genres, and one or more pack types: sample flips, melodic loops, drum breaks, eight oh eights, chords, atmosphere, vocal chops, or full beats. Each request makes two tracks.',{z:1.6}],
-  ['factory','#pfBuild','Build the library','Press build library. It asks before spending credits. The tracks arrive in a few minutes and land in your sound library, saved on this device.',{z:2.4}],
+  ['factory','#rail .rb[data-grp="home"]','The library','Press Library on the rail. The drum lab makes drum patterns on this device, with no account or key, and your sound library keeps every track you saved.',{z:2.4,act:async(t,tok)=>{await railTo('lib',tok);go('factory');await cw(400,tok)}}],
   ['factory','#pfItems','Load, chop and pack','For any track, load and chop puts it in the machine and cuts it. Pro pack also saves its kits under my kits, ready to play.',{z:1.6}],
   ['store','#machKeys','The pack store','The pack store mode key has free starter packs, and the premium plans if you want ready made packs every month.',{z:2.2,act:async(t,tok)=>{go('store');await cw(400,tok)}}]]],
  ['Save and come back',[
@@ -1348,11 +1316,10 @@ function demoStop(){courseEnd()}
 
 /* ================= first run ================= */
 function welcome(){if(LSg('bc16:welcomed',0))return;const w=el('div',{id:'welcome',role:'dialog','aria-label':'Welcome'});
- w.innerHTML='<div class="wcard"><div class="plate"><i class="pled"></i><b class="pn">BC-16 STUDIO</b><span class="pm">FIRST POWER-ON</span><span class="vent"></span></div><div class="wbody"><h2>Welcome to the studio</h2><p>Every machine is its own piece of gear. Tap one on the studio floor, or jump between them on the rail. A song moves through them left to right:</p><div class="gmap">'+FLOW.map(([p,v],i)=>'<span class="gnode" style="--c:'+UNITS[p].c+'"><b>'+UNITS[p].n+'</b><span>'+v+'</span></span>'+(i<FLOW.length-1?'<i class="garr">→</i>':'')).join('')+'</div><p>Record, play, stop, patterns, undo and back are always on the bottom bar. Pick how you want to start:</p><div class="gbtns"><button class="hwb big" data-w="tour"><i class="led"></i>TAKE THE TOUR</button><button class="hwb big" data-w="demo"><i class="led"></i>▶ FULL NARRATED COURSE</button><button class="hwb big" data-w="coach"><i class="led"></i>COACH ME AS I GO</button><button class="hwb big" data-w="skip"><i class="led"></i>JUST LET ME IN</button></div><small>Hold any button for ½ second to learn what it does. Everything here is on GUIDE and COACH on the rail, any time.</small></div></div>';
- document.body.append(w);w.onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;LSs('bc16:welcomed',1);w.remove();if(b.dataset.w==='tour')coachStart('tour');else if(b.dataset.w==='demo')demoStart();else if(b.dataset.w==='coach')coachToggle(true)}}
-
+ w.innerHTML='<div class="wcard"><div class="plate"><i class="pled"></i><b class="pn">BC-16</b><span class="pm">FIRST POWER-ON</span><span class="vent"></span></div><div class="wbody"><h2>One instrument. Six steps.</h2><p>Bring a sound in and BC-16 does the production math: tempo, key, chops, pads, drums and the song. Change anything you like; UNDO always takes it back.</p><div class="gmap">'+FLOW.map(([p,v],i)=>'<span class="gnode" style="--c:'+UNITS[p].c+'"><b>'+(i+1)+' · '+v.split(':')[0]+'</b><span>'+v.split(': ')[1]+'</span></span>'+(i<FLOW.length-1?'<i class="garr">→</i>':'')).join('')+'</div><div class="gbtns"><button class="hwb big" data-w="demo2"><i class="led"></i>▶ HEAR IT ON THE DEMO</button><label for="f" class="hwb big" data-w="load"><i class="led"></i>LOAD MY SOUND</label><button class="hwb big" data-w="skip"><i class="led"></i>JUST LET ME IN</button></div><small>⚡ AUTO on the left runs all six steps for you. The tour and lessons are under GUIDE.</small></div></div>';
+ document.body.append(w);w.onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;LSs('bc16:welcomed',1);if(b.dataset.w==='load'){if(window.BC16_pipe)BC16_pipe.autoNext();setTimeout(()=>w.remove(),0);return}w.remove();if(b.dataset.w==='demo2'&&window.BC16_pipe)BC16_pipe.demo()}}
 /* ================= keys ================= */
-function keys(){addEventListener('keydown',e=>{const tg=e.target;if(/INPUT|SELECT|TEXTAREA/.test(tg.tagName)||e.metaKey||e.ctrlKey)return;
+function keys(){addEventListener('pointerdown',e=>{const m=$('pToolsMenu');if(m&&!m.hidden&&!e.target.closest('#pToolsMenu,#pTools'))m.hidden=true},true);addEventListener('keydown',e=>{const tg=e.target;if(/INPUT|SELECT|TEXTAREA/.test(tg.tagName)||e.metaKey||e.ctrlKey)return;
  if(e.altKey&&/^Digit\d$/.test(e.code)){const i=(+e.code.slice(5)+9)%10;const g=GROUPS[i];if(g){e.preventDefault();$('rail').querySelector('[data-grp="'+g.id+'"]').click()}return}
  if(e.altKey)return;
  if(e.key==='?'){e.preventDefault();explain(!document.body.classList.contains('explain'));return}
@@ -1368,7 +1335,7 @@ function keys(){addEventListener('keydown',e=>{const tg=e.target;if(/INPUT|SELEC
 function init(){build();coachWire2();soundWire();projWire();courseWire();kitWire();builderWire();factoryWire();storeWire();slicerWire();projWire2();towerWire();launchWire();explainWire();coachWire();guideWire();keys();
  for(const k of Object.keys(H)){const x=document.getElementById(k);if(x&&!x.dataset.help)x.dataset.help=k}
  const sp=$('seqSlot');if(sp)sp.dataset.help='psPats';
- window.OS={saveVersion,projBlob,projOpen,smartStart,producerTempo,flipStyle,go,say,need,ready,back,units:UNITS,groups:GROUPS,lastOf:m=>{const g=GROUPS.find(x=>x.pages.includes(m.pages[0][0]));return g?LSg('bc16:last:'+g.id,null):null},sessionStart,focus,allStop,_texts:()=>[...new Set([...STEPS.map(s=>s.x),...LESSONS.flatMap(L=>L.steps.map(z=>z.x))])],page,pick,_si:()=>sliceIntel(),_rc:j=>roleCands(j,new Set())};
+ window.OS={resumeLast,genreKit:(g,o)=>genreKit(g,o),smartBusy:()=>!!SMB&&Date.now()-SMB<20000,genreGuess,saveVersion,projBlob,projOpen,smartStart,producerTempo,flipStyle,go,say,need,ready,back,units:UNITS,groups:GROUPS,lastOf:m=>{const g=GROUPS.find(x=>x.pages.includes(m.pages[0][0]));return g?LSg('bc16:last:'+g.id,null):null},sessionStart,focus,allStop,_texts:()=>[...new Set([...STEPS.map(s=>s.x),...LESSONS.flatMap(L=>L.steps.map(z=>z.x))])],page,pick,_si:()=>sliceIntel(),_rc:j=>roleCands(j,new Set())};
  const relab=(id,t)=>{const x=$(id);if(!x)return;[...x.childNodes].forEach(n=>{if(n.nodeType===3)n.remove()});x.append(t)};relab('hwPst','START');relab('psTap','TAP');
  page(window.curPage?curPage():'start');halfSync();
  setInterval(()=>{coachRender();patSync();const p=$('scrProg');if(p)$('deckProg').textContent=p.textContent;if(curP==='kit'&&ready()&&KF.key.split('|')[0]!==String(API().nSlices()))kitRender()},120);

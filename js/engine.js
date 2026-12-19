@@ -69,6 +69,8 @@ function rebuild(){const beat=grid(),dur=y.length/sr,m=$('mode').value,sens=+$('
  slices=[];for(let i=0;i<b.length-1;i++){const s=Math.floor(b[i]*sr),e=Math.floor(b[i+1]*sr);if(e-s>64)slices.push({s,e,t:b[i]})}
  const bs=beat*4;bars=[];slices.forEach((x,i)=>{const k=Math.max(0,Math.floor((x.t-barPhase+beat*.2)/bs)+1);(bars[k]=bars[k]||[]).push(i)});bars=bars.filter(Boolean);
  $('info').textContent=slices.length+' slices · '+bars.length+' bars · '+manual.add.length+' added / '+manual.del.length+' removed';
+ /* new cuts are new sounds: sort them (kick/snare/hat/tone) now, so kit building never sees blank kinds after a re-chop */
+ if(slices.length){slices.forEach(classify);kinds()}
  draw($('c1'),y,slices.map(x=>x.s),true);pads();prev=null;$('bk').disabled=true;reconf(true);}
 function pads(){const p=$('pads');p.textContent='';slices.forEach((s,i)=>{const b=document.createElement('button');b.textContent=i+1;b.title=((s.e-s.s)/sr*1000).toFixed(0)+' ms';b.onclick=()=>playSlice(i);p.appendChild(b)})}
 function playSlice(i){const s=slices[i];stop();if(ac.state==='suspended')ac.resume();const n=s.e-s.s,b=ac.createBuffer(chs.length,n,sr);

@@ -7,7 +7,7 @@ async def run(b,n,w,h,mob):
   await pg.goto(URL);await pg.wait_for_timeout(800)
   await pg.evaluate("window.BC16_splash&&BC16_splash.end()");await pg.wait_for_timeout(1100)
   await pg.evaluate("document.querySelector('[data-w=\"skip\"]')&&document.querySelector('[data-w=\"skip\"]').click()")
-  await pg.evaluate("document.querySelector('.gear[data-m=\"td1\"] [data-act=\"demo\"]').click()");await pg.wait_for_selector('#smartCard',timeout=300000)
+  await pg.evaluate("document.getElementById('demo').click()");await pg.wait_for_selector('#smartCard',timeout=300000)
   await pg.evaluate("document.querySelector('#smartCard .scX').click()");await pg.evaluate("goPage('pads')");await pg.wait_for_timeout(600)
   keys=await pg.evaluate("[...document.querySelectorAll('#machKeys .mk')].map(x=>x.innerText.trim())");print(n,'keys',keys)
   await pg.evaluate("[...document.querySelectorAll('#machKeys .mk')].find(x=>x.innerText.includes('BUILD KIT')).click()");await pg.wait_for_timeout(500)
@@ -22,14 +22,14 @@ async def run(b,n,w,h,mob):
     await pg.evaluate("document.getElementById('bldName').value='My Flint Kit'");await pg.evaluate("BC16_build.save()")
     print('kits',await pg.evaluate("DBC_OS.kits()"))
     await pg.evaluate("document.getElementById('bldUndo').click()");print('after undo',await pg.evaluate("DBC_OS.kit(BC16_build.state().cust).filter(Boolean).length"))
-  await pg.screenshot(path=f'bd_{n}.png')
+  await pg.screenshot(path=out(f'bd_{n}.png'))
   await pg.evaluate("BC16_build.close()");await pg.wait_for_timeout(300)
   if n=='d':
     for pgn in ['chop','build','sequence','dj','pads']:
       await pg.evaluate(f"goPage('{pgn}')");await pg.wait_for_timeout(250);print(pgn,await pg.evaluate("[...document.querySelectorAll('#machKeys .mk')].map(x=>x.innerText.trim()).slice(-2)"))
-    await pg.evaluate("goPage('pads')");await pg.evaluate("document.querySelector('#machKeys .mk.rec').click()");await pg.wait_for_timeout(500)
-    print('rec on',await pg.evaluate("document.querySelector('#machKeys .mk.rec').className+' | '+document.querySelector('#machKeys .mk.rec').innerText"))
-    await pg.evaluate("document.querySelector('#machKeys .mk.rec').click()")
+    await pg.evaluate("goPage('pads')");await pg.evaluate("document.querySelector('#psRec').click()");await pg.wait_for_timeout(500)
+    print('rec on',await pg.evaluate("document.querySelector('#psRec').className+' | '+document.querySelector('#psRec').innerText"))
+    await pg.evaluate("document.querySelector('#psRec').click()")
   print(n,errs);await ctx.close()
 async def main():
   async with async_playwright() as p:

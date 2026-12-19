@@ -12,7 +12,7 @@ async def main():
     await ctx.add_init_script(STUB);pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:300]))
     await pg.goto(DIST_URL);await pg.wait_for_timeout(1500)
     print('native class:',await pg.evaluate("document.documentElement.classList.contains('native')"))
-    await pg.click('[data-w="skip"]');await pg.evaluate("document.querySelector('.gear[data-m=\"td1\"] [data-act=\"demo\"]').click()");await pg.wait_for_selector('#smartCard',timeout=300000)
+    await pg.click('[data-w="skip"]');await pg.evaluate("document.getElementById('demo').click()");await pg.wait_for_selector('#smartCard',timeout=300000)
     await pg.screenshot(path=out('nat_land.png'))
     print('back #1 (closes strip):',await pg.evaluate("BC16_back()"),await pg.evaluate("!!document.getElementById('smartCard')"))
     print('back #2 (to floor):',await pg.evaluate("BC16_back()"));await pg.wait_for_timeout(600);print('  page',await pg.evaluate("document.body.dataset.pg"))

@@ -25,7 +25,7 @@ const M=[
  {id:'td1',m:'TD-1',n:'TAPE DECK',zone:'SOURCE',look:'reel',pages:[['start','LOAD']],free:1},
  {id:'sb16',m:'SB-16',n:'SONG BUILDER',zone:'PRODUCTION',look:'screen',full:1,pages:[['build','BUILD'],['song','ORDER & EXPORT'],['arrange','AUTO PRODUCER']],deck:'PART PADS'},
  {id:'bb9',m:'BB-9',n:'BEAT BRAIN',zone:'PRODUCTION',look:'matrix',pages:[['brain','WRITE']]},
- {id:'pf1',m:'PF-1',n:'SOUND LIBRARY',fl:'LIBRARY',zone:'SOURCE',look:'carts',pages:[['factory','PACK FACTORY'],['store','PACK STORE']],free:1},
+ {id:'pf1',m:'PF-1',n:'SOUND LIBRARY',fl:'LIBRARY',zone:'SOURCE',look:'carts',pages:[['factory','DRUM LAB'],['store','PACK STORE']],free:1},
  {id:'cs1',m:'CS-1',n:'SAMPLER',zone:'SAMPLE',look:'crt',full:1,pages:[['chop','CHOP'],['slicer','ANALYSE'],['sounds','LIBRARY'],['parts','STEMS'],['groups','SORT']],deck:'CHOP KEYS'},
  {id:'pm16',m:'PM-16',n:'DRUM MACHINE',zone:'INSTRUMENTS',look:'pads',full:1,pages:[['pads','PADS']],
   modes:[{l:'KNOBS & FN',k:'side',act:()=>document.body.classList.toggle('dkSide'),on:()=>document.body.classList.contains('dkSide')},{l:'BUILD KIT',k:'bld',act:()=>{if(window.BC16_build)BC16_build.open()},on:()=>!!(window.BC16_build&&BC16_build.isOpen())},{sep:1},{l:'ARRANGE',k:'arr',act:tap('#psPadCard .mb','Arrange'),on:isOn('#psPadCard .mb','Arrange')},
@@ -131,25 +131,23 @@ function buildFace(){
   if(b.dataset.k==='fs'){focus();return}
   if(b.dataset.k==='rec'){const g=$('gRec');if(g)g.click();setTimeout(recSync,80);return}
   if(b.dataset.p){go(b.dataset.p);return}const md=(m.modes||[]).find(x=>x.k===b.dataset.k);if(md&&OS.need()){md.act();setTimeout(keysSync,60)}});
- /* HOME on the rail */
- const rail=$('rail'),hb=document.createElement('button');hb.className='rb';hb.id='osHome';hb.dataset.help='osHome';hb.title='Studio floor (Home key or Esc)';
- hb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-5h6v5"/></svg><span>STUDIO</span><i class="rled"></i>';
- const br=rail.querySelector('.brand');(br?br:rail.firstChild).after(hb);hb.onclick=home;
+/* no STUDIO floor button: the six-stage pipeline on the rail is home */
 }
 let keysFor='';
 function keysRender(){const p=document.body.dataset.pg,m=mOf(p),k=$('machKeys');if(!k)return;
  const was=document.body.dataset.mach;document.body.dataset.mach=m?m.id:(p==='floor'?'floor':'');if(was!==document.body.dataset.mach)requestAnimationFrame(()=>dispatchEvent(new Event('resize')));document.body.classList.toggle('full',!!(m&&m.full));
  const sig=(m?m.id:'-')+'|'+p;if(sig===keysFor){keysSync();return}keysFor=sig;
  if(!m){k.innerHTML='';return}
- let h='';if(INSTR[m.id])h+='<span class="mkmodes">'+MODES.map(([k,l,t])=>'<button class="mk md" data-k="md:'+k+'" title="'+t+'"><i></i><span>'+l+'</span></button>').join('')+'</span><span class="mksep"></span>';if(m.pages.length>1)h+=m.pages.map(([q,l])=>'<button class="mk'+(q===p?' on':'')+'" data-k="p:'+q+'" data-p="'+q+'"><i></i>'+l+'</button>').join('');
+ let h='';/* pad modes that stay with the pads; SOUND, SEQUENCE, KEYS and SONG are pipeline stages now */if(INSTR[m.id])h+='<span class="mkmodes">'+MODES.filter(x=>PAD_MODES.has(x[0])).map(([k,l,t])=>'<button class="mk md" data-k="md:'+k+'" title="'+t+'"><i></i><span>'+l+'</span></button>').join('')+'</span><span class="mksep"></span>';
  if(m.modes){if(h)h+='<span class="mksep"></span>';h+=m.modes.map(x=>x.sep?'<span class="mksep"></span>':'<button class="mk" data-k="'+x.k+'"><i></i><span>'+(typeof x.l==='function'?x.l():x.l)+'</span></button>').join('')}
- h+=(h?'<span class="mksep"></span>':'')+'<button class="mk shk" data-k="shuf" title="One press: a new beat, feel and timing. Press again for the next one."><i></i><span>🔀 SHUFFLE</span></button><button class="mk rec" data-k="rec" title="Record what you play (REC / STOP)"><i></i><span>⏺ REC</span></button><button class="mk hlpk" data-k="help" title="What is this machine and how do I use it?"><i></i><span>? HELP</span></button><button class="mk fsk" data-k="fs" title="Full screen: hide the side rail and top bar (Esc to exit)"><i></i><span>⛶ FULL</span></button><button class="mk libk" data-k="lib" title="Saved files: recordings and projects"><i></i><span>SAVED FILES <em class="libN" hidden></em></span></button><button class="mk sbk" data-k="sb" title="DJ soundboard: 64 live sounds"><i></i><span>🎛 SOUNDBOARD</span></button>';
+ h+=(h?'<span class="mksep"></span>':'')+'<button class="mk shk" data-k="shuf" title="One press: a new beat, feel and timing. Press again for the next one."><i></i><span>🔀 SHUFFLE</span></button><button class="mk hlpk" data-k="help" title="What is this machine and how do I use it?"><i></i><span>? HELP</span></button><button class="mk fsk" data-k="fs" title="Full screen: hide the side rail and top bar (Esc to exit)"><i></i><span>⛶ FULL</span></button><button class="mk libk" data-k="lib" title="Saved files: recordings and projects"><i></i><span>SAVED FILES <em class="libN" hidden></em></span></button><button class="mk sbk" data-k="sb" title="DJ soundboard: 64 live sounds"><i></i><span>🎛 SOUNDBOARD</span></button>';
  k.innerHTML=h;keysSync();recSync();
  const dp=document.querySelector('#deck > .plate .pn');if(dp)dp.textContent=m.deck||'PAD MATRIX'}
 /* ================= instrument mode strip (inside #machKeys, no second nav) =================
    One row of modes on every instrument machine. Each mode is a real page or pad mode that already exists.
    MIX is not listed until the MX-16 mixer exists. */
 const INSTR={pm16:1,sq8:1,kf2:1,kt3:1,sb16:1};
+const PAD_MODES=new Set(['play','prog','fx']);
 const MODES=[['play','PLAY','Pads you can play. REC prints what you play.'],['prog','PROGRAM','Edit the selected pad: sound, pitch, level, choke.'],['sound','SOUND','Pick and place sounds on pads (Kit Forge).'],['seq','SEQUENCE','Draw the pattern on the step grid.'],['keys','KEYS','Play pitched sounds on the keyboard.'],['fx','FX','Q-link knobs and pad functions.'],['song','SONG','Build the song part by part.']];
 const narrowP=()=>matchMedia('(max-width:700px) and (orientation:portrait)').matches;
 function modeOn(k){const p=document.body.dataset.pg;switch(k){
@@ -176,7 +174,7 @@ const HELP={
  pf1:['SOUND LIBRARY','Packs of sounds and kits.','Build a pack from your song or browse the store.',['Pick a pack','Build it','Find it in the sampler']],
  pm1:['PROJECT ARCHIVE','Everything you save lives here.','Songs, versions and project files. A project keeps the original track and your pads.',['Press SAVE','Open SAVED FILES','Download a .bc16 file']]};
 let helpOpen=false;
-function helpRender(p){const mm=mOf(p),id=mm&&mm.id,h=HELP[id];let el=$('secHelp');if(!h||!ready()&&id!=='td1'){if(el)el.hidden=true;return}
+function helpRender(p){const mm=mOf(p),id=mm&&mm.id,h=HELP[id];let el=$('secHelp');/* the help is about the machine's main page; its tool pages don't repeat it */if(!h||(mm.pages&&mm.pages[0]&&mm.pages[0][0]!==p)||!ready()&&id!=='td1'){if(el)el.hidden=true;return}
  const sb=$('subBar');if(!sb)return;if(!el){el=document.createElement('div');el.id='secHelp';el.setAttribute('role','note');sb.insertAdjacentElement('afterend',el)}
  const seen=(()=>{try{return localStorage.getItem('bc16:help:'+id)}catch(e){return'1'}})();helpOpen=!seen;
  el.innerHTML='<div class="shT"><b>'+esc(h[0])+'</b> · '+esc(h[1])+'</div><p>'+esc(h[2])+'</p><ol>'+h[3].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><button class="shX" type="button">GOT IT</button>';

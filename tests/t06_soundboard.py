@@ -9,7 +9,7 @@ async def main():
       ctx=await b.new_context(viewport={'width':w,'height':h},is_mobile=m,has_touch=m);pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:250]));pg.on('console',lambda m_:errs.append(m_.text[:200]) if m_.type=='error' else None)
       await pg.goto(URL);await pg.wait_for_timeout(800)
       await pg.evaluate("BC16_splash.end()");await pg.wait_for_timeout(800)
-      await pg.evaluate("document.querySelector('.gear[data-m=\"td1\"] [data-act=\"demo\"]').click()");await pg.wait_for_selector('#smartCard',timeout=300000)
+      await pg.evaluate("document.getElementById('demo').click()");await pg.wait_for_selector('#smartCard',timeout=300000)
       await pg.evaluate("document.querySelector('#smartCard .scX').click()");await pg.evaluate("goPage('pads')");await pg.wait_for_timeout(500)
       await pg.evaluate("[...document.querySelectorAll('#machKeys .mk')].find(x=>x.innerText.includes('SOUNDBOARD')).click()");await pg.wait_for_timeout(300)
       # render every sound offline and check not silent / not clipping / no NaN
@@ -19,7 +19,7 @@ async def main():
       if n=='d':print('peaks',[(x[0],x[1]) for x in r if x[1]>.95][:20]); print('quiet',[(x[0],x[1]) for x in r if x[1]<.2])
       await pg.keyboard.press('1');await pg.keyboard.press('w');await pg.wait_for_timeout(300)
       print(await pg.evaluate("BC16_board.state()"))
-      await pg.screenshot(path=f'sb_{n}.png')
+      await pg.screenshot(path=out(f'sb_{n}.png'))
       # send to bin
       await pg.evaluate("document.getElementById('sbdAll').click()");await pg.wait_for_timeout(3000)
       pass

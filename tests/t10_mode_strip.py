@@ -8,8 +8,9 @@ FAILS=[]
 def ok(c,m):
     print(('  ok   ' if c else '  FAIL ')+m)
     if not c: FAILS.append(m)
-MODES=['play','prog','sound','seq','keys','fx','song']
-GO={'sound':'kit','seq':'sequence','keys':'tower','song':'build'}
+# SOUND, SEQUENCE, KEYS and SONG became pipeline stages; the pads keep their own modes
+MODES=['play','prog','fx']
+GO={}
 PAGES=['pads','sequence','tower','kit','build']
 async def main():
   async with async_playwright() as p:
@@ -19,12 +20,12 @@ async def main():
       ctx=await b.new_context(viewport={'width':w,'height':h},is_mobile=mob,has_touch=mob);pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:150]))
       await pg.goto(URL);await pg.wait_for_timeout(600);await pg.evaluate("BC16_splash.end()");await pg.wait_for_timeout(1200)
       await pg.evaluate("[...document.querySelectorAll('#welcome button')].find(b=>/LET ME IN/i.test(b.textContent))?.click()")
-      await pg.evaluate("document.querySelector('.gear[data-m=\"td1\"] [data-act=\"demo\"]').click()");await pg.wait_for_selector('#smartCard',timeout=300000)
+      await pg.evaluate("document.getElementById('demo').click()");await pg.wait_for_selector('#smartCard',timeout=300000)
       await pg.evaluate("document.querySelector('#smartCard .scX').click()")
       for P in PAGES:
         await pg.evaluate(f"goPage('{P}')");await pg.wait_for_timeout(450)
         n=await pg.evaluate("[...document.querySelectorAll('#machKeys .mk.md')].map(b=>b.dataset.k)")
-        ok(n==['md:'+m for m in MODES],f'{P}: 7 modes in order {n}')
+        ok(n==['md:'+m for m in MODES],f'{P}: pad modes in order {n}')
         # the strip never overlaps the pad matrix, and the pads are on screen on tablets
         r=await pg.evaluate("""(()=>{const s=document.querySelector('#machKeys').getBoundingClientRect(),g=document.querySelector('#psGrid').getBoundingClientRect(),cs=getComputedStyle(document.querySelector('#deck')),ov=!(s.bottom<=g.top+1||s.top>=g.bottom-1||s.right<=g.left+1||s.left>=g.right-1);return{ov,deck:cs.display,gw:g.width,gt:g.top,vh:innerHeight}})()""")
         ok(not r['ov'],f'{P}: strip does not cover the pad matrix')
